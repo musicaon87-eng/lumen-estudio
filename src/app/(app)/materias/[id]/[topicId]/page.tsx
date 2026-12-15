@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard, FlaskConical, PenTool, Cpu } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -10,6 +10,8 @@ import { StepDrawing } from "@/components/drawing/StepDrawing";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 import { PracticalExample } from "@/components/topic/PracticalExample";
 import { TOPIC_EXTRAS } from "@/lib/data/lessons";
+import { TOPIC_LABS } from "@/lib/labs";
+import { LabPlayer } from "@/components/lab/LabPlayer";
 import { Confetti, playChime } from "@/components/Celebrate";
 import { FocusToggle } from "@/components/FocusToggle";
 import { DeepExplanation } from "@/components/topic/DeepExplanation";
@@ -23,14 +25,14 @@ import { topicProgress } from "@/lib/progress";
 import { useApp } from "@/lib/store";
 import type { VarkStyle } from "@/lib/types";
 
-type SectionKey = "leccion" | "teoria" | "ejemplo" | "visual" | "videos" | "ejercicios";
+type SectionKey = "leccion" | "lab" | "teoria" | "ejemplo" | "visual" | "videos" | "ejercicios";
 
 /** Orden de secciones según el estilo dominante del estudiante. */
 const ORDER_BY_STYLE: Record<VarkStyle, SectionKey[]> = {
-  V: ["leccion", "visual", "teoria", "ejemplo", "videos", "ejercicios"],
-  A: ["leccion", "videos", "teoria", "ejemplo", "visual", "ejercicios"],
-  R: ["teoria", "ejemplo", "leccion", "visual", "ejercicios", "videos"],
-  K: ["ejemplo", "ejercicios", "leccion", "visual", "teoria", "videos"],
+  V: ["leccion", "lab", "visual", "teoria", "ejemplo", "videos", "ejercicios"],
+  A: ["leccion", "lab", "videos", "teoria", "ejemplo", "visual", "ejercicios"],
+  R: ["teoria", "ejemplo", "leccion", "lab", "visual", "ejercicios", "videos"],
+  K: ["lab", "ejemplo", "ejercicios", "leccion", "visual", "teoria", "videos"],
 };
 
 function Section({ icon, title, children, id }: { icon: ReactNode; title: string; children: ReactNode; id: string }) {
@@ -63,14 +65,29 @@ export default function TopicPage() {
   const prev = subject.topics[idx - 1];
   const next = subject.topics[idx + 1];
   const progress = topicProgress(topic, state);
-  const hasVisual = !!(topic.visual || topic.drawing);
+  const hasVisual = !!topic.drawing || (!!topic.visual && !TOPIC_LABS[topic.id]);
   const extras = TOPIC_EXTRAS[topic.id];
-  const order = ORDER_BY_STYLE[profile.dominant].filter((k) => (k !== "visual" || hasVisual) && ((k !== "leccion" && k !== "ejemplo") || !!extras));
+  const order = ORDER_BY_STYLE[profile.dominant].filter((k) => (k !== "visual" || hasVisual) && ((k !== "leccion" && k !== "ejemplo") || !!extras) && (k !== "lab" || !!TOPIC_LABS[topic.id]));
 
   const sections: Record<SectionKey, ReactNode> = {
     leccion: extras ? (
       <Section id="leccion" icon={<Clapperboard size={20} />} title="Lección animada">
         <LessonPlayer scenes={extras.lesson} title={topic.title} />
+      </Section>
+    ) : null,
+    lab: TOPIC_LABS[topic.id] ? (
+      <Section id="lab" icon={<FlaskConical size={20} />} title="Laboratorio: pruébalo tú">
+        <LabPlayer lab={TOPIC_LABS[topic.id]} />
+        {subject.id === "circuitos" && (
+          <Link href="/materias/circuitos/taller" className="card mt-4 flex items-center gap-3 p-4 transition hover:border-accent">
+            <Cpu size={20} className="shrink-0 text-accent-deep" />
+            <span className="flex-1">
+              <span className="block font-medium">Taller de componentes</span>
+              <span className="block text-sm text-parchment-dim">Mira cómo son en la realidad y en el diagrama.</span>
+            </span>
+            <ChevronRight size={18} className="text-parchment-faint" />
+          </Link>
+        )}
       </Section>
     ) : null,
     ejemplo: extras ? (
@@ -116,6 +133,16 @@ export default function TopicPage() {
       <Section id="visual" icon={<Sparkles size={20} />} title={topic.drawing ? "Dibújalo paso a paso" : "Míralo en acción"}>
         <div className="space-y-4">
           {topic.drawing && <StepDrawing id={topic.drawing} />}
+          {topic.drawing && (
+            <Link href={`/materias/dibujo/mesa?ejercicio=${topic.drawing}`} className="card flex items-center gap-3 p-4 transition hover:border-accent">
+              <PenTool size={20} className="shrink-0 text-accent-deep" />
+              <span className="flex-1">
+                <span className="block font-medium">Hazlo tú en la Mesa de dibujo</span>
+                <span className="block text-sm text-parchment-dim">Con regla, escuadra, compás y cotas, paso a paso.</span>
+              </span>
+              <ChevronRight size={18} className="text-parchment-faint" />
+            </Link>
+          )}
           {topic.visual && <TopicVisual id={topic.visual} />}
         </div>
       </Section>
@@ -173,7 +200,7 @@ export default function TopicPage() {
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           {order.map((k) => (
             <a key={k} href={`#${k}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-sm capitalize text-parchment-dim hover:text-parchment">
-              {({ leccion: "Lección", teoria: "Teoría", ejemplo: "Ejemplo", visual: topic.drawing ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
+              {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: topic.drawing ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
             </a>
           ))}
           <Link href={`/materias/${subject.id}/flash`} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-lavender/25 px-3 py-1 text-sm text-lavender-deep">

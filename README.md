@@ -61,3 +61,6 @@ src/
 - Lecciones animadas (`src/lib/data/lessons/`): los 32 temas tienen una lección tipo «video» que avanza al tocarla (95 escenas): palabras clave, gráfico con sus partes señaladas, fórmula con cada término explicado, subtítulos y narración con la voz en español del dispositivo (Web Speech API).
 - Ejemplo práctico resuelto paso a paso en cada tema.
 - Biblioteca (`/biblioteca`): PDF propios por materia y tema, guardados en IndexedDB y mostrados con pdf.js (funciona también en teléfonos); libros abiertos recomendados (OpenStax, documentación de Python) enlazados como búsqueda.
+- Laboratorio por tema (`src/lib/labs/`): después de la lección, controles deslizantes para cambiar los valores de la fórmula y ver en tiempo real el gráfico, la fórmula con los números sustituidos y los resultados. Física con objetos reales animados (auto con velocímetro, auto acelerando con «fotos» cada segundo, carrito de supermercado, manzana cayendo con barras de energía).
+- Mesa de dibujo (`/materias/dibujo/mesa`): herramientas de dibujo técnico con ejercicios guiados y repetición paso a paso.
+- Taller de componentes (`/materias/circuitos/taller`): componentes reales, cómo leerlos y su símbolo esquemático; circuitos en vista protoboard y esquemática.

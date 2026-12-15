@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, ChevronRight, Flame, History, PenTool, Zap, Library } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Flame, History, PenTool, Zap, Library, Cpu } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
@@ -92,6 +92,25 @@ export default function MateriaPage() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      {(subject.id === "dibujo" || subject.id === "circuitos") && (
+        <Link
+          href={subject.id === "dibujo" ? "/materias/dibujo/mesa" : "/materias/circuitos/taller"}
+          className="card mb-4 flex items-center gap-4 border-accent/40 p-4 transition hover:border-accent"
+          style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${subject.accent} 22%, rgb(var(--surface))), rgb(var(--surface)) 70%)` }}
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-surface text-accent-deep shadow-soft">
+            {subject.id === "dibujo" ? <PenTool size={22} /> : <Cpu size={22} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-serif text-lg leading-tight">{subject.id === "dibujo" ? "Mesa de dibujo" : "Taller de componentes"}</span>
+            <span className="block text-sm text-parchment-dim">
+              {subject.id === "dibujo" ? "Dibuja con regla, escuadra, compás y cotas, con ejercicios guiados paso a paso." : "Componentes reales, cómo leerlos y su símbolo en el diagrama, con circuitos interactivos."}
+            </span>
+          </span>
+          <ChevronRight className="shrink-0 text-parchment-faint" size={18} />
+        </Link>
+      )}
 
       <Link href={`/biblioteca#${subject.id}`} className="card mb-8 flex items-center gap-4 p-4 transition hover:border-accent/50">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-deep">
