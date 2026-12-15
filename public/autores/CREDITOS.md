@@ -1,0 +1,25 @@
+# Retratos de autores
+
+Imágenes de dominio público de Wikimedia Commons, convertidas a blanco y negro y recortadas para la app.
+
+- `ali.jpg` — https://commons.wikimedia.org/wiki/File:Muhammad_Ali_NYWTS.jpg (dominio público)
+- `aristoteles.jpg` — https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg (dominio público)
+- `arquimedes.jpg` — https://commons.wikimedia.org/wiki/File:Domenico-Fetti_Archimedes_1620.jpg (dominio público)
+- `confucio.jpg` — https://commons.wikimedia.org/wiki/File:Konfuzius-1770.jpg (dominio público)
+- `curie.jpg` — https://commons.wikimedia.org/wiki/File:Marie_Curie_c1920.jpg (dominio público)
+- `davinci.jpg` — https://commons.wikimedia.org/wiki/File:Leonardo_self.jpg (dominio público)
+- `descartes.jpg` — https://commons.wikimedia.org/wiki/File:Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg (dominio público)
+- `edison.jpg` — https://commons.wikimedia.org/wiki/File:Thomas_Edison2.jpg (dominio público)
+- `einstein.jpg` — https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head.jpg (dominio público)
+- `epicteto.jpg` — https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece.jpg (dominio público)
+- `euclides.jpg` — https://commons.wikimedia.org/wiki/File:Euklid2.jpg (dominio público)
+- `feynman.jpg` — https://commons.wikimedia.org/wiki/File:Richard_Feynman_1959.png (dominio público)
+- `franklin.jpg` — https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg (dominio público)
+- `galileo.jpg` — https://commons.wikimedia.org/wiki/File:Justus_Sustermans_-_Portrait_of_Galileo_Galilei,_1636.jpg (dominio público)
+- `lovelace.jpg` — https://commons.wikimedia.org/wiki/File:Ada_Lovelace_portrait.jpg (dominio público)
+- `monet.jpg` — https://commons.wikimedia.org/wiki/File:Claude_Monet_1899_Nadar_crop.jpg (dominio público)
+- `newton.jpg` — https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg (dominio público)
+- `nietzsche.jpg` — https://commons.wikimedia.org/wiki/File:Nietzsche187a.jpg (dominio público)
+- `rousseau.jpg` — https://commons.wikimedia.org/wiki/File:Jean-Jacques_Rousseau_(painted_portrait).jpg (dominio público)
+- `tesla.jpg` — https://commons.wikimedia.org/wiki/File:Tesla_circa_1890.jpeg (dominio público)
+- `vangogh.jpg` — https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg (dominio público)

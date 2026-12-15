@@ -1,0 +1,224 @@
+"use client";
+
+import clsx from "clsx";
+import { motion } from "framer-motion";
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard } from "lucide-react";
+import Link from "next/link";
+import { notFound, useParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { StepDrawing } from "@/components/drawing/StepDrawing";
+import { LessonPlayer } from "@/components/lesson/LessonPlayer";
+import { PracticalExample } from "@/components/topic/PracticalExample";
+import { TOPIC_EXTRAS } from "@/lib/data/lessons";
+import { Confetti, playChime } from "@/components/Celebrate";
+import { FocusToggle } from "@/components/FocusToggle";
+import { DeepExplanation } from "@/components/topic/DeepExplanation";
+import { ExerciseCard } from "@/components/topic/ExerciseCard";
+import { VideoCard } from "@/components/topic/VideoCard";
+import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
+import { TopicVisual } from "@/components/visuals";
+import { VARK_INFO } from "@/lib/data/quiz";
+import { getSubject } from "@/lib/data/subjects";
+import { topicProgress } from "@/lib/progress";
+import { useApp } from "@/lib/store";
+import type { VarkStyle } from "@/lib/types";
+
+type SectionKey = "leccion" | "teoria" | "ejemplo" | "visual" | "videos" | "ejercicios";
+
+/** Orden de secciones según el estilo dominante del estudiante. */
+const ORDER_BY_STYLE: Record<VarkStyle, SectionKey[]> = {
+  V: ["leccion", "visual", "teoria", "ejemplo", "videos", "ejercicios"],
+  A: ["leccion", "videos", "teoria", "ejemplo", "visual", "ejercicios"],
+  R: ["teoria", "ejemplo", "leccion", "visual", "ejercicios", "videos"],
+  K: ["ejemplo", "ejercicios", "leccion", "visual", "teoria", "videos"],
+};
+
+function Section({ icon, title, children, id }: { icon: ReactNode; title: string; children: ReactNode; id: string }) {
+  return (
+    <motion.section id={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="scroll-mt-24">
+      <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl">
+        <span className="text-accent-deep">{icon}</span> {title}
+      </h2>
+      {children}
+    </motion.section>
+  );
+}
+
+export default function TopicPage() {
+  const { id, topicId } = useParams<{ id: string; topicId: string }>();
+  const subject = getSubject(id);
+  const topic = subject?.topics.find((t) => t.id === topicId);
+  const state = useApp((s) => s.topics[topicId]);
+  const profile = useApp((s) => s.profile)!;
+  const deepByDefault = useApp((s) => s.deepByDefault);
+  const markTheory = useApp((s) => s.markTheory);
+  const recordExercise = useApp((s) => s.recordExercise);
+  const toggleComplete = useApp((s) => s.toggleTopicComplete);
+  const [deepOpen, setDeepOpen] = useState(() => !!topic?.hard && deepByDefault);
+  const [burst, setBurst] = useState(0);
+
+  if (!subject || !topic) notFound();
+
+  const idx = subject.topics.findIndex((t) => t.id === topic.id);
+  const prev = subject.topics[idx - 1];
+  const next = subject.topics[idx + 1];
+  const progress = topicProgress(topic, state);
+  const hasVisual = !!(topic.visual || topic.drawing);
+  const extras = TOPIC_EXTRAS[topic.id];
+  const order = ORDER_BY_STYLE[profile.dominant].filter((k) => (k !== "visual" || hasVisual) && ((k !== "leccion" && k !== "ejemplo") || !!extras));
+
+  const sections: Record<SectionKey, ReactNode> = {
+    leccion: extras ? (
+      <Section id="leccion" icon={<Clapperboard size={20} />} title="Lección animada">
+        <LessonPlayer scenes={extras.lesson} title={topic.title} />
+      </Section>
+    ) : null,
+    ejemplo: extras ? (
+      <Section id="ejemplo" icon={<Briefcase size={20} />} title="Ejemplo práctico">
+        <PracticalExample example={extras.example} />
+      </Section>
+    ) : null,
+    teoria: (
+      <Section id="teoria" icon={<BookOpen size={20} />} title="Teoría">
+        <div className="card space-y-4 p-5">
+          {topic.keyFormula && (
+            <div className="rounded-xl border border-accent/25 bg-ink/50 px-4 py-4 text-center font-serif text-xl text-accent-deep">{topic.keyFormula}</div>
+          )}
+          <div className="prose-clara space-y-3">
+            {topic.theory.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+
+          {topic.deep && (
+            <div className="rounded-xl border border-lavender/30 bg-lavender/10 p-4">
+              <button className="flex w-full items-center justify-between gap-3 text-left" onClick={() => setDeepOpen((o) => !o)} aria-expanded={deepOpen}>
+                <span className="flex items-center gap-2">
+                  <Microscope size={18} className="text-lavender-deep" />
+                  <span className="font-serif text-lg">Explicación profunda</span>
+                  {topic.hard && <span className="text-xs text-lavender-deep">(activa por defecto)</span>}
+                </span>
+                <span className={clsx("relative h-6 w-11 shrink-0 rounded-full transition", deepOpen ? "bg-lavender-deep" : "bg-parchment/20")}>
+                  <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", deepOpen ? "left-[1.4rem]" : "left-0.5")} />
+                </span>
+              </button>
+              <DeepExplanation deep={topic.deep} open={deepOpen} />
+            </div>
+          )}
+
+          <Button variant={state?.theoryRead ? "ghost" : "secondary"} full onClick={() => markTheory(topic.id)} disabled={state?.theoryRead}>
+            <Check size={18} /> {state?.theoryRead ? "Teoría leída" : "Marcar teoría como leída"}
+          </Button>
+        </div>
+      </Section>
+    ),
+    visual: (
+      <Section id="visual" icon={<Sparkles size={20} />} title={topic.drawing ? "Dibújalo paso a paso" : "Míralo en acción"}>
+        <div className="space-y-4">
+          {topic.drawing && <StepDrawing id={topic.drawing} />}
+          {topic.visual && <TopicVisual id={topic.visual} />}
+        </div>
+      </Section>
+    ),
+    videos: (
+      <Section id="videos" icon={<PlayCircle size={20} />} title="Videos">
+        <div className="grid gap-3 md:grid-cols-2">
+          {topic.videos.map((v) => (
+            <VideoCard key={v.title} video={v} accent={subject.accent} />
+          ))}
+        </div>
+      </Section>
+    ),
+    ejercicios: (
+      <Section id="ejercicios" icon={<Dumbbell size={20} />} title="Ejercicios">
+        <div className="space-y-4">
+          {topic.exercises.map((e, i) => (
+            <ExerciseCard key={e.id} exercise={e} index={i} solved={state?.exercises[e.id]} onResult={(ok) => recordExercise(topic.id, e.id, ok)} />
+          ))}
+        </div>
+      </Section>
+    ),
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Link href={`/materias/${subject.id}`} className="mb-5 inline-flex items-center gap-2 text-sm text-parchment-dim hover:text-parchment">
+        <ArrowLeft size={16} /> {subject.name}
+      </Link>
+
+      <header className="mb-6">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="eyebrow">Tema {idx + 1}</span>
+          {topic.hard && (
+            <Chip color="rgb(var(--terra-deep))">
+              <Flame size={11} /> Tema difícil
+            </Chip>
+          )}
+          <Difficulty level={topic.difficulty} />
+          <span className="text-xs text-parchment-faint">{topic.minutes} min</span>
+        </div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="font-serif text-4xl leading-tight">{topic.title}</h1>
+          <FocusToggle />
+        </div>
+        <p className="mt-2 text-lg text-parchment-dim">{topic.summary}</p>
+        <div className="mt-4 flex items-center gap-3">
+          <ProgressBar value={progress} color={subject.accent} className="flex-1" />
+          <span className="font-mono text-xs text-parchment-dim">{Math.round(progress * 100)}%</span>
+        </div>
+      </header>
+
+      {/* Navegación rápida + aviso de personalización */}
+      <div className="sticky top-0 z-20 -mx-5 mb-8 border-b border-line bg-ink/80 px-5 py-2 backdrop-blur-md md:top-[57px] md:mx-0 md:rounded-xl md:border">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto">
+          {order.map((k) => (
+            <a key={k} href={`#${k}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-sm capitalize text-parchment-dim hover:text-parchment">
+              {({ leccion: "Lección", teoria: "Teoría", ejemplo: "Ejemplo", visual: topic.drawing ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
+            </a>
+          ))}
+          <Link href={`/materias/${subject.id}/flash`} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-lavender/25 px-3 py-1 text-sm text-lavender-deep">
+            <Zap size={13} /> Flash
+          </Link>
+        </div>
+      </div>
+      <p className="-mt-5 mb-8 text-xs text-parchment-faint">Ordenado para tu estilo {VARK_INFO[profile.dominant].name.toLowerCase()}.</p>
+
+      <div className="space-y-12">
+        {order.map((k) => (
+          <div key={k}>{sections[k]}</div>
+        ))}
+      </div>
+
+      <div className="mt-12 space-y-4 border-t border-line pt-8">
+        <Button
+          full
+          variant={progress >= 1 ? "secondary" : "primary"}
+          onClick={() => {
+            if (!state?.completed) {
+              setBurst((b) => b + 1);
+              playChime("success");
+            }
+            toggleComplete(topic.id);
+          }}
+        >
+          <Check size={18} /> {state?.completed ? "Marcado como completado (deshacer)" : progress >= 1 ? "¡Tema dominado!" : "Marcar tema como completado"}
+        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          {prev ? (
+            <Link href={`/materias/${subject.id}/${prev.id}`} className="card flex items-center gap-2 p-3 text-sm hover:border-accent/40">
+              <ChevronLeft size={16} className="shrink-0" /> <span className="truncate">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link href={`/materias/${subject.id}/${next.id}`} className="card flex items-center justify-end gap-2 p-3 text-right text-sm hover:border-accent/40">
+              <span className="truncate">{next.title}</span> <ChevronRight size={16} className="shrink-0" />
+            </Link>
+          )}
+        </div>
+      </div>
+      <Confetti fire={burst} />
+    </div>
+  );
+}
