@@ -147,5 +147,40 @@ export const programacion: Subject = {
         },
       ],
     },
+    {
+      id: "pro-arreglos",
+      title: "Arreglos (listas)",
+      summary: "Guardar muchos datos en orden y acceder por posición.",
+      difficulty: 2,
+      minutes: 30,
+      keyFormula: "lista[i]  ·  i va de 0 a len(lista) − 1",
+      theory: [
+        "Una lista guarda varios valores en orden: notas = [5.5, 6.0, 4.8]. Cada elemento tiene un índice que empieza en 0.",
+        "len(notas) da la cantidad de elementos; el último índice es len − 1. Los índices negativos cuentan desde el final: notas[−1] es el último.",
+        "Operaciones clave: append (agregar al final), insert (en una posición), pop (quitar), y slicing notas[a:b] que toma desde a hasta b − 1.",
+      ],
+      videos: [{ title: "Listas en Python", channel: "Programación ATS", duration: "16:00", query: "listas en python indices slicing append" }],
+      exercises: [
+        {
+          id: "arr-1",
+          type: "numeric",
+          prompt: "a = [10, 20, 30, 40]. ¿Qué vale a[2]?",
+          answer: 30,
+          hint: "El primer índice es 0.",
+          why: "a[0] = 10, a[1] = 20, a[2] = 30.",
+          commonMistakes: [{ value: 20, why: "Contaste desde 1: en Python los índices empiezan en 0." }],
+        },
+        {
+          id: "arr-2",
+          type: "choice",
+          prompt: "a = [3, 6, 9, 12, 15]. ¿Qué devuelve a[1:3]?",
+          options: [
+            { text: "[6, 9]", correct: true, why: "Desde el índice 1 hasta el 3 sin incluirlo: 6 y 9." },
+            { text: "[6, 9, 12]", why: "El límite superior no se incluye." },
+            { text: "[3, 6, 9]", why: "Empieza en el índice 1, que es el 6." },
+          ],
+        },
+      ],
+    },
   ],
 };

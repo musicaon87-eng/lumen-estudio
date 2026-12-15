@@ -30,6 +30,10 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("fc-i3", "calc-integrales", "∫ x dx =", ["x²/2 + C", "1 + C", "2x + C"], 0, "Aumenta el exponente y divide: x²/2."),
     c("fc-o1", "calc-aplicaciones", "Un punto crítico cumple…", ["f(x) = 0", "f′(x) = 0", "f″(x) = 0 siempre"], 1, "Pendiente cero: candidato a máximo o mínimo."),
     c("fc-o2", "calc-aplicaciones", "Si f″ > 0 en un punto crítico, es un…", ["Máximo", "Mínimo", "Punto de inflexión"], 1, "Concavidad hacia arriba (sonrisa) = mínimo."),
+    i("fc-v1", "calc-vectores3d", "Módulo de (3, 4, 0)", "5", "√(9 + 16 + 0) = 5."),
+    i("fc-v2", "calc-vectores3d", "(1, 0, 0)·(0, 1, 0) =", "0", "Componente a componente: 0 + 0 + 0. Son perpendiculares."),
+    c("fc-v3", "calc-vectores3d", "El producto cruz a × b da…", ["Un número", "Un vector perpendicular a ambos", "El ángulo entre ellos"], 1, "a × b es un vector perpendicular al plano de a y b."),
+    c("fc-v4", "calc-vectores3d", "Si a·b = 0, el ángulo entre ellos es…", ["0°", "90°", "180°"], 1, "cos 90° = 0."),
   ],
   fisica: [
     c("ff-u1", "fis-unidades", "Unidad SI de fuerza", ["Joule", "Newton", "Watt"], 1, "1 N = 1 kg·m/s²."),
@@ -44,6 +48,10 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("ff-n3", "fis-newton", "La inercia es la tendencia a…", ["Acelerar", "Mantener el estado de movimiento", "Caer"], 1, "1ª ley: sin fuerza neta, nada cambia."),
     c("ff-e1", "fis-energia", "Energía cinética", ["mgh", "½mv²", "F·d"], 1, "Ec = ½mv²."),
     c("ff-e2", "fis-energia", "Unidad de energía", ["Joule", "Pascal", "Newton"], 0, "1 J = 1 N·m."),
+    c("ff-t1", "fis-termo", "Fórmula del calor para calentar algo", ["Q = m·c·ΔT", "Q = m·g·h", "Q = F·d"], 0, "Masa × calor específico × cambio de temperatura."),
+    c("ff-t2", "fis-termo", "¿A qué temperatura hierve el agua a nivel del mar?", ["90 °C", "100 °C", "120 °C"], 1, "100 °C a 1 atm."),
+    c("ff-t3", "fis-termo", "Mientras hierve, la temperatura del agua…", ["Sube", "Se mantiene", "Baja"], 1, "La energía se usa en el cambio de fase."),
+    i("ff-t4", "fis-termo", "20 °C a kelvin", "293", "20 + 273 = 293 K."),
   ],
   quimica: [
     c("fq-a1", "qui-atomo", "El número atómico Z cuenta…", ["Neutrones", "Protones", "Protones + neutrones"], 1, "Z = número de protones."),
@@ -59,6 +67,10 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("fq-s3", "qui-estequiometria", "1 mol contiene…", ["6.022×10²³ partículas", "1000 partículas", "22.4 partículas"], 0, "Número de Avogadro."),
     c("fq-g1", "qui-gases", "En PV = nRT, T va en…", ["°C", "K", "°F"], 1, "Siempre en kelvin: K = °C + 273."),
     i("fq-g2", "qui-gases", "25 °C en K", "298", "25 + 273 = 298 K."),
+    c("fq-p1", "qui-ph", "pH 7 es…", ["Ácido", "Neutro", "Básico"], 1, "Agua pura: pH 7."),
+    c("fq-p2", "qui-ph", "El jugo de limón es…", ["Ácido", "Neutro", "Básico"], 0, "pH ≈ 2: muy ácido."),
+    i("fq-p3", "qui-ph", "pH si [H⁺] = 10⁻⁴", "4", "pH = −log(10⁻⁴) = 4."),
+    c("fq-p4", "qui-ph", "Ácido + base →", ["Sal + agua", "Gas + metal", "Solo agua"], 0, "Neutralización."),
   ],
   programacion: [
     c("fp-v1", "pro-variables", "Tipo de 3.14 en Python", ["int", "float", "str"], 1, "Decimales = float."),
@@ -71,6 +83,10 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("fp-f1", "pro-funciones", "Palabra para definir una función", ["func", "def", "function"], 1, "def nombre(params):"),
     c("fp-r1", "pro-recursion", "Toda recursión necesita…", ["Un bucle for", "Un caso base", "Variables globales"], 1, "Sin caso base nunca termina."),
     i("fp-r2", "pro-recursion", "fact(3) =", "6", "3·2·1 = 6."),
+    c("fp-a1", "pro-arreglos", "El primer índice de una lista es…", ["0", "1", "−1"], 0, "Python cuenta desde 0."),
+    i("fp-a2", "pro-arreglos", "len([4, 8, 15, 16])", "4", "Tiene 4 elementos."),
+    c("fp-a3", "pro-arreglos", "lista[−1] devuelve…", ["El primero", "El último", "Un error"], 1, "Índices negativos cuentan desde el final."),
+    c("fp-a4", "pro-arreglos", "Para agregar al final se usa…", ["append", "insert(0, x)", "pop"], 0, "append agrega al final."),
   ],
   dibujo: [
     c("fd-l1", "dib-lineas", "Aristas visibles se dibujan con…", ["Línea continua gruesa", "Línea discontinua", "Trazo y punto"], 0, "La continua gruesa marca el contorno visible."),
@@ -88,6 +104,9 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("fd-a2", "dib-acotacion", "Unidad por defecto en planos ISO", ["cm", "mm", "m"], 1, "Milímetros, sin escribir «mm»."),
     c("fd-i1", "dib-isometrico", "Ángulo entre ejes isométricos", ["90°", "120°", "135°"], 1, "360° / 3 = 120°."),
     c("fd-i2", "dib-isometrico", "Escuadra para los ejes inclinados", ["45°", "30°-60°", "15°"], 1, "Ejes a 30° de la horizontal."),
+    c("fd-c1", "dib-cortes", "El rayado de un corte va a…", ["30°", "45°", "60°"], 1, "Rayado general a 45°."),
+    c("fd-c2", "dib-cortes", "¿Se rayan los agujeros?", ["Sí", "No"], 1, "Los huecos no tienen material."),
+    c("fd-c3", "dib-cortes", "El plano de corte se indica con…", ["Línea discontinua", "Trazo y punto con extremos gruesos", "Línea gruesa continua"], 1, "Y flechas con letras A–A."),
   ],
   ingles: [
     c("fi-v1", "ing-vocab", "«Measure» significa…", ["Medir", "Mezclar", "Mover"], 0, "Measure = medir."),
@@ -96,6 +115,9 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("fi-p1", "ing-present", "«The motor ___ energy»", ["convert", "converts", "converting"], 1, "3ª persona: +s."),
     c("fi-s1", "ing-pasiva", "Pasiva de «They build bridges»", ["Bridges are built", "Bridges built", "Bridges are build"], 0, "be + participio (built)."),
     c("fi-m1", "ing-manuales", "«Pinout» describe…", ["La función de cada pin", "El precio", "El peso"], 0, "Configuración de pines."),
+    c("fi-c1", "ing-comparatives", "Comparativo de «fast»", ["faster", "more fast", "fastest"], 0, "Adjetivo corto: + er."),
+    c("fi-c2", "ing-comparatives", "Superlativo de «efficient»", ["efficientest", "the most efficient", "more efficient"], 1, "Adjetivo largo: the most …"),
+    c("fi-c3", "ing-comparatives", "Comparativo de «good»", ["gooder", "better", "best"], 1, "Irregular: good → better → the best."),
   ],
   circuitos: [
     c("fe-m1", "cir-magnitudes", "Unidad de corriente", ["Volt", "Ampere", "Ohm"], 1, "Corriente → ampere (A)."),
@@ -107,6 +129,10 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     i("fe-s1", "cir-serie-paralelo", "10 Ω + 20 Ω en serie (Ω)", "30", "En serie se suman."),
     c("fe-s2", "cir-serie-paralelo", "En paralelo, lo que es igual en cada rama es…", ["La corriente", "El voltaje", "La resistencia"], 1, "Mismo voltaje, corrientes distintas."),
     c("fe-k1", "cir-kirchhoff", "LCK se basa en la conservación de…", ["La energía", "La carga", "La masa"], 1, "La carga no se acumula en un nodo."),
+    c("fe-c1", "cir-rc", "Unidad de capacidad", ["Faradio", "Henrio", "Ohm"], 0, "Faradio (F); en la práctica µF y nF."),
+    i("fe-c2", "cir-rc", "τ con R = 1000 Ω y C = 0,001 F (s)", "1", "τ = R·C = 1 s."),
+    c("fe-c3", "cir-rc", "En 1τ el capacitor llega al…", ["50 %", "63 %", "100 %"], 1, "63 % del voltaje de la fuente."),
+    c("fe-c4", "cir-rc", "Se considera cargado después de…", ["1τ", "5τ", "10τ"], 1, "En 5τ llega al 99 %."),
   ],
 };
 

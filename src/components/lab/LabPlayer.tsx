@@ -64,6 +64,9 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
                 <path d="M0 1 L10 5 L0 9 z" fill={PART_COLOR[c]} />
               </marker>
             ))}
+            <filter id="soft-shadow-lab" x="-20%" y="-20%" width="140%" height="160%">
+              <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" floodColor="rgb(0,0,0)" floodOpacity="0.16" />
+            </filter>
             <pattern id="lab-grid" width="16" height="16" patternUnits="userSpaceOnUse">
               <path d="M16 0H0V16" fill="none" stroke="rgb(var(--text) / 0.05)" strokeWidth="0.6" />
             </pattern>
@@ -72,13 +75,13 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
           {lab.render(v, t)}
         </svg>
         {lab.animate && (
-          <div className="absolute bottom-2 right-2 flex gap-1.5">
+          <div className="flex items-center justify-end gap-1.5 border-t border-line bg-surface px-3 py-2">
             <button
               onClick={() => {
                 setPlaying(false);
                 setT(0);
               }}
-              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface/90 shadow-soft"
+              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface"
               aria-label="Reiniciar simulación"
             >
               <RotateCcw size={15} />
@@ -88,7 +91,7 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
                 if (t >= 1) setT(0);
                 setPlaying((p) => !p);
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm font-semibold text-[#1F1F1F] shadow-soft"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm font-semibold text-[#1F1F1F]"
             >
               {playing ? <Pause size={15} /> : <Play size={15} />} {playing ? "Pausa" : t >= 1 ? "Repetir" : "Simular"}
             </button>

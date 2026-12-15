@@ -158,5 +158,52 @@ export const fisica: Subject = {
         },
       ],
     },
+    {
+      id: "fis-termo",
+      title: "Termodinámica: calor y temperatura",
+      summary: "Cuánta energía hace falta para calentar algo y qué pasa al hervir.",
+      difficulty: 3,
+      hard: true,
+      minutes: 35,
+      keyFormula: "Q = m·c·ΔT  ·  ΔU = Q − W",
+      theory: [
+        "La temperatura mide qué tan agitadas están las partículas; el calor (Q) es la energía que pasa de un cuerpo caliente a uno frío.",
+        "Para calentar una sustancia sin que cambie de fase: Q = m·c·ΔT, donde c es el calor específico (agua: 4186 J/kg·°C, uno de los más altos).",
+        "En un cambio de fase la temperatura NO sube: toda la energía rompe enlaces. Para hervir agua hace falta el calor latente L = 2,26 MJ/kg. La primera ley dice que la energía interna cambia según el calor que entra menos el trabajo que el sistema hace: ΔU = Q − W.",
+      ],
+      deep: {
+        origin: "Joule midió (1845) que agitar agua con una paleta la calentaba siempre en la misma proporción: el calor es energía. De ahí sale que Q sea proporcional a la masa y al cambio de temperatura, con c como constante de cada material.",
+        why: "Más masa significa más partículas que agitar; más ΔT, más agitación por partícula. El agua tiene un c alto porque sus puentes de hidrógeno «absorben» energía antes de que las moléculas se muevan más rápido.",
+        useFor: "Dimensionar calentadores y calderas, refrigeración de motores y computadores, climatización de edificios y procesos industriales.",
+        formula: "Q = m·c·ΔT  y  Q = m·L en un cambio de fase",
+      },
+      videos: [
+        { title: "Calor específico y calor latente", channel: "Profesor Sergio Llanos", duration: "15:10", query: "calor especifico calor latente ejercicios" },
+        { title: "Primera ley de la termodinámica", channel: "Khan Academy Español", duration: "11:30", query: "primera ley de la termodinamica explicacion" },
+      ],
+      exercises: [
+        {
+          id: "ter-1",
+          type: "numeric",
+          prompt: "¿Cuánto calor (en kJ) necesitas para calentar 2 kg de agua de 20 °C a 70 °C? (c = 4,186 kJ/kg·°C)",
+          answer: 418.6,
+          tolerance: 1,
+          unit: "kJ",
+          hint: "Q = m·c·ΔT con ΔT = 50 °C.",
+          why: "Q = 2 · 4,186 · 50 = 418,6 kJ.",
+          commonMistakes: [{ value: 586.04, why: "Usaste 70 °C en vez de ΔT = 70 − 20 = 50 °C." }],
+        },
+        {
+          id: "ter-2",
+          type: "choice",
+          prompt: "Mientras el agua hierve a 100 °C y sigues calentando, su temperatura…",
+          options: [
+            { text: "Sigue subiendo", why: "No: la energía se usa en el cambio de fase (calor latente)." },
+            { text: "Se mantiene en 100 °C", correct: true, why: "Toda la energía convierte líquido en vapor; la temperatura no cambia hasta que se evapora." },
+            { text: "Baja", why: "Al recibir energía no puede bajar." },
+          ],
+        },
+      ],
+    },
   ],
 };

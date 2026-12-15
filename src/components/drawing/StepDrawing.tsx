@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Pause, PenLine, Play, RotateCcw, Ruler, Wrench } from "lucide-react";
+import clsx from "clsx";
+import { Box, ChevronLeft, ChevronRight, Pause, PenLine, PencilRuler, Play, RotateCcw, Ruler, Wrench } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { DRAWINGS } from "@/lib/data/drawings";
@@ -9,6 +10,10 @@ import type { DrawingId } from "@/lib/types";
 import { Button } from "@/components/ui";
 import { ArrowDefs, Element } from "./DrawingElements";
 import { DrawWithMe } from "./DrawWithMe";
+import { Lamina } from "./Lamina";
+import { REAL_FOR_DRAWING, REAL_INFO, RealPiece } from "@/components/real/RealPieces";
+
+const SHEET_NO: Record<DrawingId, number> = { lineas: 1, hexagono: 2, proyecciones: 3, acotacion: 4, isometrico: 5 };
 
 /** Dibujo técnico paso a paso: cada paso explica el trazo, la medida y la herramienta. */
 export function StepDrawing({ id }: { id: DrawingId }) {
@@ -16,6 +21,7 @@ export function StepDrawing({ id }: { id: DrawingId }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [withMe, setWithMe] = useState(false);
+  const [view, setView] = useState<"lamina" | "real">("lamina");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const total = drawing.steps.length;
@@ -43,16 +49,41 @@ export function StepDrawing({ id }: { id: DrawingId }) {
         </span>
       </div>
 
-      <div className="bg-[rgb(var(--surface))] p-2">
-        <svg viewBox={drawing.viewBox} className="mx-auto w-full max-w-md">
-          <ArrowDefs />
-          <rect width="100%" height="100%" fill="url(#paper-grid)" />
-          {drawing.steps.slice(0, step + 1).map((s, si) =>
-            s.elements.map((el, ei) => (
-              <Element key={`${si}-${ei}-${si === step ? step : "done"}`} el={el} animate={si === step} delay={si === step ? ei * 0.35 : 0} faded={si < step && el.kind === "path" && el.style === "construction"} />
-            )),
+      {/* Lámina / pieza real */}
+      <div className="flex justify-center px-4 pt-3">
+        <div className="inline-flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist">
+          {(
+            [
+              ["lamina", "Lámina", PencilRuler],
+              ["real", "Pieza real", Box],
+            ] as const
+          ).map(([k, label, Icon]) => (
+            <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={clsx("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 transition", view === k ? "bg-accent-soft font-semibold text-accent-deep" : "text-parchment-dim")}>
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="p-3">
+        <div className="mx-auto max-w-md rounded-xl bg-[#CFC6B6] p-1.5 shadow-soft dark:bg-[#3A3530]">
+          {view === "lamina" ? (
+            <Lamina viewBox={drawing.viewBox} title={drawing.title} sheetNo={SHEET_NO[id]} european={id === "proyecciones"} className="block w-full rounded-md">
+              <ArrowDefs />
+              {drawing.steps.slice(0, step + 1).map((s, si) =>
+                s.elements.map((el, ei) => (
+                  <Element key={`${si}-${ei}-${si === step ? step : "done"}`} el={el} animate={si === step} delay={si === step ? ei * 0.35 : 0} faded={si < step && el.kind === "path" && el.style === "construction"} />
+                )),
+              )}
+            </Lamina>
+          ) : (
+            <RealPiece id={REAL_FOR_DRAWING[id]} className="block w-full rounded-md" />
           )}
-        </svg>
+        </div>
+        {view === "real" && (
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-parchment/85">
+            <b className="font-semibold text-parchment">{REAL_INFO[REAL_FOR_DRAWING[id]].title}</b> ({REAL_INFO[REAL_FOR_DRAWING[id]].material.toLowerCase()}). {REAL_INFO[REAL_FOR_DRAWING[id]].caption}
+          </p>
+        )}
       </div>
 
       {/* progreso de pasos */}

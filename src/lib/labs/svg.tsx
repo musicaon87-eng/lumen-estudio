@@ -75,7 +75,8 @@ export function Label({ x, y, s, c = "text", size = 10, anchor = "middle", bold 
 export function Box({ x, y, w, h, c = "accent", label, size = 10 }: { x: number; y: number; w: number; h: number; c?: SceneColor; label?: string; size?: number }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={7} fill={SOFT[c]} stroke={C[c]} strokeWidth={1.5} />
+      <rect x={x} y={y} width={w} height={h} rx={7} fill={SOFT[c]} stroke={C[c]} strokeWidth={1.5} filter="url(#soft-shadow-lab)" />
+      <rect x={x + 2} y={y + 2} width={w - 4} height={Math.min(8, h / 3)} rx={5} fill="#FFFFFF" opacity={0.25} />
       {label && (
         <text x={x + w / 2} y={y + h / 2 + size * 0.35} fontSize={size} fontWeight={600} fill={C[c]} textAnchor="middle">
           {label}

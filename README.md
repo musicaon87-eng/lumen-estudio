@@ -64,3 +64,6 @@ src/
 - Laboratorio por tema (`src/lib/labs/`): después de la lección, controles deslizantes para cambiar los valores de la fórmula y ver en tiempo real el gráfico, la fórmula con los números sustituidos y los resultados. Física con objetos reales animados (auto con velocímetro, auto acelerando con «fotos» cada segundo, carrito de supermercado, manzana cayendo con barras de energía).
 - Mesa de dibujo (`/materias/dibujo/mesa`): herramientas de dibujo técnico con ejercicios guiados y repetición paso a paso.
 - Taller de componentes (`/materias/circuitos/taller`): componentes reales, cómo leerlos y su símbolo esquemático; circuitos en vista protoboard y esquemática.
+- 7 temas nuevos (39 en total): vectores en 3D, termodinámica, ácidos/bases y pH, arreglos, cortes y secciones, comparativos en inglés técnico, capacitores y circuito RC; cada uno con teoría, lección animada, ejemplo, laboratorio, ejercicios y Repaso Flash.
+- Mesa de dibujo: hoja arriba (visible sin desplazarse en el teléfono), instrucciones plegables, aspecto de lámina real (papel, marco, cajetín, grosores ISO) y vista «Pieza real» de cada ejercicio.
+- Taller: «Arma tu circuito» arrastrando componentes a la protoboard, simulación (análisis nodal) y diagnóstico de por qué funciona, no enciende o se quema; vista esquemática automática.

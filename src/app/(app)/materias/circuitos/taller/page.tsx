@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, CircuitBoard, Microscope, Network, Puzzle } from "lucide-react";
+import { ArrowLeft, CircuitBoard, Hammer, Microscope, Network, Puzzle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Catalog } from "@/components/taller/Catalog";
 import { CircuitLab } from "@/components/taller/Circuits";
+import { CircuitBuilder } from "@/components/taller/builder/CircuitBuilder";
 import { DiagramGuide } from "@/components/taller/DiagramGuide";
 import { CapacitorReader, LedQuiz, ResistorCalculator } from "@/components/taller/Readers";
 
@@ -33,6 +34,7 @@ export default function TallerPage() {
         <p className="mt-2 max-w-2xl text-lg text-parchment-dim">Conoce cada componente como se ve en la mano y como se dibuja en un diagrama, aprende a leerlos y arma circuitos que puedes encender.</p>
         <nav className="no-scrollbar mt-4 flex gap-2 overflow-x-auto text-sm">
           {[
+            ["armar", "Arma tu circuito"],
             ["componentes", "Componentes"],
             ["leer", "Cómo leerlos"],
             ["circuitos", "Circuitos"],
@@ -44,6 +46,10 @@ export default function TallerPage() {
           ))}
         </nav>
       </div>
+
+      <Section id="armar" icon={<Hammer size={22} />} title="Arma tu circuito" subtitle="Arrastra piezas a la protoboard, únelas con cables y mira si funciona, si algo se quema y por qué. Todo se calcula con las leyes de Ohm y Kirchhoff.">
+        <CircuitBuilder />
+      </Section>
 
       <Section id="componentes" icon={<Puzzle size={22} />} title="Componentes" subtitle="Elige uno: verás cómo es en la realidad (con sus partes señaladas), su símbolo y cómo identificarlo.">
         <Catalog />

@@ -6,11 +6,13 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { describe } from "@/lib/mesa/geometry";
 import { SHEET, type MEl } from "@/lib/mesa/types";
+import type { SheetMeta } from "@/lib/mesa/export";
+import { PAPER } from "./paper";
 import { ShapeView } from "./ShapeView";
 import { SheetBackground } from "./SheetBackground";
 
 /** «Ver paso a paso»: repite el dibujo del estudiante elemento por elemento, como un timelapse. */
-export function Replay({ elements, onClose }: { elements: MEl[]; onClose: () => void }) {
+export function Replay({ elements, onClose, meta = {} }: { elements: MEl[]; onClose: () => void; meta?: SheetMeta }) {
   const n = elements.length;
   const [k, setK] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -49,9 +51,9 @@ export function Replay({ elements, onClose }: { elements: MEl[]; onClose: () => 
       </div>
       <div className="flex flex-1 items-center justify-center overflow-hidden p-3">
         <svg viewBox={`0 0 ${SHEET.w} ${SHEET.h}`} className="max-h-full w-full max-w-3xl rounded-xl2 shadow-soft">
-          <SheetBackground />
+          <SheetBackground grid={false} title={meta.title} name={meta.name} sheetNo={meta.sheetNo} date={meta.date} european={meta.title?.startsWith("Vistas")} />
           {elements.slice(0, k).map((e, i) => (
-            <ShapeView key={`${e.id}-${i === k - 1 ? "new" : "old"}`} s={e} animate={i === k - 1} color={i === k - 1 ? "rgb(var(--accent-deep))" : "rgb(var(--text))"} />
+            <ShapeView key={`${e.id}-${i === k - 1 ? "new" : "old"}`} s={e} animate={i === k - 1} color={i === k - 1 ? PAPER.guide : PAPER.ink} />
           ))}
         </svg>
       </div>

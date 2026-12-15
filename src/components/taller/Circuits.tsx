@@ -1,9 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertTriangle, Cpu, Eye, Power } from "lucide-react";
+import { Cpu, Eye, Power } from "lucide-react";
 import { useState } from "react";
-import { POT_MAX, VF, mA, solve, type CircuitId, type CircuitResult, type CircuitState } from "@/lib/taller/circuit";
+import { POT_MAX, VF, diagnose, mA, solve, type CircuitId, type CircuitResult, type CircuitState } from "@/lib/taller/circuit";
+import { DiagnosisList } from "./Diagnosis";
 import { bandsFor, byName, formatOhms } from "@/lib/taller/codes";
 import { SymbolShape } from "./Symbols";
 
@@ -303,18 +304,10 @@ export function CircuitLab() {
       <p className="px-4 pt-2 text-sm text-parchment-dim">{INFO[id].desc}</p>
       <div className="m-3 rounded-2xl bg-ink p-2">{view === "board" ? <BoardView id={id} s={s} r={r} onToggle={() => set({ on: !s.on })} /> : <Schematic id={id} s={s} r={r} />}</div>
 
-      {(r.burnt || r.tooLowV || (!s.on && r.I === 0)) && (
-        <p className={clsx("mx-4 mb-2 flex gap-2 rounded-xl px-3 py-2 text-sm", r.burnt ? "bg-terra-soft text-terra-deep" : "bg-surface-2 text-parchment-dim")}>
-          {r.burnt && <AlertTriangle size={16} className="mt-0.5 shrink-0" />}
-          {!s.on
-            ? "El interruptor está abierto: no circula corriente. Tócalo para cerrarlo."
-            : r.noResistor
-              ? "¡Sin resistencia! La corriente no tiene límite y el LED se quema. Siempre pon una resistencia en serie."
-              : r.burnt
-                ? `¡LED quemado! Pasarían más de 30 mA. Usa una resistencia mayor o menos voltaje.`
-                : `El voltaje no alcanza: ${id === "dos-led" && !s.parallel ? "dos LED en serie necesitan más de 4 V" : "el LED necesita más de 2 V"}.`}
-        </p>
-      )}
+      <div className="mx-4 mb-3">
+        <p className="mb-2 text-sm font-semibold">¿Funciona? ¿Se quema? ¿Por qué?</p>
+        <DiagnosisList items={diagnose(id, s, r)} />
+      </div>
 
       <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
         <label className="block text-sm">

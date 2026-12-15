@@ -109,6 +109,41 @@ export const ingles: Subject = {
         },
       ],
     },
+    {
+      id: "ing-comparatives",
+      title: "Comparatives in specifications",
+      summary: "Comparar equipos en inglés: bigger than, the most efficient, as … as.",
+      difficulty: 2,
+      minutes: 20,
+      theory: [
+        "Adjetivos cortos: + er … than (faster than, lighter than). Superlativo: the + est (the fastest).",
+        "Adjetivos largos: more … than (more efficient than) y the most … (the most efficient).",
+        "Igualdad: as … as (as powerful as). Irregulares: good → better → the best; bad → worse → the worst.",
+      ],
+      videos: [{ title: "Comparativos y superlativos", channel: "Inglés para Ingenieros", duration: "9:50", query: "comparativos superlativos ingles explicacion" }],
+      exercises: [
+        {
+          id: "cmp-1",
+          type: "choice",
+          prompt: "Motor A: 2 kW. Motor B: 3 kW. «Motor B is ___ Motor A.»",
+          options: [
+            { text: "more powerful than", correct: true, why: "«Powerful» es largo: more … than." },
+            { text: "powerfuller than", why: "Los adjetivos largos no llevan -er." },
+            { text: "the most powerful", why: "El superlativo compara con todo un grupo, no con uno." },
+          ],
+        },
+        {
+          id: "cmp-2",
+          type: "choice",
+          prompt: "Completa: «This cable is ___ (light) than copper.»",
+          options: [
+            { text: "lighter", correct: true, why: "Adjetivo corto: light + er." },
+            { text: "more light", why: "Con adjetivos cortos se usa -er." },
+            { text: "lightest", why: "Eso es superlativo y necesitaría «the»." },
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -238,6 +273,49 @@ export const circuitos: Subject = {
           unit: "A",
           hint: "Entra = sale.",
           why: "3 + 2 = 1 + I₂ → I₂ = 4 A.",
+        },
+      ],
+    },
+    {
+      id: "cir-rc",
+      title: "Capacitores y circuito RC",
+      summary: "Cómo se carga un capacitor y qué es la constante de tiempo τ.",
+      difficulty: 3,
+      hard: true,
+      minutes: 35,
+      keyFormula: "C = Q/V  ·  τ = R·C  ·  V(t) = V₀(1 − e^(−t/τ))",
+      theory: [
+        "Un capacitor guarda carga entre dos placas separadas por un aislante. Su capacidad C = Q/V se mide en faradios (en la práctica µF o nF).",
+        "En un circuito RC, el capacitor no se carga de golpe: la resistencia limita la corriente. El voltaje sube rápido al principio y cada vez más lento.",
+        "La constante de tiempo τ = R·C dice qué tan rápido: en 1τ llega al 63 % de la tensión de la fuente y en 5τ se considera cargado (99 %).",
+      ],
+      deep: {
+        origin: "La corriente que entra al capacitor es I = (V₀ − V)/R: depende de cuánto le falta por cargarse. Esa «velocidad proporcional a lo que falta» produce una curva exponencial, como el agua que llena un vaso cada vez más lento.",
+        why: "Al principio el capacitor está vacío y la corriente es máxima; a medida que se llena, su voltaje se opone al de la fuente y la corriente cae. Por eso nunca llega exactamente al 100 %, solo se acerca.",
+        useFor: "Temporizadores (el 555), filtros de audio, el flash de una cámara, eliminar rebotes de pulsadores y suavizar fuentes de alimentación.",
+        formula: "τ = R·C → 63 % en 1τ, 99 % en 5τ",
+      },
+      videos: [{ title: "Carga y descarga de un capacitor", channel: "Electrónica Fácil", duration: "13:15", query: "circuito RC carga descarga capacitor constante de tiempo" }],
+      exercises: [
+        {
+          id: "rc-1",
+          type: "numeric",
+          prompt: "R = 10 kΩ y C = 100 µF. ¿Cuánto vale τ en segundos?",
+          answer: 1,
+          unit: "s",
+          hint: "τ = R·C = 10 000 · 0,0001.",
+          why: "τ = 10 000 Ω · 100 × 10⁻⁶ F = 1 s.",
+          commonMistakes: [{ value: 1000, why: "No pasaste µF a faradios (100 µF = 0,0001 F)." }],
+        },
+        {
+          id: "rc-2",
+          type: "choice",
+          prompt: "Con una fuente de 10 V, ¿qué voltaje tiene el capacitor después de 1τ?",
+          options: [
+            { text: "10 V", why: "Solo se acerca a 10 V después de unos 5τ." },
+            { text: "6,3 V", correct: true, why: "En una constante de tiempo llega al 63 %." },
+            { text: "5 V", why: "El 50 % se alcanza antes de 1τ (≈ 0,69τ)." },
+          ],
         },
       ],
     },

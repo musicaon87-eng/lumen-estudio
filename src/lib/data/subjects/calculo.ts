@@ -219,5 +219,62 @@ export const calculo: Subject = {
         },
       ],
     },
+    {
+      id: "calc-vectores3d",
+      title: "Vectores en el espacio (3D)",
+      summary: "Componentes x, y, z, módulo, producto punto y producto cruz.",
+      difficulty: 3,
+      hard: true,
+      minutes: 40,
+      keyFormula: "|v| = √(x² + y² + z²)  ·  a·b = |a||b|cos θ",
+      theory: [
+        "Un vector en el espacio tiene tres componentes: v = (x, y, z). Cada una dice cuánto avanza en cada eje. Su módulo (largo) se calcula con Pitágoras en 3D: |v| = √(x² + y² + z²).",
+        "El producto punto a·b = aₓbₓ + a_yb_y + a_zb_z da un número. También vale |a||b|cos θ, así que sirve para hallar el ángulo entre dos vectores: si da 0, son perpendiculares.",
+        "El producto cruz a × b da un vector perpendicular a ambos, cuyo largo es el área del paralelogramo que forman. Su sentido sigue la regla de la mano derecha.",
+      ],
+      deep: {
+        origin: "El módulo sale de aplicar Pitágoras dos veces: primero en el piso (√(x² + y²)) y luego con la altura z. El producto punto sale de la ley de cosenos aplicada al triángulo que forman a, b y a − b.",
+        why: "El producto punto mide «cuánto apunta un vector en la dirección del otro»: es la proyección de uno sobre el otro multiplicada por el largo del otro. Por eso es máximo si son paralelos y cero si son perpendiculares.",
+        useFor: "Calcular el trabajo de una fuerza (W = F·d), torques y momentos (τ = r × F), normales de superficies en CAD y videojuegos, y fuerzas en estructuras 3D.",
+        formula: "cos θ = (a·b) / (|a||b|)",
+      },
+      videos: [
+        { title: "Vectores en 3D desde cero", channel: "Julioprofe", duration: "14:20", query: "vectores en el espacio R3 componentes modulo" },
+        { title: "Producto punto y producto cruz", channel: "Math2me", duration: "12:05", query: "producto punto y producto cruz explicacion" },
+      ],
+      exercises: [
+        {
+          id: "v3d-1",
+          type: "numeric",
+          prompt: "¿Cuál es el módulo del vector v = (2, 3, 6)?",
+          answer: 7,
+          hint: "√(2² + 3² + 6²).",
+          why: "√(4 + 9 + 36) = √49 = 7.",
+          commonMistakes: [
+            { value: 11, why: "Sumaste las componentes (2 + 3 + 6). El módulo es la raíz de la suma de los cuadrados." },
+            { value: 49, why: "Te faltó sacar la raíz cuadrada." },
+          ],
+        },
+        {
+          id: "v3d-2",
+          type: "numeric",
+          prompt: "Calcula a·b con a = (1, 2, 3) y b = (4, −1, 2).",
+          answer: 8,
+          hint: "Multiplica componente a componente y suma.",
+          why: "1·4 + 2·(−1) + 3·2 = 4 − 2 + 6 = 8.",
+          commonMistakes: [{ value: 12, why: "Olvidaste el signo negativo de la componente y de b." }],
+        },
+        {
+          id: "v3d-3",
+          type: "choice",
+          prompt: "Si a·b = 0 (y ninguno es el vector cero), los vectores son…",
+          options: [
+            { text: "Paralelos", why: "Paralelos dan |a||b| o −|a||b|, no cero." },
+            { text: "Perpendiculares", correct: true, why: "cos 90° = 0: el producto punto se anula." },
+            { text: "Iguales", why: "Un vector por sí mismo da |a|², que no es cero." },
+          ],
+        },
+      ],
+    },
   ],
 };

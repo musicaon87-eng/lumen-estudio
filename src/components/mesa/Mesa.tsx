@@ -3,7 +3,10 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Box,
   Check,
+  ChevronDown,
+  ListChecks,
   ChevronLeft,
   ChevronRight,
   Circle,
@@ -34,6 +37,11 @@ import { downloadPNG, downloadSVG } from "@/lib/mesa/export";
 import { loadSheet, newId, saveSheet } from "@/lib/mesa/storage";
 import { SHEET, STYLE_INFO, type LineStyle, type MEl, type Pt, type Shape, type Tool } from "@/lib/mesa/types";
 import { Replay } from "./Replay";
+import { Sheet } from "@/components/Sheet";
+import { REAL_FOR_EXERCISE, RealPieceCard } from "@/components/real/RealPieces";
+import { useApp } from "@/lib/store";
+import { PAPER } from "./paper";
+import { todayLabel } from "./TitleBlock";
 import { ShapeView } from "./ShapeView";
 import { SheetBackground } from "./SheetBackground";
 
@@ -123,6 +131,12 @@ export function Mesa() {
   const [howKey, setHowKey] = useState(0);
   const [replay, setReplay] = useState(false);
   const [burst, setBurst] = useState(0);
+  const [picker, setPicker] = useState(false);
+  const [realOpen, setRealOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [date, setDate] = useState<string | undefined>(undefined);
+  const userName = useApp((st) => st.user?.name);
+  useEffect(() => setDate(todayLabel()), []);
   const svgRef = useRef<SVGSVGElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const downRef = useRef<{ p: Pt; client: { x: number; y: number }; scroll: { l: number; t: number } } | null>(null);
@@ -314,7 +328,10 @@ export function Mesa() {
     setToast(last ? "¡Ejercicio terminado!" : "¡Paso completado!");
     const t = setTimeout(() => {
       setStepIdx((i) => i + 1);
-      if (last) setBurst((b) => b + 1);
+      if (last) {
+        setBurst((b) => b + 1);
+        if (REAL_FOR_EXERCISE[exId]) setTimeout(() => setRealOpen(true), 900);
+      }
       setToast(null);
       advancing.current = false;
     }, 1100);
@@ -322,7 +339,7 @@ export function Mesa() {
       clearTimeout(t);
       advancing.current = false;
     };
-  }, [allOk, stepIdx, ex.steps.length]);
+  }, [allOk, stepIdx, ex.steps.length, exId]);
 
   // «Ver cómo se hace»: la demostración se oculta sola
   useEffect(() => {
@@ -343,6 +360,8 @@ export function Mesa() {
   const live = readout(tool, previewPts);
   const selected = elements.find((x) => x.id === selectedId) ?? null;
 
+  const meta = { title: ex.title, name: userName, sheetNo: EXERCISES.findIndex((e) => e.id === exId) + 1, date };
+
   const resetSheet = () => {
     if (!elements.length || window.confirm("¿Borrar todo lo dibujado en esta hoja?")) {
       commit([]);
@@ -350,208 +369,233 @@ export function Mesa() {
     }
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Selector de ejercicio */}
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
-        {EXERCISES.map((e) => (
-          <button
-            key={e.id}
-            onClick={() => setExId(e.id)}
-            className={clsx("shrink-0 rounded-2xl border px-4 py-2 text-left transition", exId === e.id ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent/60")}
-          >
-            <span className={clsx("block text-sm font-semibold", exId === e.id ? "text-accent-deep" : "text-parchment")}>{e.title}</span>
-            <span className="block text-[0.7rem] text-parchment-dim">{e.steps.length ? `${e.steps.length} pasos` : "Sin guía"}</span>
-          </button>
-        ))}
-      </div>
+  const real = REAL_FOR_EXERCISE[exId];
+  const sheetNo = EXERCISES.findIndex((e) => e.id === exId) + 1;
+  const okCount = results.filter((r) => r === "ok").length;
 
-      {/* Paso actual */}
-      {ex.steps.length > 0 && (
+  /* Panel del paso (se pliega en móvil, fijo al costado en escritorio) */
+  const stepPanel =
+    ex.steps.length === 0 ? (
+      <div className="card p-4 text-sm text-parchment-dim">
+        <p className="font-serif text-lg text-parchment">Hoja libre</p>
+        <p className="mt-1">Dibuja lo que quieras con todas las herramientas. Tu lámina se guarda sola en este dispositivo.</p>
+      </div>
+    ) : finished ? (
+      <div className="card space-y-3 p-4">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-[#1F1F1F]">
+            <Check size={20} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-serif text-xl leading-tight">¡{ex.title} terminado!</p>
+            <p className="text-sm text-parchment-dim">Mira tu lámina trazo a trazo o compárala con la pieza real.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setReplay(true)} className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-[#1F1F1F]">
+            <Film size={16} /> Ver paso a paso
+          </button>
+          {real && (
+            <button onClick={() => setRealOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm">
+              <Box size={16} /> Pieza real
+            </button>
+          )}
+          <button onClick={resetSheet} className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm">
+            Repetir
+          </button>
+        </div>
+      </div>
+    ) : (
+      step && (
         <div className="card p-4">
-          {finished ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-[#1F1F1F]">
-                <Check size={20} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-serif text-xl">¡{ex.title} terminado!</p>
-                <p className="text-sm text-parchment-dim">Mira cómo lo dibujaste paso a paso o vuelve a empezar.</p>
-              </div>
-              <button onClick={() => setReplay(true)} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-[#1F1F1F]">
-                <Film size={16} /> Ver paso a paso
+          <div className="flex items-center justify-between gap-3">
+            <p className="eyebrow">
+              Paso {stepIdx + 1} de {ex.steps.length}
+            </p>
+            <div className="flex gap-1">
+              <button onClick={() => setStepIdx((i) => Math.max(0, i - 1))} disabled={stepIdx === 0} className="grid h-8 w-8 place-items-center rounded-full border border-line disabled:opacity-30" aria-label="Paso anterior">
+                <ChevronLeft size={16} />
               </button>
-              <button onClick={resetSheet} className="inline-flex h-11 items-center rounded-full border border-line px-4 text-sm">
-                Repetir
+              <button onClick={() => setStepIdx((i) => Math.min(ex.steps.length, i + 1))} className="grid h-8 w-8 place-items-center rounded-full border border-line" aria-label="Saltar paso">
+                <ChevronRight size={16} />
               </button>
             </div>
-          ) : (
-            step && (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="eyebrow">
-                    {ex.title} · paso {stepIdx + 1} de {ex.steps.length}
-                  </p>
-                  <div className="flex gap-1">
-                    <button onClick={() => setStepIdx((i) => Math.max(0, i - 1))} disabled={stepIdx === 0} className="grid h-8 w-8 place-items-center rounded-full border border-line disabled:opacity-30" aria-label="Paso anterior">
-                      <ChevronLeft size={16} />
-                    </button>
-                    <button onClick={() => setStepIdx((i) => Math.min(ex.steps.length, i + 1))} className="grid h-8 w-8 place-items-center rounded-full border border-line" aria-label="Saltar paso">
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                </div>
-                <p className="mt-1 font-serif text-xl leading-tight">{step.title}</p>
-                <p className="mt-1 text-[0.95rem] leading-relaxed text-parchment/90">{step.text}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-soft px-2.5 py-1 font-medium text-sky-deep">
-                    {(() => {
-                      const I = TOOL[step.tool].icon;
-                      return <I size={13} />;
-                    })()}
-                    {TOOL[step.tool].label}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-soft px-2.5 py-1 font-medium text-lavender-deep">
-                    <StyleSample s={step.style} /> {STYLE_INFO[step.style].name}
-                  </span>
-                  <span className="ml-auto text-parchment-dim">
-                    {results.filter((r) => r === "ok").length}/{results.length} trazos
-                  </span>
-                </div>
-                <div className="mt-2 flex gap-1">
-                  {ex.steps.map((_, i) => (
-                    <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < stepIdx ? "rgb(var(--accent))" : i === stepIdx ? "rgb(var(--accent) / 0.45)" : "rgb(var(--text) / 0.1)" }} />
-                  ))}
-                </div>
-                {styleIssue && <p className="mt-3 rounded-xl bg-terra-soft px-3 py-2 text-sm text-terra-deep">La forma está bien, pero revisa el tipo de línea: este paso pide «{STYLE_INFO[step.style].name}». Selecciona la figura y cambia su tipo.</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button onClick={() => setHowKey((k) => k + 1)} className="inline-flex h-10 items-center gap-2 rounded-full border border-accent/50 bg-accent-soft px-4 text-sm font-medium text-accent-deep">
-                    <Sparkles size={15} /> Ver cómo se hace
-                  </button>
-                  <button onClick={() => setShowGuide((g) => !g)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm", showGuide ? "border-line text-parchment" : "border-line text-parchment-faint")}>
-                    <Eye size={15} /> {showGuide ? "Ocultar guía" : "Mostrar guía"}
-                  </button>
-                </div>
-              </>
-            )
-          )}
+          </div>
+          <p className="mt-1 font-serif text-xl leading-tight">{step.title}</p>
+          <p className="mt-1 text-[0.95rem] leading-relaxed text-parchment/90">{step.text}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-soft px-2.5 py-1 font-medium text-sky-deep">
+              {(() => {
+                const I = TOOL[step.tool].icon;
+                return <I size={13} />;
+              })()}
+              {TOOL[step.tool].label}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-soft px-2.5 py-1 font-medium text-lavender-deep">
+              <StyleSample s={step.style} /> {STYLE_INFO[step.style].name}
+            </span>
+            <span className="ml-auto text-parchment-dim">
+              {okCount}/{results.length} trazos
+            </span>
+          </div>
+          {styleIssue && <p className="mt-3 rounded-xl bg-terra-soft px-3 py-2 text-sm text-terra-deep">La forma está bien, pero revisa el tipo de línea: este paso pide «{STYLE_INFO[step.style].name}». Selecciona la figura y cambia su tipo.</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={() => setHowKey((k) => k + 1)} className="inline-flex h-10 items-center gap-2 rounded-full border border-accent/50 bg-accent-soft px-4 text-sm font-medium text-accent-deep">
+              <Sparkles size={15} /> Ver cómo se hace
+            </button>
+            <button onClick={() => setShowGuide((g) => !g)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm", showGuide ? "border-line text-parchment" : "border-line text-parchment-faint")}>
+              <Eye size={15} /> {showGuide ? "Ocultar guía" : "Mostrar guía"}
+            </button>
+          </div>
         </div>
-      )}
+      )
+    );
 
-      {/* Hoja */}
-      <div className="card relative overflow-hidden p-0">
-        <div ref={scrollRef} className="no-scrollbar max-h-[70dvh] overflow-auto">
-          <svg
-            ref={svgRef}
-            viewBox={`0 0 ${SHEET.w} ${SHEET.h}`}
-            style={{ width: `${zoom * 100}%`, touchAction: "none", cursor: tool === "pan" ? "grab" : tool === "select" || tool === "erase" ? "pointer" : "crosshair" }}
-            className="block select-none"
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
-            role="application"
-            aria-label="Hoja de dibujo"
-          >
-            <SheetBackground grid={grid} />
-
-            {/* guía del paso actual */}
-            {step &&
-              showGuide &&
-              step.targets.map((t, i) => <ShapeView key={`g${stepIdx}-${i}`} s={t} guide color={results[i] === "ok" ? "rgb(var(--accent))" : "rgb(var(--accent-deep))"} opacity={results[i] === "ok" ? 0.35 : 0.75} />)}
-
-            {/* dibujo del estudiante */}
-            {elements.map((e) => (
-              <ShapeView key={e.id} s={e} color={e.id === selectedId ? "rgb(var(--terra-deep))" : "rgb(var(--text))"} widthScale={e.id === selectedId ? 1.6 : 1} />
-            ))}
-
-            {/* demostración */}
-            {howKey > 0 && step && (
-              <g key={howKey}>
-                {step.targets.map((t, i) => (
-                  <ShapeView key={i} s={t} animate delay={i * 0.35} color="rgb(var(--accent-deep))" widthScale={1.4} />
-                ))}
-              </g>
-            )}
-
-            {/* vista previa */}
-            {partial && <ShapeView s={partial} color="rgb(var(--accent-deep))" opacity={0.6} guide />}
-            {preview && <ShapeView s={preview} color="rgb(var(--accent-deep))" />}
-            {pending.map((p, i) => (
-              <circle key={i} cx={p.x} cy={p.y} r={0.9} fill="rgb(var(--accent-deep))" />
-            ))}
-
-            {/* punto de enganche */}
-            {hover && TOOL[tool].needs > 0 && (
-              <g pointerEvents="none">
-                {hover.kind !== "libre" && hover.kind !== "cuadrícula" ? (
-                  <rect x={hover.p.x - 1.4} y={hover.p.y - 1.4} width={2.8} height={2.8} fill="none" stroke="rgb(var(--terra-deep))" strokeWidth={0.35} />
-                ) : (
-                  <circle cx={hover.p.x} cy={hover.p.y} r={0.7} fill="rgb(var(--terra-deep))" />
-                )}
-                {hover.kind !== "libre" && (
-                  <text x={hover.p.x + 2} y={hover.p.y - 2} fontSize={2.6} fill="rgb(var(--terra-deep))" style={{ fontFamily: "var(--font-sans)" }}>
-                    {hover.kind}
-                  </text>
-                )}
-              </g>
-            )}
-          </svg>
-        </div>
-
-        {/* lectura de medidas */}
-        {live && <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-surface/95 px-3 py-1 font-mono text-xs font-semibold text-accent-deep shadow-soft">{live}</span>}
-        {!live && (
-          <span className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-xl bg-surface/90 px-2.5 py-1 text-[0.68rem] leading-snug text-parchment-dim shadow-soft">
-            {TOOL[tool].hint}
-          </span>
-        )}
-        <AnimatePresence>
-          {toast && (
-            <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-[#1F1F1F] shadow-glow">
-                <Check size={18} /> {toast}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Figura seleccionada */}
-      {selected && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-terra/40 bg-terra-soft px-4 py-2.5 text-sm">
-          <span className="min-w-0 flex-1 text-terra-deep">{describe(selected)}</span>
-          <button
-            onClick={() => {
-              commit(elements.filter((x) => x.id !== selected.id));
-              setSelectedId(null);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-terra-deep"
-          >
-            <Trash size={14} /> Borrar
+  return (
+    <div className="md:grid md:grid-cols-[minmax(0,1fr)_300px] md:items-start md:gap-5">
+      <div className="min-w-0 space-y-2.5">
+        {/* Selector de ejercicio + accesos */}
+        <div className="flex items-center gap-2">
+          <button onClick={() => setPicker(true)} className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 text-left text-sm transition hover:border-accent/60" aria-haspopup="dialog">
+            <ListChecks size={16} className="shrink-0 text-accent-deep" />
+            <span className="min-w-0 flex-1 truncate font-semibold">{ex.title}</span>
+            <span className="shrink-0 text-xs text-parchment-dim">{ex.steps.length ? `${ex.steps.length} pasos` : "libre"}</span>
+            <ChevronDown size={16} className="shrink-0 text-parchment-dim" />
           </button>
+          {real && (
+            <button onClick={() => setRealOpen(true)} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm" aria-label="Ver la pieza real">
+              <Box size={16} className="text-terra-deep" /> <span className="hidden sm:inline">Pieza real</span>
+            </button>
+          )}
         </div>
-      )}
 
-      {/* Herramientas */}
-      <div className="card p-3">
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+        {/* Resumen plegable del paso (móvil) */}
+        {ex.steps.length > 0 && (
+          <div className="md:hidden">
+            <button onClick={() => setPanelOpen((o) => !o)} className="flex w-full items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2 text-left" aria-expanded={panelOpen}>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-deep">{finished ? <Check size={14} /> : stepIdx + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{finished ? "¡Ejercicio terminado!" : `Paso ${stepIdx + 1} de ${ex.steps.length} · ${step?.title}`}</span>
+                <span className="mt-1 flex gap-0.5">
+                  {ex.steps.map((_, i) => (
+                    <span key={i} className="h-1 flex-1 rounded-full" style={{ background: i < stepIdx ? "rgb(var(--accent))" : i === stepIdx ? "rgb(var(--accent) / 0.45)" : "rgb(var(--text) / 0.1)" }} />
+                  ))}
+                </span>
+              </span>
+              <ChevronDown size={18} className={clsx("shrink-0 text-parchment-dim transition", panelOpen && "rotate-180")} />
+            </button>
+            <AnimatePresence initial={false}>
+              {panelOpen && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pt-2">
+                  {stepPanel}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* Hoja (lámina) */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#CFC6B6] p-1.5 shadow-soft dark:bg-[#3A3530]">
+          <div ref={scrollRef} className="no-scrollbar max-h-[64dvh] overflow-auto rounded-lg">
+            <svg
+              ref={svgRef}
+              viewBox={`0 0 ${SHEET.w} ${SHEET.h}`}
+              style={{ width: `${zoom * 100}%`, touchAction: "none", cursor: tool === "pan" ? "grab" : tool === "select" || tool === "erase" ? "pointer" : "crosshair" }}
+              className="block select-none"
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
+              role="application"
+              aria-label="Lámina de dibujo"
+            >
+              <SheetBackground grid={grid} title={ex.title} name={userName} sheetNo={sheetNo} date={date} european={exId === "vistas"} />
+
+              {/* guía del paso actual */}
+              {step &&
+                showGuide &&
+                step.targets.map((t, i) => <ShapeView key={`g${stepIdx}-${i}`} s={t} guide color={results[i] === "ok" ? PAPER.guideDone : PAPER.guide} opacity={results[i] === "ok" ? 0.45 : 0.85} />)}
+
+              {/* dibujo del estudiante */}
+              {elements.map((e) => (
+                <ShapeView key={e.id} s={e} color={e.id === selectedId ? PAPER.select : PAPER.ink} widthScale={e.id === selectedId ? 1.6 : 1} />
+              ))}
+
+              {/* demostración */}
+              {howKey > 0 && step && (
+                <g key={howKey}>
+                  {step.targets.map((t, i) => (
+                    <ShapeView key={i} s={t} animate delay={i * 0.35} color={PAPER.guide} widthScale={1.4} />
+                  ))}
+                </g>
+              )}
+
+              {/* vista previa */}
+              {partial && <ShapeView s={partial} color={PAPER.guide} opacity={0.6} guide />}
+              {preview && <ShapeView s={preview} color={PAPER.guide} />}
+              {pending.map((p, i) => (
+                <circle key={i} cx={p.x} cy={p.y} r={0.9} fill={PAPER.snap} />
+              ))}
+
+              {/* punto de enganche */}
+              {hover && TOOL[tool].needs > 0 && (
+                <g pointerEvents="none">
+                  {hover.kind !== "libre" && hover.kind !== "cuadrícula" ? (
+                    <rect x={hover.p.x - 1.4} y={hover.p.y - 1.4} width={2.8} height={2.8} fill="none" stroke={PAPER.snap} strokeWidth={0.35} />
+                  ) : (
+                    <circle cx={hover.p.x} cy={hover.p.y} r={0.7} fill={PAPER.snap} />
+                  )}
+                  {hover.kind !== "libre" && (
+                    <text x={hover.p.x + 2} y={hover.p.y - 2} fontSize={2.6} fill={PAPER.snap} style={{ fontFamily: "var(--font-sans)" }}>
+                      {hover.kind}
+                    </text>
+                  )}
+                </g>
+              )}
+            </svg>
+          </div>
+
+          {/* lectura de medidas */}
+          {live && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#FBF8F1]/95 px-3 py-1 font-mono text-xs font-semibold text-[#3F7A66] shadow-soft">{live}</span>}
+          {/* deshacer / rehacer a mano */}
+          <div className="absolute right-3 top-3 flex gap-1">
+            <button onClick={undo} disabled={!past.length && !pending.length} className="grid h-8 w-8 place-items-center rounded-full bg-[#FBF8F1]/95 text-[#2B2D33] shadow-soft disabled:opacity-35" aria-label="Deshacer">
+              <Undo2 size={15} />
+            </button>
+            <button onClick={redo} disabled={!future.length} className="grid h-8 w-8 place-items-center rounded-full bg-[#FBF8F1]/95 text-[#2B2D33] shadow-soft disabled:opacity-35" aria-label="Rehacer">
+              <Redo2 size={15} />
+            </button>
+          </div>
+          <AnimatePresence>
+            {toast && (
+              <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-[#1F1F1F] shadow-glow">
+                  <Check size={18} /> {toast}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Herramientas (justo bajo la hoja) */}
+        <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1">
           {TOOLS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTool(t.id)}
               aria-pressed={tool === t.id}
               title={t.hint}
-              className={clsx("flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl text-[0.7rem] font-medium transition", tool === t.id ? "bg-accent text-[#1F1F1F]" : "text-parchment-dim hover:bg-parchment/10 hover:text-parchment")}
+              className={clsx(
+                "flex h-[52px] min-w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border text-[0.66rem] font-medium transition",
+                tool === t.id ? "border-transparent bg-accent text-[#1F1F1F]" : "border-line bg-surface text-parchment-dim hover:text-parchment",
+              )}
             >
-              <t.icon size={20} strokeWidth={1.8} />
+              <t.icon size={18} strokeWidth={1.8} />
               {t.label}
             </button>
           ))}
         </div>
-
-        <p className="mb-1.5 mt-3 px-1 text-xs font-medium text-parchment-dim">Tipo de línea (ISO 128){selected ? " · toca para cambiar la figura seleccionada" : ""}</p>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1">
           {STYLES.map((s) => (
             <button
               key={s}
@@ -560,58 +604,98 @@ export function Mesa() {
                 if (selected && selected.kind !== "dim") commit(elements.map((x) => (x.id === selected.id ? ({ ...x, style: s } as MEl) : x)));
               }}
               aria-pressed={style === s}
-              className={clsx("flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition", style === s ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim hover:border-accent/50")}
+              title={STYLE_INFO[s].use}
+              className={clsx("flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-medium transition", style === s ? "border-accent bg-accent-soft text-accent-deep" : "border-line bg-surface text-parchment-dim")}
             >
               <StyleSample s={s} />
-              <span className="min-w-0">
-                <span className="block text-xs font-semibold leading-tight">{STYLE_INFO[s].name}</span>
-                <span className="block truncate text-[0.65rem] opacity-80">{STYLE_INFO[s].use}</span>
-              </span>
+              {STYLE_INFO[s].name}
             </button>
           ))}
         </div>
+        <p className="px-1 text-xs leading-snug text-parchment-dim">{selected ? describe(selected) : TOOL[tool].hint}</p>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <button onClick={() => setGrid((g) => !g)} aria-pressed={grid} className={clsx("inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-medium", grid ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim")}>
-            <Grid3x3 size={15} /> Cuadrícula 5 mm
+        {/* Figura seleccionada */}
+        {selected && (
+          <button
+            onClick={() => {
+              commit(elements.filter((x) => x.id !== selected.id));
+              setSelectedId(null);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-terra/40 bg-terra-soft px-3 py-1.5 text-sm text-terra-deep"
+          >
+            <Trash size={14} /> Borrar figura seleccionada
           </button>
-          <button onClick={() => setEscuadra((v) => !v)} aria-pressed={escuadra} className={clsx("inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-medium", escuadra ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim")}>
-            <Triangle size={15} /> Escuadra 15°
+        )}
+
+        {/* Opciones */}
+        <div className="flex flex-wrap gap-1.5">
+          <button onClick={() => setGrid((g) => !g)} aria-pressed={grid} className={clsx("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium", grid ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim")}>
+            <Grid3x3 size={14} /> Cuadrícula
           </button>
-          <button onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} className="grid h-10 w-10 place-items-center rounded-full border border-line disabled:opacity-35" aria-label="Alejar">
-            <ZoomOut size={15} />
+          <button onClick={() => setEscuadra((v) => !v)} aria-pressed={escuadra} className={clsx("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium", escuadra ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim")}>
+            <Triangle size={14} /> Escuadra 15°
           </button>
-          <span className="grid h-10 min-w-[2.75rem] place-items-center font-mono text-xs text-parchment-dim">{Math.round(zoom * 100)}%</span>
-          <button onClick={() => setZoom((z) => Math.min(3, z + 0.5))} className="grid h-10 w-10 place-items-center rounded-full border border-line" aria-label="Acercar">
-            <ZoomIn size={15} />
+          <button onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} className="grid h-9 w-9 place-items-center rounded-full border border-line disabled:opacity-35" aria-label="Alejar">
+            <ZoomOut size={14} />
           </button>
-          <span className="mx-1 hidden w-px bg-line sm:block" />
-          <button onClick={undo} disabled={!past.length && !pending.length} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-3 text-xs disabled:opacity-35">
-            <Undo2 size={15} /> Deshacer
+          <span className="grid h-9 min-w-[2.6rem] place-items-center font-mono text-xs text-parchment-dim">{Math.round(zoom * 100)}%</span>
+          <button onClick={() => setZoom((z) => Math.min(3, z + 0.5))} className="grid h-9 w-9 place-items-center rounded-full border border-line" aria-label="Acercar">
+            <ZoomIn size={14} />
           </button>
-          <button onClick={redo} disabled={!future.length} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-3 text-xs disabled:opacity-35">
-            <Redo2 size={15} /> Rehacer
-          </button>
-          <button onClick={resetSheet} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line px-3 text-xs text-terra-deep">
-            <Trash size={15} /> Limpiar
+          <button onClick={resetSheet} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs text-terra-deep">
+            <Trash size={14} /> Limpiar
           </button>
         </div>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button onClick={() => setReplay(true)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-[#1F1F1F] shadow-glow disabled:opacity-40">
+            <Film size={17} /> Ver paso a paso
+          </button>
+          <button onClick={() => downloadPNG(elements, `lumen-${exId}`, meta)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm disabled:opacity-40">
+            <Download size={16} /> PNG
+          </button>
+          <button onClick={() => downloadSVG(elements, `lumen-${exId}`, meta)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm disabled:opacity-40">
+            <Download size={16} /> SVG
+          </button>
+        </div>
+        <p className="text-xs text-parchment-faint">Consejo: los puntos se enganchan solos a extremos, centros, puntos medios e intersecciones (marca cuadrada). Tu lámina se guarda automáticamente en este dispositivo.</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button onClick={() => setReplay(true)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-[#1F1F1F] shadow-glow disabled:opacity-40">
-          <Film size={17} /> Ver paso a paso
-        </button>
-        <button onClick={() => downloadPNG(elements, `lumen-${exId}`)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm disabled:opacity-40">
-          <Download size={16} /> PNG
-        </button>
-        <button onClick={() => downloadSVG(elements, `lumen-${exId}`)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm disabled:opacity-40">
-          <Download size={16} /> SVG
-        </button>
-      </div>
-      <p className="text-xs text-parchment-faint">Consejo: los puntos se enganchan solos a extremos, centros, puntos medios e intersecciones (marca cuadrada). Tu dibujo se guarda automáticamente en este dispositivo.</p>
+      {/* Panel lateral (escritorio) */}
+      <aside className="hidden space-y-3 md:sticky md:top-20 md:block">
+        {stepPanel}
+        {real && finished && <RealPieceCard id={real} />}
+      </aside>
 
-      <AnimatePresence>{replay && <Replay elements={elements} onClose={() => setReplay(false)} />}</AnimatePresence>
+      {/* Selector de ejercicios */}
+      <Sheet open={picker} onClose={() => setPicker(false)} title="Elige una lámina">
+        <div className="space-y-2">
+          {EXERCISES.map((e, i) => (
+            <button
+              key={e.id}
+              onClick={() => {
+                setExId(e.id);
+                setPicker(false);
+              }}
+              className={clsx("flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition", exId === e.id ? "border-accent bg-accent-soft" : "border-line hover:border-accent/60")}
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FBF8F1] font-mono text-xs font-bold text-[#2B2D33] shadow-sm">N°{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{e.title}</span>
+                <span className="block text-xs text-parchment-dim">{e.subtitle}</span>
+              </span>
+              <span className="shrink-0 text-xs text-parchment-dim">{e.steps.length ? `${e.steps.length} pasos` : "libre"}</span>
+            </button>
+          ))}
+        </div>
+      </Sheet>
+
+      {/* Pieza real */}
+      <Sheet open={realOpen} onClose={() => setRealOpen(false)} title="Así se vería en la vida real">
+        {real && <RealPieceCard id={real} />}
+      </Sheet>
+
+      <AnimatePresence>{replay && <Replay elements={elements} meta={meta} onClose={() => setReplay(false)} />}</AnimatePresence>
       <Confetti fire={burst} />
     </div>
   );

@@ -161,5 +161,40 @@ export const quimica: Subject = {
         },
       ],
     },
+    {
+      id: "qui-ph",
+      title: "Ácidos, bases y pH",
+      summary: "Medir qué tan ácida o básica es una sustancia y neutralizarla.",
+      difficulty: 2,
+      minutes: 30,
+      keyFormula: "pH = −log[H⁺]",
+      theory: [
+        "Un ácido libera iones H⁺ en agua; una base libera OH⁻ (o capta H⁺). El pH mide la concentración de H⁺ en una escala de 0 a 14.",
+        "pH 7 es neutro (agua pura); menos de 7 es ácido y más de 7 es básico. Como es logarítmico, cada unidad de pH es 10 veces más (o menos) ácida.",
+        "En una neutralización, ácido + base → sal + agua. Los indicadores (como el repollo morado o la fenolftaleína) cambian de color según el pH.",
+      ],
+      videos: [{ title: "pH explicado fácil", channel: "Breaking Vlad", duration: "11:45", query: "que es el pH escala acidos bases" }],
+      exercises: [
+        {
+          id: "ph-1",
+          type: "numeric",
+          prompt: "Una solución tiene [H⁺] = 0,001 mol/L. ¿Cuál es su pH?",
+          answer: 3,
+          hint: "0,001 = 10⁻³.",
+          why: "pH = −log(10⁻³) = 3: ácida.",
+          commonMistakes: [{ value: -3, why: "Falta el signo menos de la fórmula: pH = −log[H⁺]." }],
+        },
+        {
+          id: "ph-2",
+          type: "choice",
+          prompt: "Un jugo de pH 3 comparado con uno de pH 5 es…",
+          options: [
+            { text: "2 veces más ácido", why: "La escala es logarítmica, no lineal." },
+            { text: "100 veces más ácido", correct: true, why: "Dos unidades = 10 × 10 = 100 veces más H⁺." },
+            { text: "Menos ácido", why: "Menor pH significa más ácido." },
+          ],
+        },
+      ],
+    },
   ],
 };

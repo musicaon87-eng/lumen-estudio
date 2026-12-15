@@ -78,7 +78,8 @@ function El({ el, fresh, i }: { el: SceneEl; fresh: boolean; i: number }) {
       const c = el.c ?? "accent";
       return (
         <motion.g {...appear} style={{ transformOrigin: `${el.x + el.w / 2}px ${el.y + el.h / 2}px` }}>
-          <rect x={el.x} y={el.y} width={el.w} height={el.h} rx={el.r ?? 6} fill={el.fill ? FILL[c] : "none"} stroke={COLOR[c]} strokeWidth={1.6} />
+          <rect x={el.x} y={el.y} width={el.w} height={el.h} rx={el.r ?? 6} fill={el.fill ? FILL[c] : "none"} stroke={COLOR[c]} strokeWidth={1.6} filter={el.fill ? "url(#soft-shadow)" : undefined} />
+          {el.fill && <rect x={el.x + 2} y={el.y + 2} width={el.w - 4} height={Math.min(8, el.h / 3)} rx={Math.max(2, (el.r ?? 6) - 2)} fill="#FFFFFF" opacity={0.28} />}
           {el.label && <BoxLabel x={el.x + el.w / 2} y={el.y + el.h / 2} w={el.w} h={el.h} text={el.label} color={COLOR[c]} />}
         </motion.g>
       );
@@ -87,7 +88,8 @@ function El({ el, fresh, i }: { el: SceneEl; fresh: boolean; i: number }) {
       const c = el.c ?? "accent";
       return (
         <motion.g {...appear} style={{ transformOrigin: `${el.cx}px ${el.cy}px` }}>
-          <circle cx={el.cx} cy={el.cy} r={el.r} fill={el.hollow ? "rgb(var(--surface))" : el.fill ? FILL[c] : COLOR[c]} stroke={COLOR[c]} strokeWidth={el.hollow || el.fill ? 1.8 : 0} />
+          <circle cx={el.cx} cy={el.cy} r={el.r} fill={el.hollow ? "rgb(var(--surface))" : el.fill ? FILL[c] : COLOR[c]} stroke={COLOR[c]} strokeWidth={el.hollow || el.fill ? 1.8 : 0} filter={el.r > 6 ? "url(#soft-shadow)" : undefined} />
+          {el.fill && el.r > 8 && <ellipse cx={el.cx - el.r * 0.3} cy={el.cy - el.r * 0.35} rx={el.r * 0.35} ry={el.r * 0.22} fill="#FFFFFF" opacity={0.35} />}
           {el.label && (
             <text x={el.cx} y={el.cy - el.r - 5} textAnchor="middle" fontSize={10.5} fill={COLOR[c]} fontWeight={600}>
               {el.label}
@@ -300,6 +302,9 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
                   <path d="M0 1 L10 5 L0 9 z" fill={COLOR[c]} />
                 </marker>
               ))}
+              <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="160%">
+                <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" floodColor="rgb(0,0,0)" floodOpacity="0.16" />
+              </filter>
               <pattern id="lesson-grid" width="16" height="16" patternUnits="userSpaceOnUse">
                 <path d="M16 0H0V16" fill="none" stroke="rgb(var(--text) / 0.05)" strokeWidth="0.6" />
               </pattern>

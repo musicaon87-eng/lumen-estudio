@@ -7,6 +7,8 @@ import { DRAWINGS } from "@/lib/data/drawings";
 import type { DrawingId } from "@/lib/types";
 import { Button } from "@/components/ui";
 import { ArrowDefs, Element } from "./DrawingElements";
+import { Lamina } from "./Lamina";
+import { PAPER } from "@/components/mesa/paper";
 
 type Pt = { x: number; y: number };
 
@@ -90,10 +92,11 @@ export function DrawWithMe({ drawingId, initialStep, onClose }: { drawingId: Dra
       </div>
 
       <div className="flex flex-1 items-center justify-center overflow-hidden p-3">
-        <svg
+        <Lamina
           ref={svgRef}
           viewBox={drawing.viewBox}
-          className="h-full max-h-[60dvh] w-full max-w-xl touch-none rounded-xl2 bg-[rgb(var(--surface))]"
+          title={drawing.title}
+          className="h-full max-h-[60dvh] w-full max-w-xl touch-none rounded-lg shadow-soft"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             const p = toSvg(e);
@@ -110,7 +113,6 @@ export function DrawWithMe({ drawingId, initialStep, onClose }: { drawingId: Dra
           }}
         >
           <ArrowDefs />
-          <rect width="100%" height="100%" fill="url(#paper-grid)" />
           {/* pasos anteriores ya terminados */}
           {drawing.steps.slice(0, step).map((s, si) => s.elements.map((el, ei) => <Element key={`p${si}-${ei}`} el={el} faded />))}
           {/* guía del paso actual */}
@@ -122,7 +124,7 @@ export function DrawWithMe({ drawingId, initialStep, onClose }: { drawingId: Dra
               }}
               d={el.kind === "path" ? el.d : ""}
               fill="none"
-              stroke="rgb(var(--accent-deep))"
+              stroke={PAPER.guide}
               strokeOpacity={0.45}
               strokeWidth={6}
               strokeDasharray="1 7"
@@ -132,9 +134,9 @@ export function DrawWithMe({ drawingId, initialStep, onClose }: { drawingId: Dra
           {demo > 0 && stepData.elements.map((el, i) => <Element key={`d${demo}-${i}`} el={el} animate delay={i * 0.35} />)}
           {/* trazos del estudiante */}
           {[...myStrokes, ...(current ? [current] : [])].map((st, i) => (
-            <polyline key={i} points={st.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke="rgb(var(--text))" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+            <polyline key={i} points={st.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={PAPER.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
           ))}
-        </svg>
+        </Lamina>
       </div>
 
       <div className="mx-auto w-full max-w-xl space-y-3 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)]">

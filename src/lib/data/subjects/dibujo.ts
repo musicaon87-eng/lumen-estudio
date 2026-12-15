@@ -181,5 +181,47 @@ export const dibujo: Subject = {
         },
       ],
     },
+    {
+      id: "dib-cortes",
+      title: "Cortes y secciones",
+      summary: "Mostrar el interior de una pieza como si la cortaras.",
+      difficulty: 3,
+      hard: true,
+      minutes: 35,
+      theory: [
+        "Un corte imagina que un plano atraviesa la pieza y retiramos la parte que queda delante. Así lo interior se ve con líneas visibles en lugar de discontinuas.",
+        "Las superficies cortadas se rayan con líneas finas a 45°, paralelas y equidistantes. Los huecos (agujeros) no se rayan.",
+        "El plano de corte se indica en otra vista con una línea de trazo y punto con extremos gruesos, flechas que señalan la dirección de vista y letras (A–A).",
+      ],
+      deep: {
+        origin: "Cuando una pieza tiene muchos detalles internos, las líneas ocultas se enredan y el plano se vuelve ilegible. El corte nace para reemplazar esas líneas discontinuas por una vista clara del interior.",
+        why: "El rayado distingue al instante lo que es material macizo de lo que es aire: tu ojo entiende la forma interior sin imaginarla.",
+        useFor: "Planos de carcasas, bridas, poleas, moldes, ejes con chaveteros, tuberías y cualquier pieza hueca.",
+        formula: "Material cortado = rayado a 45° · Hueco = sin rayar",
+      },
+      videos: [{ title: "Cortes y secciones en dibujo técnico", channel: "Dibujo Técnico Fácil", duration: "13:40", query: "cortes y secciones dibujo tecnico rayado" }],
+      exercises: [
+        {
+          id: "cor-1",
+          type: "choice",
+          prompt: "En una vista en corte, ¿qué se raya?",
+          options: [
+            { text: "Los agujeros", why: "Los huecos no tienen material: no se rayan." },
+            { text: "Las superficies de material que toca el plano de corte", correct: true, why: "Solo lo macizo cortado lleva rayado a 45°." },
+            { text: "Toda la pieza", why: "Lo que no toca el plano se dibuja normal." },
+          ],
+        },
+        {
+          id: "cor-2",
+          type: "numeric",
+          prompt: "¿A cuántos grados se dibuja normalmente el rayado de un corte?",
+          answer: 45,
+          unit: "°",
+          hint: "Es el ángulo de la escuadra que divide el ángulo recto en dos.",
+          why: "El rayado general es a 45° respecto a la horizontal o al eje de la pieza.",
+          commonMistakes: [{ value: 30, why: "30° es el ángulo de los ejes isométricos, no del rayado." }],
+        },
+      ],
+    },
   ],
 };

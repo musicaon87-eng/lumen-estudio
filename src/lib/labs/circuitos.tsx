@@ -30,6 +30,13 @@ function Flow({ d, speed, id }: { d: string; speed: number; id: string }) {
   );
 }
 
+/** Potencia en cada resistencia con la batería de 9 V. */
+function powers(v: Record<string, number>): [number, number] {
+  if (v.mode === 1) return [81 / v.r1, 81 / v.r2];
+  const I = 9 / (v.r1 + v.r2);
+  return [I * I * v.r1, I * I * v.r2];
+}
+
 const resistor = (x: number, y: number, vertical = false) =>
   vertical ? `M${x} ${y} l0 6 l-6 3 l12 6 l-12 6 l12 6 l-12 6 l6 3 l0 6` : `M${x} ${y} l6 0 l3 -6 l6 12 l6 -12 l6 12 l6 -12 l3 6 l6 0`;
 
@@ -45,7 +52,9 @@ export const CIRCUITOS_LABS: Record<string, TopicLab> = {
     formula: (v) => [{ s: "P = " }, { s: `${v.V} V`, c: "lavender", label: "voltaje" }, { s: " · " }, { s: `${fmt(v.I, 1)} A`, c: "sky", label: "corriente" }, { s: ` = ${fmt(v.V * v.I, 1)} W`, c: "accent", label: "potencia" }],
     outputs: (v) => {
       const kwhMes = (v.V * v.I * v.hrs * 30) / 1000;
+      const P = v.V * v.I;
       return [
+        { label: "Estado (lámpara 12 V · 24 W)", value: P > 36 || v.V > 15 ? "Se funde" : P > 26 ? "Al límite" : P < 6 ? "Brilla poco" : "Funciona", c: P > 36 || v.V > 15 ? "terra" : P > 26 ? "gold" : "accent" },
         { label: "Potencia", value: `${fmt(v.V * v.I, 1)} W`, c: "accent" },
         { label: "Energía al mes", value: `${fmt(kwhMes, 2)} kWh`, c: "sky" },
         { label: "Costo al mes (150 $/kWh)", value: `$${fmt(kwhMes * 150, 0)}`, c: "terra" },
@@ -68,7 +77,14 @@ export const CIRCUITOS_LABS: Record<string, TopicLab> = {
         </g>
       );
     },
-    insight: (v) => `Más voltaje o más corriente = más potencia: más luz, pero también más gasto. Usarla ${v.hrs} h diarias cuesta unos $${fmt(((v.V * v.I * v.hrs * 30) / 1000) * 150, 0)} al mes.`,
+    insight: (v) => {
+      const P = v.V * v.I;
+      const costo = `Usarla ${v.hrs} h diarias cuesta unos $${fmt(((v.V * v.I * v.hrs * 30) / 1000) * 150, 0)} al mes.`;
+      if (v.V > 15 || P > 36) return `Se funde: la lámpara es de 12 V y 24 W; con ${fmt(P, 0)} W el filamento se calienta de más y se corta. ${costo}`;
+      if (P > 26) return `Funciona, pero al límite: ${fmt(P, 0)} W supera los 24 W nominales y la lámpara durará menos. ${costo}`;
+      if (P < 6) return `Brilla poco: con ${fmt(P, 1)} W el filamento casi no se calienta. ${costo}`;
+      return `Funciona ✔: ${fmt(P, 1)} W, dentro de los 24 W para los que está hecha. ${costo}`;
+    },
   },
 
   "cir-ohm": {
@@ -86,7 +102,7 @@ export const CIRCUITOS_LABS: Record<string, TopicLab> = {
       const I = Math.max(0, ((v.V - 2) / v.R) * 1000);
       return [
         { label: "Corriente", value: `${fmt(I, 1)} mA`, c: "sky" },
-        { label: "Estado del LED", value: I > 30 ? "¡Se quema!" : I < 2 ? "Muy tenue" : "Bien", c: I > 30 ? "terra" : "accent" },
+        { label: "Estado del LED", value: I > 30 ? "¡Se quema!" : I > 20 ? "Al límite" : I < 2 ? "Muy tenue" : "Funciona ✔", c: I > 30 ? "terra" : I > 20 ? "gold" : "accent" },
         { label: "Potencia en R", value: `${fmt(((I / 1000) ** 2) * v.R * 1000, 0)} mW`, c: "dim" },
       ];
     },
@@ -111,7 +127,13 @@ export const CIRCUITOS_LABS: Record<string, TopicLab> = {
     },
     insight: (v) => {
       const I = ((v.V - 2) / v.R) * 1000;
-      return I > 30 ? "Más de 30 mA quema el LED: sube la resistencia." : `Para ~20 mA con ${fmt(v.V, 1)} V la resistencia ideal es ${fmt((v.V - 2) / 0.02, 0)} Ω. V = I·R: más R, menos corriente.`;
+      const rMin = fmt((v.V - 2) / 0.02, 0);
+      const pR = ((I / 1000) ** 2) * v.R;
+      const calor = pR > 0.25 ? ` Además la resistencia disipa ${fmt(pR, 2)} W (más de ¼ W): se calienta.` : "";
+      if (I > 30) return `Se quema: I = (${fmt(v.V, 1)} − 2) / ${v.R} = ${fmt(I, 0)} mA y un LED aguanta como máximo 30 mA. Sugerencia: usa al menos ${rMin} Ω.${calor}`;
+      if (I > 20) return `Funciona, pero al límite: ${fmt(I, 0)} mA es más que los 20 mA recomendados; dura menos. Sugerencia: unos ${rMin} Ω.${calor}`;
+      if (I < 2) return `Enciende muy poco: con ${v.R} Ω solo pasan ${fmt(I, 1)} mA. Baja la resistencia.`;
+      return `Funciona ✔: ${fmt(I, 1)} mA, dentro de lo seguro. Para exactamente 20 mA con ${fmt(v.V, 1)} V usarías ${rMin} Ω (V = I·R).`;
     },
   },
 
@@ -130,6 +152,11 @@ export const CIRCUITOS_LABS: Record<string, TopicLab> = {
         { label: "R equivalente", value: `${fmt(Req, 0)} Ω`, c: "accent" },
         { label: "Corriente total", value: `${fmt((9 / Req) * 1000, 1)} mA`, c: "sky" },
         v.mode === 0 ? { label: "Corriente en cada R", value: "la misma", c: "dim" } : { label: "I₁ / I₂", value: `${fmt((9 / v.r1) * 1000, 0)} / ${fmt((9 / v.r2) * 1000, 0)} mA`, c: "dim" },
+        (() => {
+          const [p1, p2] = powers(v);
+          const max = Math.max(p1, p2);
+          return { label: "Estado (¼ W cada una)", value: max > 0.5 ? "Se quema" : max > 0.25 ? "Se calienta" : "Funciona ✔", c: max > 0.5 ? ("terra" as const) : max > 0.25 ? ("gold" as const) : ("accent" as const) };
+        })(),
       ];
     },
     render: (v) => {
@@ -165,7 +192,14 @@ export const CIRCUITOS_LABS: Record<string, TopicLab> = {
         </g>
       );
     },
-    insight: (v) => (v.mode === 0 ? "En serie las resistencias se suman y la corriente es la misma en todo el circuito." : "En paralelo cada rama tiene 9 V; por la rama de menor resistencia pasa más corriente y la R total es menor que la menor."),
+    insight: (v) => {
+      const [p1, p2] = powers(v);
+      const base = v.mode === 0 ? "En serie las resistencias se suman y la corriente es la misma en todo el circuito." : "En paralelo cada rama tiene los 9 V; por la de menor resistencia pasa más corriente y la R total es menor que la menor.";
+      const worst = p1 >= p2 ? { n: "R₁", p: p1, r: v.r1 } : { n: "R₂", p: p2, r: v.r2 };
+      if (worst.p > 0.5) return `${base} ¡${worst.n} se quema! Disipa P = ${v.mode === 1 ? "V²/R" : "I²·R"} = ${fmt(worst.p, 2)} W, el doble de lo que aguanta una resistencia de ¼ W. Sugerencia: usa valores mayores o resistencias de 1 W.`;
+      if (worst.p > 0.25) return `${base} Cuidado: ${worst.n} disipa ${fmt(worst.p, 2)} W (más de ¼ W) y se calienta.`;
+      return `${base} Funciona ✔: ninguna resistencia pasa de ${fmt(Math.max(p1, p2) * 1000, 0)} mW.`;
+    },
   },
 
   "cir-kirchhoff": {
