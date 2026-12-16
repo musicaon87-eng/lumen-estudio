@@ -168,13 +168,34 @@ export type AmbientKind = "off" | "musica" | "ruido" | "lluvia";
 export type SceneColor = "accent" | "sky" | "terra" | "lavender" | "text" | "dim" | "gold";
 
 /** Elementos gráficos de una escena. Coordenadas en un lienzo de 320 × 180. */
-export type SceneEl =
+/**
+ * Movimiento opcional de un elemento de la lección (después de aparecer):
+ * desplazarse (dx, dy), latir (pulse), girar (spin, en grados) o crecer desde la izquierda (growX).
+ */
+export interface SceneFx {
+  dx?: number;
+  dy?: number;
+  /** Duración del movimiento en segundos. */
+  dur?: number;
+  /** Repetir sin fin (ida y vuelta a empezar). */
+  loop?: boolean;
+  /** Espera extra antes de moverse, en segundos. */
+  delay?: number;
+  pulse?: boolean;
+  spin?: number;
+  growX?: boolean;
+  /** Curva del movimiento: "in" acelera (como un objeto que arranca), "linear" constante; por defecto suave. */
+  ease?: "in" | "linear" | "inOut";
+}
+
+export type SceneEl = (
   | { t: "formula"; parts: { s: string; c?: SceneColor; label?: string }[]; at?: "top" | "bottom" }
   | { t: "rect"; x: number; y: number; w: number; h: number; c?: SceneColor; label?: string; fill?: boolean; r?: number }
   | { t: "circle"; cx: number; cy: number; r: number; c?: SceneColor; label?: string; fill?: boolean; hollow?: boolean }
   | { t: "line"; x1: number; y1: number; x2: number; y2: number; c?: SceneColor; arrow?: boolean; dash?: boolean; label?: string; w?: number }
   | { t: "path"; d: string; c?: SceneColor; fill?: boolean; dash?: boolean; w?: number }
-  | { t: "text"; x: number; y: number; s: string; c?: SceneColor; size?: number; anchor?: "start" | "middle" | "end"; bold?: boolean };
+  | { t: "text"; x: number; y: number; s: string; c?: SceneColor; size?: number; anchor?: "start" | "middle" | "end"; bold?: boolean }
+) & { fx?: SceneFx };
 
 export interface LessonScene {
   title: string;

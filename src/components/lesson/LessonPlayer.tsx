@@ -113,14 +113,88 @@ function KineticText({ s, delay, animate }: { s: string; delay: number; animate:
   );
 }
 
-function El({ el, fresh, i, still, hl }: { el: SceneEl; fresh: boolean; i: number; still?: boolean; hl: SceneColor | null }) {
+/** Centro aproximado de un elemento (para girar o latir sobre sí mismo). */
+function center(el: SceneEl): [number, number] {
+  switch (el.t) {
+    case "rect":
+      return [el.x + el.w / 2, el.y + el.h / 2];
+    case "circle":
+      return [el.cx, el.cy];
+    case "line":
+      return [(el.x1 + el.x2) / 2, (el.y1 + el.y2) / 2];
+    case "text":
+      return [el.x, el.y];
+    default:
+      return [160, 90];
+  }
+}
+function leftEdge(el: SceneEl): number {
+  if (el.t === "rect") return el.x;
+  if (el.t === "line") return Math.min(el.x1, el.x2);
+  if (el.t === "circle") return el.cx - el.r;
+  return 0;
+}
+
+/** Aplica el movimiento (fx) de un elemento después de que aparece. */
+function Fx({ el, enter, children }: { el: SceneEl; enter: number; children: React.ReactNode }) {
+  const fx = el.fx;
+  if (!fx) return <>{children}</>;
+  const [cx, cy] = center(el);
+  const dur = fx.dur ?? 2;
+  const ease = fx.ease === "in" ? ([0.55, 0, 1, 0.45] as const) : fx.ease === "linear" ? ("linear" as const) : ("easeInOut" as const);
+  const rep = fx.loop ? { repeat: Infinity, repeatDelay: 0.7, repeatType: "loop" as const } : {};
+  const delay = enter + 0.5 + (fx.delay ?? 0);
+  let g = <>{children}</>;
+  if (fx.growX) {
+    const lx = leftEdge(el);
+    g = (
+      <motion.g initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay, duration: dur, ease, ...rep }} style={{ transformOrigin: `${lx}px ${cy}px` }}>
+        {g}
+      </motion.g>
+    );
+  }
+  if (fx.spin) {
+    g = (
+      <motion.g animate={{ rotate: fx.spin }} transition={{ delay, duration: dur, ease, ...rep }} style={{ transformOrigin: `${cx}px ${cy}px` }}>
+        {g}
+      </motion.g>
+    );
+  }
+  if (fx.pulse) {
+    g = (
+      <motion.g animate={{ scale: [1, 1.12, 1] }} transition={{ delay, duration: 1.1, repeat: Infinity, repeatDelay: 0.5 }} style={{ transformOrigin: `${cx}px ${cy}px` }}>
+        {g}
+      </motion.g>
+    );
+  }
+  if (fx.dx || fx.dy) {
+    g = (
+      <motion.g initial={{ x: 0, y: 0 }} animate={{ x: fx.dx ?? 0, y: fx.dy ?? 0 }} transition={{ delay, duration: dur, ease, ...rep }}>
+        {g}
+      </motion.g>
+    );
+  }
+  return g;
+}
+
+function El(props: { el: SceneEl; fresh: boolean; i: number; still?: boolean; hl: SceneColor | null }) {
+  const anim = props.fresh && !props.still;
+  return (
+    <Fx el={props.el} enter={anim ? 0.2 + props.i * 0.13 : 0}>
+      <ElShape {...props} />
+    </Fx>
+  );
+}
+
+function ElShape({ el, fresh, i, still, hl }: { el: SceneEl; fresh: boolean; i: number; still?: boolean; hl: SceneColor | null }) {
   const anim = fresh && !still;
   const delay = anim ? 0.2 + i * 0.13 : 0;
-  const base = still || fresh ? 1 : 0.55;
+  // Lo de pasos anteriores sigue visible casi igual: el dibujo no «se apaga».
+  const base = still || fresh ? 1 : 0.88;
   const c = elColor(el);
   const match = hl !== null && c === hl;
   // Resaltado: lo que corresponde a la parte activa de la fórmula brilla; lo demás se atenúa.
-  const op = hl === null ? base : match ? 1 : 0.22;
+  const op = hl === null ? base : match ? 1 : 0.5;
   const pop = {
     initial: anim ? { opacity: 0, scale: 0.6 } : false,
     animate: { opacity: op, scale: match ? 1.04 : 1 },
@@ -550,7 +624,9 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
     setManual(true);
     setActive(i);
   };
-  const hl = active !== null && formula ? formula.e.parts[active]?.c ?? null : null;
+  const hlRaw = active !== null && formula ? formula.e.parts[active]?.c ?? null : null;
+  // Si ninguna parte del dibujo tiene ese color, no se atenúa nada (antes se apagaba todo el dibujo).
+  const hl = hlRaw !== null && graphEls.some((e) => elColor(e) === hlRaw) ? hlRaw : null;
 
   // Leyenda de colores solo cuando no hay fórmula que explicar
   const legend = useMemo(() => {
@@ -606,9 +682,12 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
   useEffect(() => {
     setWord(null);
     let after: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    // Tiempo mínimo en pantalla: el que toma leer el texto y ver la animación (si la voz falla o termina antes).
+    const minDur = Math.min(11000, Math.max(4500, scene.say.length * 62)) * (slow ? 1.4 : 1);
     if (!supported || !audioOn || done) {
       if (auto && !done) {
-        after = setTimeout(() => nextRef.current(), slow ? 7000 : 4500);
+        after = setTimeout(() => nextRef.current(), minDur);
         return () => clearTimeout(after);
       }
       return;
@@ -620,7 +699,7 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
       intro: sceneIntro(idx, scene.title),
       onWord: setWord,
       onEnd: () => {
-        if (autoRef.current) after = setTimeout(() => nextRef.current(), slowRef.current ? 1600 : 800);
+        if (autoRef.current) after = setTimeout(() => nextRef.current(), Math.max(slowRef.current ? 1600 : 800, minDur - (Date.now() - started)));
       },
     });
     return () => {
@@ -683,16 +762,20 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
 
           <AnimatePresence>
             {done && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 grid place-items-center bg-ink/80 backdrop-blur-sm">
-                <div className="text-center">
-                  <motion.p initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className="font-serif text-2xl">
-                    ¡Lección completada!
-                  </motion.p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-parchment-dim">
-                    <RotateCcw size={14} /> Toca para verla de nuevo
-                  </p>
-                  <p className="mt-1 text-xs text-parchment-faint">Abajo tienes el resumen del video</p>
-                </div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ delay: 0.6 }}
+                className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl bg-surface/95 px-4 py-2.5 shadow-soft backdrop-blur"
+              >
+                <span>
+                  <span className="block font-serif text-base leading-tight">¡Lección completada!</span>
+                  <span className="block text-xs text-parchment-faint">Abajo tienes el resumen del video</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent">
+                  <RotateCcw size={13} /> Ver de nuevo
+                </span>
               </motion.div>
             )}
           </AnimatePresence>

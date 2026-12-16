@@ -175,13 +175,15 @@ function Tree({ x, top, ground }: { x: number; top: number; ground: number }) {
   );
 }
 
-function Shopper({ x, y }: { x: number; y: number }) {
+function Shopper({ x, y, step = 0 }: { x: number; y: number; step?: number }) {
+  // step: fase de la caminata (radianes); las piernas se abren y cierran al avanzar
+  const sw = Math.sin(step) * 7;
   return (
     <g>
       <ellipse cx={x - 40} cy={y + 6} rx={14} ry={2.5} fill="#000" opacity={0.15} />
       {/* piernas */}
-      <path d={`M${x - 42} ${y - 18} L${x - 49} ${y + 4} M${x - 41} ${y - 18} L${x - 33} ${y + 4}`} stroke="#4D6E84" strokeWidth={4} strokeLinecap="round" />
-      <path d={`M${x - 52} ${y + 5} L${x - 46} ${y + 5} M${x - 36} ${y + 5} L${x - 30} ${y + 5}`} stroke="#3A3330" strokeWidth={3} strokeLinecap="round" />
+      <path d={`M${x - 42} ${y - 18} L${x - 41 - 8 + sw} ${y + 4} M${x - 41} ${y - 18} L${x - 41 + 8 - sw} ${y + 4}`} stroke="#4D6E84" strokeWidth={4} strokeLinecap="round" />
+      <path d={`M${x - 52 + sw} ${y + 5} L${x - 46 + sw} ${y + 5} M${x - 36 - sw} ${y + 5} L${x - 30 - sw} ${y + 5}`} stroke="#3A3330" strokeWidth={3} strokeLinecap="round" />
       {/* torso */}
       <path d={`M${x - 46} ${y - 44} Q${x - 40} ${y - 48} ${x - 35} ${y - 43} L${x - 37} ${y - 18} L${x - 46} ${y - 18} Z`} fill="#D4A59A" />
       {/* brazo */}
@@ -193,10 +195,10 @@ function Shopper({ x, y }: { x: number; y: number }) {
   );
 }
 
-function Cart({ x, y = 150 }: { x: number; y?: number }) {
+function Cart({ x, y = 150, step = 0, spin = 0 }: { x: number; y?: number; step?: number; spin?: number }) {
   return (
     <g>
-      <Shopper x={x} y={y} />
+      <Shopper x={x} y={y} step={step} />
       <ellipse cx={x + 8} cy={y + 6} rx={26} ry={2.5} fill="#000" opacity={0.15} />
       {/* productos */}
       <rect x={x - 6} y={y - 46} width={13} height={17} rx={2} fill="#F3D58A" />
@@ -213,6 +215,7 @@ function Cart({ x, y = 150 }: { x: number; y?: number }) {
       {[x - 7, x + 24].map((cx) => (
         <g key={cx}>
           <circle cx={cx} cy={y + 1.5} r={4.2} fill="#2B2826" />
+          <line x1={cx} y1={y + 1.5} x2={cx + 3.4 * Math.cos(spin)} y2={y + 1.5 + 3.4 * Math.sin(spin)} stroke="#AEB6BC" strokeWidth={1} />
           <circle cx={cx} cy={y + 1.5} r={1.6} fill="#AEB6BC" />
         </g>
       ))}
@@ -372,12 +375,30 @@ export const FISICA_LABS: Record<string, TopicLab> = {
     render: (v, t) => {
       const a = Math.max(0, v.F - v.f) / v.m;
       const T = t * 3;
-      const x = 70 + Math.min(200, 0.5 * a * T * T * 9);
+      const d = 0.5 * a * T * T; // metros recorridos
+      const dEnd = 0.5 * a * 9; // metros al final de los 3 s
+      // Escala del piso: lo recorrido en 3 s ocupa casi todo el pasillo (mínimo 3 m de regla)
+      const span = Math.max(3, dEnd);
+      const pxm = 200 / span;
+      const x = 78 + d * pxm;
+      const vNow = a * T;
+      const stepM = span > 12 ? Math.ceil(span / 4 / 5) * 5 : span > 6 ? 2 : span > 3 ? 1 : 0.5;
+      const marks = Array.from({ length: Math.floor(span / stepM) + 1 }, (_, k) => k * stepM);
       return (
         <g>
           <Store />
-          <Cart x={x} y={150} />
-          {v.F > 0 && <Arrow x1={x - 80} y1={92} x2={x - 80 + 10 + v.F * 0.45} y2={92} c="accent" w={3} label={`F = ${v.F} N`} />}
+          {/* regla del piso en metros */}
+          {marks.map((m) => (
+            <g key={m}>
+              <line x1={78 + m * pxm} y1={166} x2={78 + m * pxm} y2={172} stroke="rgb(var(--text) / 0.35)" />
+              <text x={78 + m * pxm} y={179} fontSize={7} textAnchor="middle" fill="rgb(var(--text-dim))">{fmt(m, stepM < 1 ? 1 : 0)} m</text>
+            </g>
+          ))}
+          {/* líneas de velocidad detrás del carrito */}
+          {vNow > 0.3 && [0, 1, 2].map((k) => <line key={k} x1={x - 58 - k * 6 - vNow * 2} y1={118 + k * 9} x2={x - 58 - k * 6} y2={118 + k * 9} stroke="rgb(var(--text) / 0.18)" strokeWidth={1.5} strokeLinecap="round" />)}
+          <Cart x={x} y={150} step={d * pxm * 0.25} spin={(d * pxm) / 4.2} />
+          <Label x={250} y={22} s={`t = ${fmt(T, 1)} s · d = ${fmt(d, 1)} m · v = ${fmt(vNow, 1)} m/s`} c="lavender" size={8.5} bold />
+          {v.F > 0 && <Arrow x1={Math.max(2, x - 80)} y1={92} x2={Math.max(2, x - 80) + 10 + v.F * 0.45} y2={92} c="accent" w={3} label={`F = ${v.F} N`} />}
           {v.f > 0 && <Arrow x1={x + 40} y1={126} x2={x + 40 - 8 - v.f * 0.6} y2={126} c="terra" w={2.5} label="fricción" />}
           {a > 0 && <Arrow x1={x - 10} y1={66} x2={x - 10 + Math.min(80, a * 12)} y2={66} c="lavender" w={2} label={`a = ${fmt(a)}`} />}
           {v.F <= v.f && <Label x={160} y={40} s="La fricción gana: el carrito no se mueve" c="terra" bold />}

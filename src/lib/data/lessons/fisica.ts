@@ -1,5 +1,5 @@
 import type { TopicExtras } from "@/lib/types";
-import { F, arrow, axes, box, plot, txt } from "./helpers";
+import { fx, F, arrow, axes, box, plot, txt } from "./helpers";
 
 export const FISICA: Record<string, TopicExtras> = {
   "fis-unidades": {
@@ -39,9 +39,55 @@ export const FISICA: Record<string, TopicExtras> = {
     },
     lesson: [
       { title: "Diagrama de cuerpo libre", keywords: ["fuerzas", "flechas"], say: "Primero dibujamos el objeto y todas las fuerzas que actúan sobre él como flechas: peso, normal, empuje y fricción.", clear: true, els: [box(130, 95, 60, 45, "20 kg", "sky"), arrow(190, 117, 260, 117, "accent", "F = 60 N"), arrow(128, 117, 40, 117, "terra", "fricción 20 N"), arrow(160, 140, 160, 175, "dim", ""), txt(178, 172, "peso", "dim", 10), arrow(160, 95, 160, 64, "dim", ""), txt(182, 72, "normal", "dim", 10)] },
-      { title: "Fuerza neta", keywords: ["ΣF", "restar opuestas"], say: "Las fuerzas en sentidos opuestos se restan. La normal y el peso se anulan; en horizontal quedan 60 menos 20: 40 newtons.", els: [F(["ΣF", "lavender", "fuerza neta"], " = ", ["60", "accent", "empuje"], " − ", ["20", "terra", "fricción"], " = 40 N")] },
-      { title: "Segunda ley", keywords: ["F = m·a", "inercia"], say: "La fuerza neta produce una aceleración: a igual a fuerza entre masa. Más masa significa más inercia y menos aceleración.", els: [F(["ΣF", "lavender", "fuerza neta (N)"], " = ", ["m", "sky", "masa (kg): inercia"], " · ", ["a", "accent", "aceleración (m/s²)"])] },
-      { title: "De dónde sale", keywords: ["momentum", "p = m·v"], say: "Newton la escribió como el cambio del momentum en el tiempo. Si la masa no cambia, ese cambio es masa por el cambio de velocidad: masa por aceleración.", els: [F(["F", "lavender"], " = ", ["Δ(m·v)", "sky", "cambio de momentum"], " / ", ["Δt", "dim", "tiempo"], " = m·", ["Δv/Δt", "accent", "= a"])] },
+      {
+        title: "Fuerza neta",
+        keywords: ["ΣF", "restar opuestas"],
+        say: "Las fuerzas en sentidos opuestos se restan. La normal y el peso se anulan; en horizontal quedan 60 menos 20: 40 newtons.",
+        clear: true,
+        els: [
+          txt(160, 24, "Solo cuentan las fuerzas horizontales", "dim", 10),
+          fx(arrow(40, 62, 250, 62, "accent", "empuje 60 N"), { growX: true, dur: 0.9 }),
+          fx(arrow(250, 98, 180, 98, "terra", "fricción 20 N"), { growX: true, dur: 0.7, delay: 0.9 }),
+          fx({ t: "line", x1: 180, y1: 66, x2: 180, y2: 150, c: "dim", dash: true }, { pulse: false, delay: 1.4 }),
+          fx(arrow(40, 140, 180, 140, "lavender", "ΣF = 40 N"), { growX: true, dur: 1, delay: 1.7 }),
+          F(["ΣF", "lavender", "fuerza neta"], " = ", ["60", "accent", "empuje"], " − ", ["20", "terra", "fricción"], " = 40 N"),
+        ],
+      },
+      {
+        title: "Segunda ley",
+        keywords: ["F = m·a", "inercia"],
+        say: "La fuerza neta produce una aceleración: a igual a fuerza entre masa. Con la misma fuerza, el carrito de 40 kilos acelera la mitad que el de 20: más masa, más inercia.",
+        clear: true,
+        els: [
+          { t: "line", x1: 10, y1: 84, x2: 310, y2: 84, c: "dim" },
+          { t: "line", x1: 10, y1: 160, x2: 310, y2: 160, c: "dim" },
+          fx(box(16, 50, 44, 34, "20 kg", "sky"), { dx: 236, dur: 2.6, ease: "in", loop: true, delay: 0.3 }),
+          fx(arrow(60, 67, 92, 67, "accent", "40 N"), { dx: 236, dur: 2.6, ease: "in", loop: true, delay: 0.3 }),
+          fx(box(16, 118, 56, 42, "40 kg", "terra"), { dx: 118, dur: 2.6, ease: "in", loop: true, delay: 0.3 }),
+          fx(arrow(72, 139, 104, 139, "accent", "40 N"), { dx: 118, dur: 2.6, ease: "in", loop: true, delay: 0.3 }),
+          txt(300, 100, "a = 2 m/s²", "sky", 10, "end"),
+          txt(300, 176, "a = 1 m/s²", "terra", 10, "end"),
+          F(["ΣF", "lavender", "fuerza neta (N)"], " = ", ["m", "sky", "masa (kg): inercia"], " · ", ["a", "accent", "aceleración (m/s²)"]),
+        ],
+        links: [
+          { part: 0, graph: "es la flecha verde de 40 N: la misma en los dos carritos." },
+          { part: 2, graph: "son los carritos: el de 20 kg (azul) y el de 40 kg." },
+          { part: 4, graph: "es qué tan rápido gana velocidad cada carrito: el liviano llega más lejos." },
+        ],
+      },
+      {
+        title: "De dónde sale",
+        keywords: ["momentum", "p = m·v"],
+        say: "Newton la escribió como el cambio del momentum en el tiempo. Si la masa no cambia, ese cambio es masa por el cambio de velocidad: masa por aceleración.",
+        clear: true,
+        els: [
+          { t: "line", x1: 10, y1: 120, x2: 310, y2: 120, c: "dim" },
+          fx({ t: "circle", cx: 30, cy: 104, r: 15, c: "sky", fill: true, label: "m" }, { dx: 230, dur: 2.8, ease: "in", loop: true, delay: 0.3 }),
+          fx(arrow(48, 104, 62, 104, "lavender", "v"), { dx: 230, dur: 2.8, ease: "in", loop: true, delay: 0.3 }),
+          fx(arrow(30, 150, 280, 150, "sky", "p = m·v crece"), { growX: true, dur: 2.8, ease: "in", loop: true, delay: 0.3 }),
+          F(["F", "lavender"], " = ", ["Δ(m·v)", "sky", "cambio de momentum"], " / ", ["Δt", "dim", "tiempo"], " = m·", ["Δv/Δt", "accent", "= a"]),
+        ],
+      },
     ],
   },
 

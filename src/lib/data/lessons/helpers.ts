@@ -33,6 +33,8 @@ export function plot(f: (x: number) => number, x0: number, x1: number, sc: Scale
 export const box = (x: number, y: number, w: number, h: number, label: string, c: SceneColor = "accent"): SceneEl => ({ t: "rect", x, y, w, h, label, c, fill: true, r: 10 });
 export const arrow = (x1: number, y1: number, x2: number, y2: number, c: SceneColor = "dim", label?: string): SceneEl => ({ t: "line", x1, y1, x2, y2, c, arrow: true, label });
 export const txt = (x: number, y: number, s: string, c: SceneColor = "text", size = 12, anchor: "start" | "middle" | "end" = "middle"): SceneEl => ({ t: "text", x, y, s, c, size, anchor });
+/** Le agrega movimiento a un elemento: fx(box(...), { dx: 120, ease: "in", loop: true }). */
+export const fx = (el: SceneEl, m: NonNullable<SceneEl["fx"]>): SceneEl => ({ ...el, fx: m });
 export const F = (...parts: (string | [string, SceneColor?, string?])[]): SceneEl => ({
   t: "formula",
   parts: parts.map((p) => (typeof p === "string" ? { s: p } : { s: p[0], c: p[1], label: p[2] })),
