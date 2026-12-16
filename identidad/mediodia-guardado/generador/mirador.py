@@ -50,15 +50,65 @@ TOD["atardecer"] = dict(TOD["amanecer"], treelight="#FFB867", softcloud=True, su
         '#6E6FA8': '#6E4A5E', 'fill="#FFF8E4"': 'fill="#FFE09A"',
         '<rect x="0" y="230" width="860" height="200" fill="url(#dawncool)"': '<rect x="0" y="110" width="860" height="320" fill="url(#dawncool)"'})
 
-TOD["noche"] = dict(TOD["amanecer"], treelight="#D6E4FF", night=True, softcloud=True, soft_edge="#5C6A92", sun=(498, 76), sky=['#060B22', '#121E48', '#22356A', '#3A5288'], glow="#D2DEF6", halo="#8EA4D6",
-  far=("#7584AA", "#252F52"), snow="#D4DEF2", mid=("#1E3240", "#0C1822"), haze="#2E4470", lake=("#24406E", "#0E1C38"),
-  hill=("#122530", "#3E6078"), rows=[("#142632", "#3E5C76"), ("#0F1E2A", "#34506A"), ("#0A1620", "#2A445C")],
-  cloud={"#FFFFFF": "#B4C2E0", "#F6F9FB": "#8A99BE", "#DCE6EE": "#6A79A0", "#C2D2E0": "#3A4870", "#E4ECF2": "#6A78A0", "#A9BDD2": "#26325A", "#9DB3CB": "#1C2850", "#B9CADB": "#2A3862"},
-  swap={'stop-color="#6E6FA8" stop-opacity="0"': 'stop-color="#16245A" stop-opacity="0.4"', 'fill="#FFE3C8"': 'fill="#9AAAD0"', 'stroke="#FFD6C0"': 'stroke="#9AAAD0"', '#FFE2A8': '#E2EAFF', 'fill="#FFD9A0" opacity="0.35"': 'fill="#C9D6F2" opacity="0.22"',
-        '#FBE4DA': '#7E92C2', 'stop-color="#FFB77A" stop-opacity="0.4"': 'stop-color="#8FB4E0" stop-opacity="0.2"', '#FFB77A': '#8FB4E0',
-        'stop-color="#7072AE" stop-opacity="0.3"': 'stop-color="#18285E" stop-opacity="0.48"', 'stop-color="#4E4F86" stop-opacity="0.5"': 'stop-color="#0A1434" stop-opacity="0.7"',
-        '#6E6FA8': '#16245A', '#78B0AE': '#48689E', '#4D8C91': '#2A4472',
+TOD["noche"] = dict(TOD["amanecer"], treelight="#DCE2FF", night=True, softcloud=True, soft_edge="#4A5088", colorgrade=("#34407E", 0.4), sun=(498, 76), sky=['#060A1E', '#101A44', '#1E2C62', '#33467E'], glow="#D8DEFF", halo="#8E9CDA",
+  far=("#7380AE", "#232A54"), snow="#D8DEF6", mid=("#1C2240", "#0C1026"), haze="#303C6E", lake=("#263264", "#0C102A"),
+  hill=("#14182E", "#465084"), rows=[("#181C36", "#465080"), ("#12162E", "#3C4472"), ("#0C1024", "#323A64")],
+  cloud={"#FFFFFF": "#B0B6E0", "#F6F9FB": "#858DC2", "#DCE6EE": "#58609A", "#C2D2E0": "#343B74", "#E4ECF2": "#646CA4", "#A9BDD2": "#242B5E", "#9DB3CB": "#1A2050", "#B9CADB": "#283066"},
+  swap={'stop-color="#6E6FA8" stop-opacity="0"': 'stop-color="#18185A" stop-opacity="0.4"', 'fill="#FFE3C8"': 'fill="#9EA4D4"', 'stroke="#FFD6C0"': 'stroke="#A2A8DA"', '#FFE2A8': '#E4E8FF', 'fill="#FFD9A0" opacity="0.35"': 'fill="#CDD2FF" opacity="0.22"',
+        '#FBE4DA': '#7C84C4', 'stop-color="#FFB77A" stop-opacity="0.4"': 'stop-color="#A2AAE8" stop-opacity="0.16"', '#FFB77A': '#A2AAE8',
+        'stop-color="#7072AE" stop-opacity="0.3"': 'stop-color="#1A1E5C" stop-opacity="0.5"', 'stop-color="#4E4F86" stop-opacity="0.5"': 'stop-color="#0A0C32" stop-opacity="0.74"',
+        '#6E6FA8': '#18185A', '#78B0AE': '#4E5A9E', '#4D8C91': '#2C3472',
         '<rect x="0" y="230" width="860" height="200" fill="url(#dawncool)"': '<rect x="0" y="0" width="860" height="430" fill="url(#dawncool)"'})
+
+def night_sky(far_pts, stage, SX, SY):
+    rs = random.Random(808)
+    ridge = "M-40 0 L" + " L".join(f"{r1(x)} {r1(y)}" for x, y in far_pts) + " L900 0 Z"
+    out = (f'<defs><mask id="skym" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="430"><path d="{ridge}" fill="#FFFFFF"></path></mask>'
+           f'<radialGradient id="moonglow"><stop offset="0" stop-color="#E6E0FF" stop-opacity="0.6"></stop><stop offset="0.22" stop-color="#B8ACF0" stop-opacity="0.22"></stop><stop offset="1" stop-color="#B8ACF0" stop-opacity="0"></stop></radialGradient>'
+           f'<radialGradient id="moonbody" cx="0.4" cy="0.36" r="0.66"><stop offset="0" stop-color="#FFFEF8"></stop><stop offset="0.55" stop-color="#F6F3EA"></stop><stop offset="0.85" stop-color="#E4E0DA"></stop><stop offset="1" stop-color="#CFCBD8"></stop></radialGradient>'
+           f'<clipPath id="moonclip"><circle cx="{SX}" cy="{SY}" r="24"></circle></clipPath>'
+           f'<linearGradient id="milky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8A8F0" stop-opacity="0"></stop><stop offset="0.5" stop-color="#C8B8FF" stop-opacity="0.22"></stop><stop offset="1" stop-color="#B8A8F0" stop-opacity="0"></stop></linearGradient></defs>')
+    out += '<g mask="url(#skym)">'
+    # vía láctea tenue en diagonal
+    out += '<g filter="url(#sb4)"><path d="M-20 40 Q260 120 520 190 T900 250 L900 290 Q640 230 480 220 T-20 90 Z" fill="url(#milky)"></path></g>'
+    avoid = [(270, 84, 60, 30), (60, 128, 45, 20), (700, 118, 95, 55), (150, 210, 60, 18), (470, 196, 50, 16), (SX, SY, 44, 44)]
+    if stage == 2: avoid.append((720, 140, 230, 140))
+    def ok(x, y): return all(abs(x - ax) > aw or abs(y - ay) > ah for ax, ay, aw, ah in avoid)
+    stars = []; n = 0
+    while n < 190:
+        if rs.random() < 0.35:   # más densas en la vía láctea
+            t = rs.random(); x = -20 + t * 920; y = 60 + t * 190 + rs.gauss(0, 18)
+        else:
+            x = rs.uniform(0, 860); y = rs.uniform(4, 250) ** 1.0
+        if not ok(x, y): continue
+        n += 1
+        r = rs.choice([0.45, 0.55, 0.65, 0.8, 1.0, 1.2])
+        col = rs.choice(["#FFFFFF", "#FFFFFF", "#E6E0FF", "#DCE6FF", "#FFF2DC"])
+        tw = f' class="tw" style="animation-delay: -{rs.uniform(0, 3.4):.1f}s"' if rs.random() < 0.4 else ''
+        stars.append(f'<circle cx="{r1(x)}" cy="{r1(y)}" r="{r}" fill="{col}" opacity="{r1(rs.uniform(0.55, 1))}"{tw}></circle>')
+    out += ''.join(stars)
+    # algunas estrellas brillantes con destello en cruz
+    k = 0
+    while k < 9:
+        x = rs.uniform(20, 840); y = rs.uniform(10, 200)
+        if not ok(x, y): continue
+        k += 1; L = rs.uniform(4, 7)
+        out += (f'<g class="tw" style="animation-delay: -{rs.uniform(0, 3.4):.1f}s"><circle cx="{r1(x)}" cy="{r1(y)}" r="3.2" fill="#E6E0FF" opacity="0.35" filter="url(#sb1)"></circle>'
+                f'<path d="M{r1(x - L)} {r1(y)} L{r1(x + L)} {r1(y)} M{r1(x)} {r1(y - L)} L{r1(x)} {r1(y + L)}" stroke="#FFFFFF" stroke-width="0.6" stroke-linecap="round" opacity="0.85"></path>'
+                f'<circle cx="{r1(x)}" cy="{r1(y)}" r="1.3" fill="#FFFFFF"></circle></g>')
+    # luna: resplandor en capas, cuerpo con relieve suave, mares, cráteres y borde iluminado
+    out += f'<circle cx="{SX}" cy="{SY}" r="190" fill="url(#moonglow)"></circle><circle cx="{SX}" cy="{SY}" r="40" fill="#EEE8FF" opacity="0.22" filter="url(#sb4)"></circle>'
+    out += f'<circle cx="{SX}" cy="{SY}" r="24" fill="url(#moonbody)"></circle>'
+    rm = random.Random(31)
+    maria = [(-8, -6, 8), (6, -9, 5.5), (9, 4, 7), (-2, 9, 5), (-13, 5, 3.6), (2, -1, 3.4)]
+    out += f'<g clip-path="url(#moonclip)"><g filter="url(#sb1)" opacity="0.5">' + ''.join(f'<path d="{blob(SX + dx, SY + dy, r, rm, 9)}" fill="#B9B4C4"></path>' for dx, dy, r in maria) + '</g>'
+    for _ in range(9):
+        cx, cy, cr = SX + rm.uniform(-17, 17), SY + rm.uniform(-17, 17), rm.uniform(0.9, 2.2)
+        out += f'<circle cx="{r1(cx)}" cy="{r1(cy)}" r="{r1(cr)}" fill="#C4BFCE" opacity="0.5"></circle><path d="M{r1(cx - cr)} {r1(cy)} A{r1(cr)} {r1(cr)} 0 0 1 {r1(cx + cr)} {r1(cy)}" stroke="#FFFFFF" stroke-width="0.5" fill="none" opacity="0.6"></path>'
+    out += f'<circle cx="{SX + 9}" cy="{SY + 9}" r="25" fill="#8C80B8" opacity="0.2" filter="url(#sb2)"></circle></g>'
+    out += f'<circle cx="{SX}" cy="{SY}" r="24" fill="none" stroke="#FFFFFF" stroke-width="0.9" opacity="0.55"></circle>'
+    out += '</g>'
+    return out
 
 def scene(stage=2, tod="mediodia"):
     P = TOD[tod]
@@ -73,21 +123,7 @@ def scene(stage=2, tod="mediodia"):
     s += DEFS5
     s += f'<defs><radialGradient id="warmhalo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{P["halo"]}" stop-opacity="0.75"></stop><stop offset="1" stop-color="{P["halo"]}" stop-opacity="0"></stop></radialGradient></defs><circle cx="{SX}" cy="{SY}" r="{260 if P["grade"] else 230}" fill="url(#warmhalo)"></circle>'
     if P.get("night"):
-        rs = random.Random(808)
-        st = ''.join(f'<circle cx="{r1(rs.uniform(0, 860))}" cy="{r1(rs.uniform(4, 230) ** 1.0)}" r="{r1(rs.choice([0.5, 0.6, 0.7, 0.9, 1.1]))}" fill="#F4F2FF"{" class=\"tw\" style=\"animation-delay: -" + str(round(rs.uniform(0, 3.4), 1)) + "s\"" if rs.random() < 0.35 else ""} opacity="{r1(rs.uniform(0.5, 1))}"></circle>' for _ in range(110))
-        s += f'<g>{st}</g>'
         s += f'<rect width="860" height="430" fill="url(#sky)"></rect>'
-        s += (f'<defs><radialGradient id="moonglow"><stop offset="0" stop-color="#DCE6FF" stop-opacity="0.55"></stop><stop offset="0.25" stop-color="#B8C8F0" stop-opacity="0.22"></stop><stop offset="1" stop-color="#B8C8F0" stop-opacity="0"></stop></radialGradient>'
-              f'<radialGradient id="moonbody" cx="0.42" cy="0.38" r="0.62"><stop offset="0" stop-color="#FFFDF4"></stop><stop offset="0.7" stop-color="#F1EEDF"></stop><stop offset="1" stop-color="#D4D2C6"></stop></radialGradient>'
-              f'<clipPath id="moonclip"><circle cx="{SX}" cy="{SY}" r="21"></circle></clipPath></defs>')
-        s += f'<circle cx="{SX}" cy="{SY}" r="170" fill="url(#moonglow)"></circle><circle cx="{SX}" cy="{SY}" r="38" fill="#E8EEFF" opacity="0.18" filter="url(#sb4)"></circle>'
-        s += f'<circle cx="{SX}" cy="{SY}" r="21" fill="url(#moonbody)"></circle>'
-        rm = random.Random(31)
-        maria = [(-7, -5, 7.5, 5), (5, -8, 5, 3.6), (8, 4, 6.5, 4.6), (-3, 8, 4.8, 3.2), (-11, 5, 3.2, 2.4)]
-        s += f'<g clip-path="url(#moonclip)" filter="url(#sb06)">' + ''.join(f'<path d="{blob(SX + dx, SY + dy, (rx + ry) / 2, rm, 9)}" fill="#BDBAA8" opacity="0.5" transform="translate(0 0)"></path>' for dx, dy, rx, ry in maria)
-        s += ''.join(f'<circle cx="{r1(SX + rm.uniform(-15, 15))}" cy="{r1(SY + rm.uniform(-15, 15))}" r="{r1(rm.uniform(0.8, 1.8))}" fill="none" stroke="#C8C5B4" stroke-width="0.6" opacity="0.7"></circle>' for _ in range(7))
-        s += f'<circle cx="{SX + 7}" cy="{SY + 7}" r="22" fill="#9AA4C8" opacity="0.22"></circle></g>'
-        s += f'<circle cx="{SX}" cy="{SY}" r="21" fill="none" stroke="#FFFFFF" stroke-width="0.8" opacity="0.5"></circle>'
     else:
         s += sky((SX, SY), 24 if not P["grade"] else 22) + rays(SX, SY, 8, c=P["glow"], op=0.16)
     cl = '<g class="drift">' + cirrus(190, 34, 230, 401, 0.5) + cirrus(730, 26, 180, 402, 0.4) + '</g>'
@@ -169,18 +205,32 @@ def scene(stage=2, tod="mediodia"):
         s += '<linearGradient id="dawncool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E6FA8" stop-opacity="0"></stop><stop offset="0.45" stop-color="#7072AE" stop-opacity="0.3"></stop><stop offset="1" stop-color="#4E4F86" stop-opacity="0.5"></stop></linearGradient></defs>'
         s += '<rect x="0" y="230" width="860" height="200" fill="url(#dawncool)" style="mix-blend-mode: multiply"></rect>'
         s += '<rect x="0" y="0" width="860" height="430" fill="url(#dawnlight)" style="mix-blend-mode: screen"></rect>'
+        if P.get("colorgrade"):
+            # integra árbol, pasto y flores con el color de la noche: mismo tono, menos verde, un poco más oscuro abajo
+            cg, co = P["colorgrade"]
+            s += f'<rect x="0" y="0" width="860" height="430" fill="{cg}" opacity="{co}" style="mix-blend-mode: color"></rect>'
+            s += '<defs><linearGradient id="fgdark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1E48" stop-opacity="0.16"></stop><stop offset="0.7" stop-color="#1A1E48" stop-opacity="0.26"></stop><stop offset="1" stop-color="#1A1E48" stop-opacity="0.45"></stop></linearGradient></defs>'
+            s += '<rect x="0" y="0" width="860" height="430" fill="url(#fgdark)" style="mix-blend-mode: multiply"></rect>'
+    if P.get("night"):
+        s += night_sky(far_pts, stage, SX, SY)
     s += tree_light(stage, P.get("treelight", "#FFF3C4"), (SX, SY))
     if P.get("night"):
         # faroles encendidos (por encima de la gradación) y pocas luciérnagas pequeñas
         s += '<defs><radialGradient id="farol"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.75"></stop><stop offset="0.4" stop-color="#FFB24E" stop-opacity="0.25"></stop><stop offset="1" stop-color="#FFB24E" stop-opacity="0"></stop></radialGradient>'
-        s += '<radialGradient id="lucie"><stop offset="0" stop-color="#F4FFB0" stop-opacity="1"></stop><stop offset="0.35" stop-color="#E2F57A" stop-opacity="0.55"></stop><stop offset="1" stop-color="#E2F57A" stop-opacity="0"></stop></radialGradient></defs>'
+        s += '<radialGradient id="lucie"><stop offset="0" stop-color="#FFFBD6" stop-opacity="1"></stop><stop offset="0.35" stop-color="#FFF1A0" stop-opacity="0.55"></stop><stop offset="1" stop-color="#FFEB8A" stop-opacity="0"></stop></radialGradient></defs>'
         if stage == 2:
             s += ''.join(f'<g class="lant" style="transform-origin: {x}px {y}px; animation-delay: {d}s"><circle cx="{x}" cy="{y + l + 8}" r="34" fill="url(#farol)"></circle>{lantern(x, y, l, "#FFD98A")}<circle cx="{x}" cy="{y + l + 8}" r="3.2" fill="#FFF4C8"></circle></g>' for x, y, l, d in [(612, 214, 18, -1), (842, 214, 16, -2), (800, 236, 22, -3)])
             s += '<ellipse cx="740" cy="420" rx="120" ry="14" fill="#FFC86A" opacity="0.10" filter="url(#sb4)"></ellipse>'
         rf = random.Random(4242)
-        for i in range(11):
-            x = rf.uniform(30, 840); y = rf.uniform(330, 410); dl = -rf.uniform(0, 6); dur = rf.uniform(5, 8)
-            s += f'<g class="ff" style="animation-duration: {dur:.1f}s; animation-delay: {dl:.1f}s"><circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="url(#lucie)"></circle><circle cx="{x:.1f}" cy="{y:.1f}" r="0.9" fill="#FBFFD8"></circle></g>'
+        # esparcidas al azar con distancia mínima: sin filas ni líneas
+        pts = []; tries = 0
+        while len(pts) < 13 and tries < 4000:
+            tries += 1
+            x = rf.uniform(15, 845); y = 250 + (rf.random() ** 0.8) * 170
+            if all((x - px) ** 2 + ((y - py) * 1.6) ** 2 > 62 ** 2 for px, py in pts): pts.append((x, y))
+        for x, y in pts:
+            dl = -rf.uniform(0, 6); dur = rf.uniform(5, 8)
+            s += f'<g class="ff" style="animation-duration: {dur:.1f}s; animation-delay: {dl:.1f}s"><circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="url(#lucie)"></circle><circle cx="{x:.1f}" cy="{y:.1f}" r="0.9" fill="#FFFDE8"></circle></g>'
     s += watercolor() + grain()
     for a, b in P.get('swap', {}).items(): s = s.replace(a, b)
     return s.replace('<filter id="blur2">', '<filter id="blur05"><feGaussianBlur stdDeviation="0.6"></feGaussianBlur></filter><filter id="cloudsoft" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation="1.1"></feGaussianBlur></filter><filter id="blur2">', 1)

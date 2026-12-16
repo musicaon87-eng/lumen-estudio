@@ -348,8 +348,8 @@ def tree_light(stage, light, sun, seed=5):
         a = ang + rnd.uniform(-1.15, 1.15); d = rnd.uniform(0.78, 0.98)
         rim.append(f'<circle cx="{r1(cx + math.cos(a) * rx * d)}" cy="{r1(cy + math.sin(a) * ry * d)}" r="{r1(rnd.uniform(5, 11) * s + 2)}" fill="{light}"></circle>')
     out.append(f'<g filter="url(#sb2)" opacity="0.2" style="mix-blend-mode: screen">{"".join(rim)}</g>')
-    for i in range(20):
-        a = ang + rnd.uniform(-1.4, 1.4); d = rnd.uniform(0.35, 1.0) ** 0.6
+    for i in range(30):   # repartidas por toda la copa, no solo en el borde
+        a = rnd.uniform(0, 2 * math.pi); d = math.sqrt(rnd.random()) * 0.95
         px, py = cx + math.cos(a) * rx * d, cy + math.sin(a) * ry * d
         r = rnd.uniform(0.7, 1.7) * (0.6 + 0.6 * s)
         out.append(f'<g class="tw" style="animation-delay: -{rnd.uniform(0, 3.4):.1f}s"><circle cx="{r1(px)}" cy="{r1(py)}" r="{r1(r * 3.2)}" fill="{light}" opacity="0.3" filter="url(#sb1)"></circle><circle cx="{r1(px)}" cy="{r1(py)}" r="{r1(r)}" fill="#FFFFFF" opacity="0.9"></circle></g>')
