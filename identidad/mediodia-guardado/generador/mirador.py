@@ -22,7 +22,11 @@ CSS = """.sway{animation:sway 7s ease-in-out infinite alternate}
 @keyframes tw{0%{opacity:.25}100%{opacity:1}}
 .ff{animation:ff 6s ease-in-out infinite}
 @keyframes ff{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}50%{opacity:.2;transform:translate(6px,-5px)}75%{opacity:.9}100%{opacity:0;transform:translate(-4px,-10px)}}
-@media (prefers-reduced-motion: reduce){.sway,.flutter,.gw,.drift,.shim,.swingg,.lant,.leaf,.mote,.tw,.ff{animation:none}}"""
+.rainA{animation:rainfall 0.75s linear infinite}.rainB{animation:rainfall 1.05s linear infinite}.rainC{animation:rainfall 1.5s linear infinite}
+@keyframes rainfall{from{transform:translate(0,0)}to{transform:translate(-60px,430px)}}
+.rip{transform-box:fill-box;transform-origin:center;animation:rip 1.8s ease-out infinite}
+@keyframes rip{0%{transform:scale(.2);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion: reduce){.sway,.flutter,.gw,.drift,.shim,.swingg,.lant,.leaf,.mote,.tw,.ff,.rainA,.rainB,.rainC,.rip{animation:none}}"""
 
 TOD = {
  "mediodia": dict(sun=(600, 58), sky=['#3A8AC6', '#78B7DE', '#C6E2EC', '#EEF5EE'], glow="#FFF6D8", halo="#FFF1CF",
@@ -60,7 +64,7 @@ TOD["noche"] = dict(TOD["amanecer"], treelight="#DCE2FF", night=True, softcloud=
         '#6E6FA8': '#18185A', '#78B0AE': '#4E5A9E', '#4D8C91': '#2C3472',
         '<rect x="0" y="230" width="860" height="200" fill="url(#dawncool)"': '<rect x="0" y="0" width="860" height="430" fill="url(#dawncool)"'})
 
-def night_sky(far_pts, stage, SX, SY):
+def night_sky(far_pts, stage, SX, SY, rain=False):
     rs = random.Random(808)
     ridge = "M-40 0 L" + " L".join(f"{r1(x)} {r1(y)}" for x, y in far_pts) + " L900 0 Z"
     out = (f'<defs><mask id="skym" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="430"><path d="{ridge}" fill="#FFFFFF"></path></mask>'
@@ -70,12 +74,12 @@ def night_sky(far_pts, stage, SX, SY):
            f'<linearGradient id="milky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8A8F0" stop-opacity="0"></stop><stop offset="0.5" stop-color="#C8B8FF" stop-opacity="0.22"></stop><stop offset="1" stop-color="#B8A8F0" stop-opacity="0"></stop></linearGradient></defs>')
     out += '<g mask="url(#skym)">'
     # vía láctea tenue en diagonal
-    out += '<g filter="url(#sb4)"><path d="M-20 40 Q260 120 520 190 T900 250 L900 290 Q640 230 480 220 T-20 90 Z" fill="url(#milky)"></path></g>'
+    if not rain: out += '<g filter="url(#sb4)"><path d="M-20 40 Q260 120 520 190 T900 250 L900 290 Q640 230 480 220 T-20 90 Z" fill="url(#milky)"></path></g>'
     avoid = [(270, 84, 60, 30), (60, 128, 45, 20), (700, 118, 95, 55), (150, 210, 60, 18), (470, 196, 50, 16), (SX, SY, 44, 44)]
     if stage == 2: avoid.append((720, 140, 230, 140))
     def ok(x, y): return all(abs(x - ax) > aw or abs(y - ay) > ah for ax, ay, aw, ah in avoid)
     stars = []; n = 0
-    while n < 190:
+    while n < (0 if rain else 190):
         if rs.random() < 0.35:   # más densas en la vía láctea
             t = rs.random(); x = -20 + t * 920; y = 60 + t * 190 + rs.gauss(0, 18)
         else:
@@ -89,7 +93,7 @@ def night_sky(far_pts, stage, SX, SY):
     out += ''.join(stars)
     # algunas estrellas brillantes con destello en cruz
     k = 0
-    while k < 9:
+    while k < (0 if rain else 9):
         x = rs.uniform(20, 840); y = rs.uniform(10, 200)
         if not ok(x, y): continue
         k += 1; L = rs.uniform(4, 7)
@@ -97,6 +101,7 @@ def night_sky(far_pts, stage, SX, SY):
                 f'<path d="M{r1(x - L)} {r1(y)} L{r1(x + L)} {r1(y)} M{r1(x)} {r1(y - L)} L{r1(x)} {r1(y + L)}" stroke="#FFFFFF" stroke-width="0.6" stroke-linecap="round" opacity="0.85"></path>'
                 f'<circle cx="{r1(x)}" cy="{r1(y)}" r="1.3" fill="#FFFFFF"></circle></g>')
     # luna: resplandor en capas, cuerpo con relieve suave, mares, cráteres y borde iluminado
+    out += f'<g opacity="{0.45 if rain else 1}">'
     out += f'<circle cx="{SX}" cy="{SY}" r="190" fill="url(#moonglow)"></circle><circle cx="{SX}" cy="{SY}" r="40" fill="#EEE8FF" opacity="0.22" filter="url(#sb4)"></circle>'
     out += f'<circle cx="{SX}" cy="{SY}" r="24" fill="url(#moonbody)"></circle>'
     rm = random.Random(31)
@@ -107,10 +112,51 @@ def night_sky(far_pts, stage, SX, SY):
         out += f'<circle cx="{r1(cx)}" cy="{r1(cy)}" r="{r1(cr)}" fill="#C4BFCE" opacity="0.5"></circle><path d="M{r1(cx - cr)} {r1(cy)} A{r1(cr)} {r1(cr)} 0 0 1 {r1(cx + cr)} {r1(cy)}" stroke="#FFFFFF" stroke-width="0.5" fill="none" opacity="0.6"></path>'
     out += f'<circle cx="{SX + 9}" cy="{SY + 9}" r="25" fill="#8C80B8" opacity="0.2" filter="url(#sb2)"></circle></g>'
     out += f'<circle cx="{SX}" cy="{SY}" r="24" fill="none" stroke="#FFFFFF" stroke-width="0.9" opacity="0.55"></circle>'
-    out += '</g>'
+    out += '</g></g>'
     return out
 
-def scene(stage=2, tod="mediodia"):
+RAIN = {"amanecer": ("#6C6890", "#8E88AE", "#D8D2EA"), "mediodia2": ("#687890", "#8A98AE", "#E2E8F2"), "mediodia": ("#687890", "#8A98AE", "#E2E8F2"),
+        "atardecer": ("#7A5C6C", "#9A7682", "#F2D2C4"), "noche": ("#161A38", "#2A3058", "#AEB6E0")}
+
+def rain_overlay(tod, C):
+    tint, cloud, drop = RAIN[tod]
+    rr = random.Random(77)
+    s = f'<rect x="0" y="0" width="860" height="430" fill="#7C8290" opacity="0.32" style="mix-blend-mode: saturation"></rect>'
+    s += f'<rect x="0" y="0" width="860" height="430" fill="{tint}" opacity="0.38" style="mix-blend-mode: multiply"></rect>'
+    # neblina de lluvia sobre el valle
+    s += f'<defs><linearGradient id="rainhaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cloud}" stop-opacity="0"></stop><stop offset="0.6" stop-color="{cloud}" stop-opacity="0.28"></stop><stop offset="1" stop-color="{cloud}" stop-opacity="0.1"></stop></linearGradient></defs><rect x="0" y="150" width="860" height="200" fill="url(#rainhaze)"></rect>'
+    # ondas de las gotas en el lago y el río
+    rp = []
+    for i in range(16):
+        x, y = rr.uniform(10, 850), rr.uniform(320, 354)
+        rp.append((x, y, rr.uniform(3, 6)))
+    for i in range(8):
+        cx, y, w = C[rr.randint(10, len(C) - 2)]
+        rp.append((cx + rr.uniform(-0.6, 0.6) * w, y, rr.uniform(2.5, 4.5)))
+    s += ''.join(f'<ellipse class="rip" style="animation-delay: -{rr.uniform(0, 1.8):.2f}s" cx="{r1(x)}" cy="{r1(y)}" rx="{r1(r)}" ry="{r1(r * 0.32)}" fill="none" stroke="{drop}" stroke-width="0.6" opacity="0.6"></ellipse>' for x, y, r in rp)
+    return s
+
+def rain_clouds(tod):
+    tint, cloud, drop = RAIN[tod]
+    rr = random.Random(55)
+    # techo de nubes de lluvia: detrás de montañas y árbol
+    s = f'<rect x="0" y="0" width="860" height="260" fill="{cloud}" opacity="0.35"></rect>'
+    s += '<g class="drift" style="animation-duration: 120s" filter="url(#sb4)">' + ''.join(f'<ellipse cx="{r1(rr.uniform(-60, 920))}" cy="{r1(rr.uniform(-10, 90) + (0 if i < 12 else 70))}" rx="{r1(rr.uniform(80, 170))}" ry="{r1(rr.uniform(18, 36))}" fill="{cloud if i % 3 else tint}" opacity="{r1(rr.uniform(0.6, 0.9))}"></ellipse>' for i in range(22)) + '</g>'
+    return s
+
+def rain_drops(tod):
+    drop = RAIN[tod][2]
+    rr = random.Random(99); out = ''
+    for cls, n, L, w, op in (("rainC", 90, 7, 0.5, 0.28), ("rainB", 110, 11, 0.7, 0.38), ("rainA", 80, 17, 0.9, 0.5)):
+        lines = []
+        for i in range(n):
+            x, y = rr.uniform(-100, 960), rr.uniform(0, 430)
+            for dx, dy in ((0, 0), (60, -430)):
+                lines.append(f'M{r1(x + dx)} {r1(y + dy)} l{r1(-L * 0.14)} {L}')
+        out += f'<g class="{cls}"><path d="{" ".join(lines)}" stroke="{drop}" stroke-width="{w}" stroke-linecap="round" opacity="{op}" fill="none"></path></g>'
+    return out
+
+def scene(stage=2, tod="mediodia", rain=False):
     P = TOD[tod]
     import art5; art5.SUNX, art5.SUNY = P["sun"]
     SX, SY = P["sun"]
@@ -142,7 +188,9 @@ def scene(stage=2, tod="mediodia"):
         cl = cl.replace('<stop offset="0.82" stop-color="' + P["cloud"]["#DCE6EE"] + '">', '<stop offset="0.9" stop-color="' + P["cloud"]["#DCE6EE"] + '">')
         cl = cl.replace('<stop offset="1" stop-color="' + P["cloud"]["#C2D2E0"] + '">', '<stop offset="1" stop-color="' + P["soft_edge"] + '">')
     s += cl
-    if not P.get("night"):
+    if rain:
+        s += rain_clouds(tod)
+    if not P.get("night") and not rain:
             s += birds([(330, 150, 1), (350, 140, 0.8), (366, 153, 0.7)])
     s += far_svg
     s += haze(196, 130, P["haze"], 0.45)
@@ -212,8 +260,10 @@ def scene(stage=2, tod="mediodia"):
             s += '<defs><linearGradient id="fgdark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1E48" stop-opacity="0.16"></stop><stop offset="0.7" stop-color="#1A1E48" stop-opacity="0.26"></stop><stop offset="1" stop-color="#1A1E48" stop-opacity="0.45"></stop></linearGradient></defs>'
             s += '<rect x="0" y="0" width="860" height="430" fill="url(#fgdark)" style="mix-blend-mode: multiply"></rect>'
     if P.get("night"):
-        s += night_sky(far_pts, stage, SX, SY)
+        s += night_sky(far_pts, stage, SX, SY, rain)
     s += tree_light(stage, P.get("treelight", "#FFF3C4"), (SX, SY))
+    if rain:
+        s += rain_overlay(tod, C)
     if P.get("night"):
         # faroles encendidos (por encima de la gradación) y pocas luciérnagas pequeñas
         s += '<defs><radialGradient id="farol"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.75"></stop><stop offset="0.4" stop-color="#FFB24E" stop-opacity="0.25"></stop><stop offset="1" stop-color="#FFB24E" stop-opacity="0"></stop></radialGradient>'
@@ -222,15 +272,18 @@ def scene(stage=2, tod="mediodia"):
             s += ''.join(f'<g class="lant" style="transform-origin: {x}px {y}px; animation-delay: {d}s"><circle cx="{x}" cy="{y + l + 8}" r="34" fill="url(#farol)"></circle>{lantern(x, y, l, "#FFD98A")}<circle cx="{x}" cy="{y + l + 8}" r="3.2" fill="#FFF4C8"></circle></g>' for x, y, l, d in [(612, 214, 18, -1), (842, 214, 16, -2), (800, 236, 22, -3)])
             s += '<ellipse cx="740" cy="420" rx="120" ry="14" fill="#FFC86A" opacity="0.10" filter="url(#sb4)"></ellipse>'
         rf = random.Random(4242)
+        if rain: rf = None
         # esparcidas al azar con distancia mínima: sin filas ni líneas
         pts = []; tries = 0
-        while len(pts) < 13 and tries < 4000:
+        while rf and len(pts) < 13 and tries < 4000:
             tries += 1
             x = rf.uniform(15, 845); y = 250 + (rf.random() ** 0.8) * 170
             if all((x - px) ** 2 + ((y - py) * 1.6) ** 2 > 62 ** 2 for px, py in pts): pts.append((x, y))
         for x, y in pts:
             dl = -rf.uniform(0, 6); dur = rf.uniform(5, 8)
             s += f'<g class="ff" style="animation-duration: {dur:.1f}s; animation-delay: {dl:.1f}s"><circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="url(#lucie)"></circle><circle cx="{x:.1f}" cy="{y:.1f}" r="0.9" fill="#FFFDE8"></circle></g>'
+    if rain:
+        s += rain_drops(tod)
     s += watercolor() + grain()
     for a, b in P.get('swap', {}).items(): s = s.replace(a, b)
     return s.replace('<filter id="blur2">', '<filter id="blur05"><feGaussianBlur stdDeviation="0.6"></feGaussianBlur></filter><filter id="cloudsoft" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation="1.1"></feGaussianBlur></filter><filter id="blur2">', 1)

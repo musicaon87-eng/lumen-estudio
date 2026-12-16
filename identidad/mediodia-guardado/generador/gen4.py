@@ -18,7 +18,7 @@ open('project/Mirador.dc.html', 'w').write(page(c))
 STAGES = [("Etapa1", "1 · La colina espera", "0 pomodoros", "Todavía no hay árbol: la colina está lista para tu primera sesión.", 0, 0),
           ("Etapa2", "2 · Tu árbol está creciendo", "15 pomodoros", "Un arbolito con tutor: ya tiene ramas y sus primeras hojas.", 1, 38),
           ("Etapa3", "3 · Tu árbol, completo", "40 pomodoros", "Copa llena, columpio y faroles: lo construiste estudiando.", 2, 100)]
-def stage_board(fname, title, count, text, st, pct, tod='mediodia'):
+def stage_board(fname, title, count, text, st, pct, tod='mediodia', rain=False):
     html = f'''<!doctype html>
 <html lang="es">
 <head>
@@ -37,7 +37,7 @@ body{{margin:0}}
 </helmet>
 <div style="width: 1280px; height: 740px; display: flex; flex-direction: column; background: #14251F; font-family: 'Source Sans 3', system-ui, sans-serif; color: #F5EEDF">
 <svg viewBox="0 0 860 430" width="1280" height="640" style="display: block" role="img" aria-label="{title}: {text}">
-{scene(st, tod)}
+{scene(st, tod, rain)}
 </svg>
 <div style="flex: 1; display: flex; align-items: center; gap: 28px; padding: 0 40px">
 <p style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 32px; white-space: nowrap">{title}</p>
