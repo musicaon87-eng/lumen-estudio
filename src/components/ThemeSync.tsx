@@ -3,30 +3,25 @@
 import { useEffect } from "react";
 import { useApp } from "@/lib/store";
 
-/** Aplica el modo (claro/oscuro/sistema), la temperatura (cálida/fría) y la paleta de acento elegidos al elemento <html>. */
+const SCENE_BG: Record<string, string> = { amanecer: "#EFE8EC", mediodia: "#E4EAF2", atardecer: "#F3E6DE", noche: "#0A0E22" };
+
+/** Aplica al <html> la escena elegida (su paleta manda en toda la app; la noche es oscura), y por debajo el tono y el acento. */
 export function ThemeSync() {
-  const mode = useApp((s) => s.themeMode);
   const accent = useApp((s) => s.accentName);
   const tone = useApp((s) => s.tone) ?? "calida";
+  const scene = useApp((s) => s.scene) ?? "mediodia";
 
   useEffect(() => {
     const root = document.documentElement;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      const dark = mode === "dark" || (mode === "system" && mq.matches);
-      root.classList.toggle("dark", dark);
-      root.dataset.accent = accent;
-      root.dataset.tone = tone;
-      const warm = tone === "calida";
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? (warm ? "#1B1815" : "#15181C") : warm ? "#EAE2D6" : "#E2E7EC");
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, [mode, accent, tone]);
+    root.classList.toggle("dark", scene === "noche");
+    root.dataset.accent = accent;
+    root.dataset.tone = tone;
+    root.dataset.scene = scene;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SCENE_BG[scene] ?? "#E4EAF2");
+  }, [accent, tone, scene]);
 
   return null;
 }
 
 /** Script en <head>: aplica el tema guardado antes del primer pintado (evita parpadeo). */
-export const themeInitScript = `(function(){try{var s=JSON.parse(localStorage.getItem('lumen')||'{}').state||{};var m=s.themeMode||'light';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');document.documentElement.dataset.accent=s.accentName||'verde';document.documentElement.dataset.tone=s.tone||'calida';}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var s=JSON.parse(localStorage.getItem('lumen')||'{}').state||{};var sc=s.scene||'mediodia';var r=document.documentElement;if(sc==='noche')r.classList.add('dark');r.dataset.scene=sc;r.dataset.accent=s.accentName||'verde';r.dataset.tone=s.tone||'calida';}catch(e){}})();`;

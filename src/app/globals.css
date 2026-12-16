@@ -90,6 +90,79 @@ html.dark[data-tone="calida"] {
 .dark[data-accent="azul"] { --accent: 106 164 226; --accent-deep: 150 194 240; --accent-soft: 28 50 78; --quote-a: 30 46 66; }
 .dark[data-accent="rosa"] { --accent: 224 124 154; --accent-deep: 240 164 186; --accent-soft: 74 36 50; --quote-a: 62 38 48; }
 
+/* ---------- Escenas «Cumbre»: la escena elegida define la paleta de toda la app ----------
+   (va después de tono y acento para mandar sobre ellos) */
+html[data-scene="amanecer"][data-scene] {
+  color-scheme: light;
+  --ink: 239 232 236; --ink-2: 231 223 230;
+  --surface: 247 242 245; --surface-2: 241 235 240; --surface-3: 231 223 231;
+  --text: 42 34 60; --text-dim: 98 88 118; --text-faint: 140 130 158; --line: 224 214 224; --shadow: 60 40 80; --on-accent: 255 255 255;
+  --accent: 168 84 102; --accent-deep: 128 58 76; --accent-soft: 245 220 224;
+  --sky: 70 86 150; --sky-deep: 46 62 122; --sky-soft: 222 226 242;
+  --terra: 201 122 46; --terra-deep: 150 86 26; --terra-soft: 248 228 206;
+  --lavender: 122 106 180; --lavender-deep: 88 74 146; --lavender-soft: 230 224 244;
+  --quote-a: 250 222 208; --quote-b: 232 224 242; --quote-c: 246 226 214;
+}
+html[data-scene="mediodia"][data-scene] {
+  color-scheme: light;
+  --ink: 228 234 242; --ink-2: 219 226 236;
+  --surface: 243 246 250; --surface-2: 236 241 247; --surface-3: 225 232 241;
+  --text: 22 34 56; --text-dim: 74 88 112; --text-faint: 118 132 154; --line: 210 219 231; --shadow: 20 40 80; --on-accent: 255 255 255;
+  --accent: 44 90 156; --accent-deep: 28 64 118; --accent-soft: 214 226 243;
+  --sky: 60 110 170; --sky-deep: 36 80 136; --sky-soft: 214 230 246;
+  --terra: 201 122 46; --terra-deep: 150 86 26; --terra-soft: 246 228 208;
+  --lavender: 110 106 176; --lavender-deep: 78 74 140; --lavender-soft: 226 225 244;
+  --quote-a: 214 228 244; --quote-b: 234 226 240; --quote-c: 244 232 216;
+}
+html[data-scene="atardecer"][data-scene] {
+  color-scheme: light;
+  --ink: 243 230 222; --ink-2: 236 221 212;
+  --surface: 250 242 237; --surface-2: 245 235 228; --surface-3: 236 222 213;
+  --text: 48 30 38; --text-dim: 108 82 88; --text-faint: 148 124 128; --line: 230 212 202; --shadow: 80 40 30; --on-accent: 255 255 255;
+  --accent: 186 84 58; --accent-deep: 142 58 40; --accent-soft: 250 222 206;
+  --sky: 92 74 140; --sky-deep: 64 50 110; --sky-soft: 232 224 242;
+  --terra: 201 122 46; --terra-deep: 150 86 26; --terra-soft: 248 226 204;
+  --lavender: 140 90 150; --lavender-deep: 104 62 116; --lavender-soft: 238 222 238;
+  --quote-a: 252 222 196; --quote-b: 244 220 226; --quote-c: 236 222 240;
+}
+html[data-scene="noche"][data-scene] {
+  color-scheme: dark;
+  --ink: 10 14 34; --ink-2: 14 19 42;
+  --surface: 20 26 54; --surface-2: 26 33 64; --surface-3: 36 44 80;
+  --text: 228 232 248; --text-dim: 164 172 204; --text-faint: 118 126 162; --line: 44 52 90; --shadow: 0 0 0; --on-accent: 20 22 40;
+  --accent: 255 210 122; --accent-deep: 255 226 166; --accent-soft: 62 54 46;
+  --sky: 130 156 226; --sky-deep: 170 190 240; --sky-soft: 30 40 78;
+  --terra: 240 170 110; --terra-deep: 250 196 150; --terra-soft: 66 44 40;
+  --lavender: 170 160 236; --lavender-deep: 198 190 246; --lavender-soft: 44 42 82;
+  --quote-a: 30 36 76; --quote-b: 36 32 70; --quote-c: 44 36 60;
+}
+
+/* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
+.sc-sway { transform-box: view-box; animation: sc-sway 7s ease-in-out infinite alternate; }
+@keyframes sc-sway { from { transform: rotate(-0.6deg); } to { transform: rotate(0.8deg); } }
+.sc-shim { animation: sc-shim 3.2s ease-in-out infinite alternate; }
+@keyframes sc-shim { from { opacity: 0.1; } to { opacity: 0.8; } }
+.sc-mote { animation: sc-mote 8s ease-in-out infinite; }
+@keyframes sc-mote { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 0.9; } 70% { opacity: 0.4; } 100% { transform: translate(16px, -42px); opacity: 0; } }
+.sc-leaf { animation: sc-leaf 12s linear infinite; }
+@keyframes sc-leaf { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(-300px, 170px) rotate(380deg); opacity: 0; } }
+.sc-tw { animation: sc-tw 3.4s ease-in-out infinite alternate; }
+@keyframes sc-tw { from { opacity: 0.25; } to { opacity: 1; } }
+.sc-ff { animation: sc-ff 6s ease-in-out infinite; }
+@keyframes sc-ff { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: 1; } 50% { opacity: 0.2; transform: translate(6px, -5px); } 75% { opacity: 0.9; } 100% { opacity: 0; transform: translate(-4px, -10px); } }
+.sc-glow { animation: sc-glow 4s ease-in-out infinite alternate; }
+@keyframes sc-glow { from { opacity: 0.55; } to { opacity: 1; } }
+.sc-drift { animation: sc-drift 90s linear infinite alternate; }
+@keyframes sc-drift { to { transform: translateX(60px); } }
+.sc-rainA { animation: sc-rain 0.75s linear infinite; }
+.sc-rainB { animation: sc-rain 1.05s linear infinite; }
+.sc-rainC { animation: sc-rain 1.5s linear infinite; }
+@keyframes sc-rain { from { transform: translate(0, 0); } to { transform: translate(-60px, 430px); } }
+.sc-rip { transform-box: fill-box; transform-origin: center; animation: sc-rip 1.8s ease-out infinite; }
+@keyframes sc-rip { 0% { transform: scale(0.2); opacity: 0.8; } 100% { transform: scale(1.4); opacity: 0; } }
+.sc-spl { transform-box: fill-box; transform-origin: 50% 100%; animation: sc-spl 1.2s ease-out infinite; }
+@keyframes sc-spl { 0% { transform: scale(0.2); opacity: 0; } 12% { opacity: 1; } 100% { transform: scale(1.15) translateY(-1px); opacity: 0; } }
+
 html,
 body {
   background: rgb(var(--ink));
@@ -140,6 +213,9 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sc-sway, .sc-shim, .sc-mote, .sc-leaf, .sc-tw, .sc-ff, .sc-glow, .sc-drift, .sc-rainA, .sc-rainB, .sc-rainC, .sc-rip, .sc-spl {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

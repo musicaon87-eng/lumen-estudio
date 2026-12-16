@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { BellRing, Check, Ear, Eye, Hand, LogOut, Monitor, Moon, NotebookText, RotateCcw, Sun } from "lucide-react";
+import { BellRing, Check, Ear, Eye, Hand, LogOut, NotebookText, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -10,26 +10,8 @@ import { AmbientPlayer } from "@/components/study/AmbientPlayer";
 import { Button, ProgressBar, Switch } from "@/components/ui";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
 import { useApp } from "@/lib/store";
-import type { AccentName, Intelligence, ThemeMode, ToneName, VarkStyle } from "@/lib/types";
-
-const PALETTES: { id: AccentName; name: string; color: string }[] = [
-  { id: "verde", name: "Verde bosque", color: "#247860" },
-  { id: "amarillo", name: "Ocre", color: "#A67512" },
-  { id: "morado", name: "Índigo", color: "#604EAA" },
-  { id: "azul", name: "Azul marino", color: "#255F9E" },
-  { id: "rosa", name: "Vino", color: "#AA3E5E" },
-];
-
-const TONES: { id: ToneName; label: string; hint: string; swatch: [string, string] }[] = [
-  { id: "calida", label: "Cálido", hint: "Tono papel, acogedor", swatch: ["#EAE2D6", "#F5F0E8"] },
-  { id: "fria", label: "Frío", hint: "Tono pizarra, sereno", swatch: ["#E2E7EC", "#EFF2F5"] },
-];
-
-const MODES: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
-  { id: "light", label: "Claro", icon: Sun },
-  { id: "dark", label: "Oscuro", icon: Moon },
-  { id: "system", label: "Automático", icon: Monitor },
-];
+import { SCENES, SCENE_ORDER, sceneSrc } from "@/lib/scene";
+import type { Intelligence, VarkStyle } from "@/lib/types";
 
 const VARK_ICONS: Record<VarkStyle, typeof Eye> = { V: Eye, A: Ear, R: NotebookText, K: Hand };
 const REMINDER_DAYS = [14, 7, 3, 2, 1, 0];
@@ -111,81 +93,53 @@ export default function Ajustes() {
       </header>
 
       {/* ---------------- Apariencia ---------------- */}
-      <Section id="apariencia" title="Apariencia" subtitle="Elige el modo y el color principal. Se aplica a toda la app al instante.">
+      <Section id="apariencia" title="Apariencia" subtitle="Elige tu escena: cambia la imagen del inicio y la paleta de colores de toda la app al instante.">
         <div>
-          <p className="mb-2 font-medium">Modo</p>
-          <div className="grid grid-cols-3 gap-2">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                onClick={() => s.setThemeMode(m.id)}
-                aria-pressed={s.themeMode === m.id}
-                className={clsx(
-                  "flex flex-col items-center gap-1.5 rounded-2xl border px-3 py-3 text-sm transition",
-                  s.themeMode === m.id ? "border-accent bg-accent-soft font-medium text-accent-deep" : "border-line text-parchment-dim hover:border-accent/60",
-                )}
-              >
-                <m.icon size={20} />
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-parchment-faint">Ningún modo usa blanco ni negro puro, para no encandilar ni cansar la vista.</p>
-        </div>
-
-        <div>
-          <p className="mb-2 font-medium">Ambiente</p>
-          <div className="grid grid-cols-2 gap-2">
-            {TONES.map((t) => {
-              const on = (s.tone ?? "calida") === t.id;
+          <p className="mb-2 font-medium">Escena</p>
+          <div className="grid grid-cols-2 gap-3">
+            {SCENE_ORDER.map((id) => {
+              const info = SCENES[id];
+              const on = (s.scene ?? "mediodia") === id;
               return (
                 <button
-                  key={t.id}
-                  onClick={() => s.setTone(t.id)}
+                  key={id}
+                  onClick={() => s.setScene(id)}
                   aria-pressed={on}
-                  className={clsx("flex items-center gap-3 rounded-xl border p-3 text-left transition", on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent/50")}
+                  className={clsx("overflow-hidden rounded-2xl border text-left transition", on ? "border-accent ring-2 ring-accent/40" : "border-line hover:border-accent/60")}
                 >
-                  <span className="flex h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line">
-                    <span className="flex-1" style={{ background: t.swatch[0] }} />
-                    <span className="flex-1" style={{ background: t.swatch[1] }} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={sceneSrc(id, 2)} alt="" className="aspect-[2/1] w-full object-cover object-right" />
+                  <span className="flex items-center justify-between gap-2 bg-surface p-3">
+                    <span>
+                      <span className={clsx("block text-sm", on ? "font-semibold text-accent-deep" : "font-medium")}>{info.label}</span>
+                      <span className="block text-xs text-parchment-dim">{info.hint}</span>
+                    </span>
+                    {on && <Check size={18} className="shrink-0 text-accent-deep" />}
                   </span>
-                  <span>
-                    <span className={clsx("block text-sm", on ? "font-semibold text-accent-deep" : "font-medium")}>{t.label}</span>
-                    <span className="block text-xs text-parchment-dim">{t.hint}</span>
+                  <span className="flex h-1.5">
+                    {info.swatches.map((c) => (
+                      <span key={c} className="flex-1" style={{ background: c }} />
+                    ))}
                   </span>
                 </button>
               );
             })}
           </div>
+          <p className="mt-2 text-xs text-parchment-faint">La noche usa el modo oscuro. Ninguna escena usa blanco ni negro puro, para no cansar la vista.</p>
         </div>
 
-        <div>
-          <p className="mb-2 font-medium">Paleta de color</p>
-          <div className="flex flex-wrap gap-4">
-            {PALETTES.map((p) => {
-              const on = s.accentName === p.id;
-              return (
-                <button key={p.id} onClick={() => s.setAccentName(p.id)} aria-pressed={on} className="flex flex-col items-center gap-1.5 text-xs">
-                  <span
-                    className={clsx("grid h-12 w-12 place-items-center rounded-full transition", on ? "ring-2 ring-offset-2 ring-offset-surface" : "hover:scale-105")}
-                    style={{ background: p.color, ["--tw-ring-color" as string]: p.color }}
-                  >
-                    {on && <Check size={20} className="text-white" />}
-                  </span>
-                  <span className={on ? "font-semibold text-parchment" : "text-parchment-dim"}>{p.name}</span>
-                </button>
-              );
-            })}
-          </div>
-          {/* vista previa */}
-          <div className="mt-4 rounded-2xl border border-line bg-ink p-4">
-            <p className="text-xs text-parchment-faint">Vista previa</p>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <Button className="!py-2">Comenzar</Button>
-              <span className="rounded-full bg-accent-soft px-3 py-1 text-sm text-accent-deep">Tema actual</span>
-              <div className="min-w-[8rem] flex-1">
-                <ProgressBar value={0.65} color="rgb(var(--accent))" />
-              </div>
+        <Row title="Lluvia" desc="Agrega lluvia suave sobre tu escena, sin apagar sus colores.">
+          <Switch checked={!!s.rain} onChange={s.setRain} label="Lluvia" />
+        </Row>
+
+        {/* vista previa */}
+        <div className="rounded-2xl border border-line bg-ink p-4">
+          <p className="text-xs text-parchment-faint">Vista previa</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <Button className="!py-2">Comenzar</Button>
+            <span className="rounded-full bg-accent-soft px-3 py-1 text-sm text-accent-deep">Tema actual</span>
+            <div className="min-w-[8rem] flex-1">
+              <ProgressBar value={0.65} color="rgb(var(--accent))" />
             </div>
           </div>
         </div>

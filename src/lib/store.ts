@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AccentName, ToneName, AmbientKind, Avatar, Exam, LearningProfile, Note, SubjectId, ThemeMode } from "./types";
+import type { AccentName, SceneName, ToneName, AmbientKind, Avatar, Exam, LearningProfile, Note, SubjectId, ThemeMode } from "./types";
 import { buildDemoData } from "./data/seed";
 import { getSubject } from "./data/subjects";
 import type { SavedPlan } from "./plan";
@@ -42,6 +42,10 @@ interface AppState {
   themeMode: ThemeMode;
   accentName: AccentName;
   tone: ToneName;
+  /** Escena elegida (amanecer, mediodía, atardecer o noche): imagen del inicio y paleta de la app. */
+  scene: SceneName;
+  /** Lluvia opcional sobre la escena. */
+  rain: boolean;
   avatar: Avatar;
   soundsOn: boolean;
   ambient: { kind: AmbientKind; volume: number };
@@ -71,6 +75,8 @@ interface AppState {
   setThemeMode: (m: ThemeMode) => void;
   setAccentName: (a: AccentName) => void;
   setTone: (t: ToneName) => void;
+  setScene: (s: SceneName) => void;
+  setRain: (r: boolean) => void;
   setAvatar: (a: Avatar) => void;
   setUserName: (name: string) => void;
   setSoundsOn: (v: boolean) => void;
@@ -104,6 +110,8 @@ const initial = {
   themeMode: "light" as ThemeMode,
   accentName: "verde" as AccentName,
   tone: "calida" as ToneName,
+  scene: "mediodia" as SceneName,
+  rain: false,
   avatar: { kind: "animal", id: "zorro" } as Avatar,
   soundsOn: true,
   ambient: { kind: "off" as AmbientKind, volume: 0.5 },
@@ -171,6 +179,8 @@ export const useApp = create<AppState>()(
       setThemeMode: (themeMode) => set({ themeMode }),
       setAccentName: (accentName) => set({ accentName }),
       setTone: (tone) => set({ tone }),
+      setScene: (scene) => set({ scene }),
+      setRain: (rain) => set({ rain }),
       setAvatar: (avatar) => set({ avatar }),
       setUserName: (name) => set((s) => (s.user ? { user: { ...s.user, name } } : {})),
       setSoundsOn: (soundsOn) => set({ soundsOn }),

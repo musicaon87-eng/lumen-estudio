@@ -159,6 +159,8 @@ export type ThemeMode = "light" | "dark" | "system";
 export type AccentName = "verde" | "amarillo" | "morado" | "azul" | "rosa";
 /** Temperatura del fondo: cálida (papel/crema) o fría (gris pizarra). */
 export type ToneName = "calida" | "fria";
+/** Escena de la identidad Cumbre: define la imagen del inicio y la paleta de toda la app. */
+export type SceneName = "amanecer" | "mediodia" | "atardecer" | "noche";
 export type AnimalId = "zorro" | "buho" | "lechuza" | "gato" | "perro" | "pez";
 export type Avatar = { kind: "animal"; id: AnimalId } | { kind: "photo"; src: string };
 export type AmbientKind = "off" | "musica" | "ruido" | "lluvia";

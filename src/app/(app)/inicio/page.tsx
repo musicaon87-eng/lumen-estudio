@@ -8,7 +8,7 @@ import { UserAvatar } from "@/components/profile/Avatar";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Calendar, type DayMarks } from "@/components/dashboard/Calendar";
-import { DailyQuote } from "@/components/DailyQuote";
+import { SceneHero } from "@/components/scene/SceneHero";
 import { SubjectIcon } from "@/components/SubjectIcon";
 import { ProgressRing, fadeUp } from "@/components/ui";
 import { getSubject } from "@/lib/data/subjects";
@@ -105,7 +105,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <DailyQuote />
+      <SceneHero />
 
       <motion.header {...fadeUp} className="flex flex-wrap items-end justify-between gap-4">
         <div>
