@@ -211,12 +211,12 @@ def cirrus(x, y, w, seed, op=0.45):
 
 
 # ---------------------------------------------------------------- río
-def river_geom(y0=346, y1=434, n=60):
+def river_geom(y0=338, y1=434, n=64):
     C = []
     for i in range(n + 1):
         t = i / n; y = y0 + t * (y1 - y0)
         cx = 408 + 42 * math.sin(t * math.pi * 2.5 + 0.2) * (0.3 + t) - 34 * t
-        w = 6 + 34 * t ** 1.25
+        w = 6 + 34 * t ** 1.25 + 22 * math.exp(-t * 14)   # desembocadura que se abre hacia el lago
         C.append((cx, y, w))
     return C
 
@@ -229,14 +229,16 @@ def in_river(C, x, y, pad=2):
     return False
 
 
-def river(C, seed=9):
+def river(C, seed=9, top="#A3CFCA"):
     rnd = random.Random(seed)
     def band(a, b):
         L = [(cx + a * w, y) for cx, y, w in C]; R = [(cx + b * w, y) for cx, y, w in C]
         return "M" + " L".join(f"{r1(x)} {r1(y)}" for x, y in L) + " L" + " L".join(f"{r1(x)} {r1(y)}" for x, y in reversed(R)) + " Z"
     full = band(-1, 1)
-    s = ('<defs><linearGradient id="rio5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3CFCA"></stop><stop offset="0.5" stop-color="#78B0AE"></stop><stop offset="1" stop-color="#4D8C91"></stop></linearGradient>'
-         f'<clipPath id="rioc"><path d="{full}"></path></clipPath></defs>')
+    s = ('<defs><linearGradient id="rio5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"></stop><stop offset="0.12" stop-color="#A3CFCA"></stop><stop offset="0.5" stop-color="#78B0AE"></stop><stop offset="1" stop-color="#4D8C91"></stop></linearGradient>'
+         f'<clipPath id="rioc"><path d="{full}"></path></clipPath>'
+         f'<linearGradient id="riofade" gradientUnits="userSpaceOnUse" x1="0" y1="{r1(C[0][1])}" x2="0" y2="{r1(C[0][1] + 20)}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="1"></stop></linearGradient>'
+         f'<mask id="riomask" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="430"><rect x="0" y="0" width="860" height="430" fill="url(#riofade)"></rect></mask></defs><g mask="url(#riomask)">')
     # orilla: tierra húmeda y borde de arena
     bank = "M" + " L".join(f"{r1(cx - w - 3 - 2 * (y - 346) / 88)} {r1(y)}" for cx, y, w in C) + " L" + " L".join(f"{r1(cx + w + 3 + 2 * (y - 346) / 88)} {r1(y)}" for cx, y, w in reversed(C)) + " Z"
     s += f'<path d="{bank}" fill="#5B6B3E" opacity="0.75" filter="url(#sb06)"></path>'
@@ -250,7 +252,7 @@ def river(C, seed=9):
         i = rnd.randint(3, len(C) - 2); cx, y, w = C[i]
         xx = cx + rnd.uniform(-0.7, 0.7) * w; L = w * rnd.uniform(0.15, 0.4)
         rip[k % 2].append(f'<path d="M{r1(xx - L / 2)} {r1(y)} q{r1(L / 2)} {r1(-1.2 - w * 0.03)} {r1(L)} 0" stroke="#FFFFFF" stroke-width="{r1(0.6 + w * 0.02)}" fill="none" stroke-linecap="round" opacity="{r1(rnd.uniform(0.35, 0.75))}"></path>')
-    s += f'<g class="shim">{"".join(rip[0])}</g><g class="shim shim2">{"".join(rip[1])}</g></g>'
+    s += f'<g class="shim">{"".join(rip[0])}</g><g class="shim shim2">{"".join(rip[1])}</g></g></g>'
     return s
 
 
@@ -330,3 +332,26 @@ def meadow_flowers(x0, x1, y0, y1, patches, seed, skip=None, smin=1.4, smax=3.8)
             items.append((y, x, (smin + (smax - smin) * t) * rnd.uniform(0.8, 1.15), kind if rnd.random() > 0.2 else rnd.choice(kinds)))
     items.sort()
     return ''.join(flower(x, y, s, k, rnd) for y, x, s, k in items)
+
+
+def tree_light(stage, light, sun, seed=5):
+    """Brillos en la copa del lado de la luz: borde luminoso suave y destellos que titilan (se mecen con la copa)."""
+    if stage == 0: return ''
+    x, base = 752, 426
+    s = 0.95 if stage == 2 else 0.42
+    th = 250 * s; cx, cy = x, base - th * 1.12 - 10 * s; rx, ry = 225 * s, 135 * s
+    ang = math.atan2(sun[1] - cy, sun[0] - cx)
+    rnd = random.Random(seed)
+    out = [f'<g class="sway" style="transform-origin: {r1(x)}px {r1(base - th * 0.75)}px">']
+    rim = []
+    for i in range(16):
+        a = ang + rnd.uniform(-1.15, 1.15); d = rnd.uniform(0.78, 0.98)
+        rim.append(f'<circle cx="{r1(cx + math.cos(a) * rx * d)}" cy="{r1(cy + math.sin(a) * ry * d)}" r="{r1(rnd.uniform(5, 11) * s + 2)}" fill="{light}"></circle>')
+    out.append(f'<g filter="url(#sb2)" opacity="0.2" style="mix-blend-mode: screen">{"".join(rim)}</g>')
+    for i in range(20):
+        a = ang + rnd.uniform(-1.4, 1.4); d = rnd.uniform(0.35, 1.0) ** 0.6
+        px, py = cx + math.cos(a) * rx * d, cy + math.sin(a) * ry * d
+        r = rnd.uniform(0.7, 1.7) * (0.6 + 0.6 * s)
+        out.append(f'<g class="tw" style="animation-delay: -{rnd.uniform(0, 3.4):.1f}s"><circle cx="{r1(px)}" cy="{r1(py)}" r="{r1(r * 3.2)}" fill="{light}" opacity="0.3" filter="url(#sb1)"></circle><circle cx="{r1(px)}" cy="{r1(py)}" r="{r1(r)}" fill="#FFFFFF" opacity="0.9"></circle></g>')
+    out.append('</g>')
+    return ''.join(out)
