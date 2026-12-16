@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AccentName, AmbientKind, Avatar, Exam, LearningProfile, Note, SubjectId, ThemeMode } from "./types";
+import type { AccentName, ToneName, AmbientKind, Avatar, Exam, LearningProfile, Note, SubjectId, ThemeMode } from "./types";
 import { buildDemoData } from "./data/seed";
 import { todayKey } from "./dates";
 
@@ -39,6 +39,7 @@ interface AppState {
   // Personalización
   themeMode: ThemeMode;
   accentName: AccentName;
+  tone: ToneName;
   avatar: Avatar;
   soundsOn: boolean;
   ambient: { kind: AmbientKind; volume: number };
@@ -61,6 +62,7 @@ interface AppState {
   setFocusMode: (v: boolean) => void;
   setThemeMode: (m: ThemeMode) => void;
   setAccentName: (a: AccentName) => void;
+  setTone: (t: ToneName) => void;
   setAvatar: (a: Avatar) => void;
   setUserName: (name: string) => void;
   setSoundsOn: (v: boolean) => void;
@@ -93,6 +95,7 @@ const initial = {
   garden: {} as Record<string, number>,
   themeMode: "light" as ThemeMode,
   accentName: "verde" as AccentName,
+  tone: "calida" as ToneName,
   avatar: { kind: "animal", id: "zorro" } as Avatar,
   soundsOn: true,
   ambient: { kind: "off" as AmbientKind, volume: 0.5 },
@@ -146,6 +149,7 @@ export const useApp = create<AppState>()(
       setFocusMode: (focusMode) => set({ focusMode }),
       setThemeMode: (themeMode) => set({ themeMode }),
       setAccentName: (accentName) => set({ accentName }),
+      setTone: (tone) => set({ tone }),
       setAvatar: (avatar) => set({ avatar }),
       setUserName: (name) => set((s) => (s.user ? { user: { ...s.user, name } } : {})),
       setSoundsOn: (soundsOn) => set({ soundsOn }),

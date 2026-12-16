@@ -4,7 +4,7 @@ export const dibujo: Subject = {
   id: "dibujo",
   name: "Dibujo Técnico",
   tagline: "Comunicar ideas con precisión",
-  accent: "#D4A59A",
+  accent: "#A85F4C",
   icon: "ruler",
   topics: [
     {

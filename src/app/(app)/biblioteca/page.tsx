@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sheet } from "@/components/Sheet";
 import { PdfView } from "@/components/library/PdfView";
+import { GuideCards } from "@/components/guias/GuideCards";
 import { Button } from "@/components/ui";
 import { OPEN_BOOKS } from "@/lib/data/books";
 import { getSubject } from "@/lib/data/subjects";
@@ -122,6 +123,10 @@ export default function Biblioteca() {
         </Button>
         <input ref={fileRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(e) => (choose(e.target.files), (e.target.value = ""))} />
       </header>
+
+      <GuideCards />
+
+      <h2 className="-mb-2 font-serif text-2xl">Mis libros y apuntes</h2>
 
       <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
         {(["todas", ...subjects, "general"] as Filter[]).map((f) => {

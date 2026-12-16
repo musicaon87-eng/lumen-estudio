@@ -5,10 +5,12 @@ import { motion } from "framer-motion";
 import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard, FlaskConical, PenTool, Cpu } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useEffect } from "react";
 import { StepDrawing } from "@/components/drawing/StepDrawing";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 import { PracticalExample } from "@/components/topic/PracticalExample";
+import { ModoFacilSwitch, SimpleExplain, useModoFacil } from "@/components/topic/SimpleExplain";
+import { TOPIC_SIMPLE } from "@/lib/data/simple";
 import { TOPIC_EXTRAS } from "@/lib/data/lessons";
 import { TOPIC_LABS } from "@/lib/labs";
 import { LabPlayer } from "@/components/lab/LabPlayer";
@@ -58,6 +60,13 @@ export default function TopicPage() {
   const toggleComplete = useApp((s) => s.toggleTopicComplete);
   const [deepOpen, setDeepOpen] = useState(() => !!topic?.hard && deepByDefault);
   const [burst, setBurst] = useState(0);
+  const [facil, setFacil] = useModoFacil();
+  const simple = topic ? TOPIC_SIMPLE[topic.id] : undefined;
+  // En modo fácil la explicación profunda empieza cerrada (se puede abrir igual).
+  useEffect(() => {
+    setDeepOpen(facil ? false : !!topic?.hard && deepByDefault);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facil]);
 
   if (!subject || !topic) notFound();
 
@@ -98,6 +107,11 @@ export default function TopicPage() {
     teoria: (
       <Section id="teoria" icon={<BookOpen size={20} />} title="Teoría">
         <div className="card space-y-4 p-5">
+          {facil && simple && (
+            <p className="rounded-xl bg-accent-soft px-4 py-2.5 text-sm leading-relaxed text-accent-deep">
+              <b>En simple:</b> {simple.oneLiner}
+            </p>
+          )}
           {topic.keyFormula && (
             <div className="rounded-xl border border-accent/25 bg-ink/50 px-4 py-4 text-center font-serif text-xl text-accent-deep">{topic.keyFormula}</div>
           )}
@@ -189,6 +203,11 @@ export default function TopicPage() {
           <FocusToggle />
         </div>
         <p className="mt-2 text-lg text-parchment-dim">{topic.summary}</p>
+        {simple && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <ModoFacilSwitch on={facil} onChange={setFacil} />
+          </div>
+        )}
         <div className="mt-4 flex items-center gap-3">
           <ProgressBar value={progress} color={subject.accent} className="flex-1" />
           <span className="font-mono text-xs text-parchment-dim">{Math.round(progress * 100)}%</span>
@@ -211,6 +230,7 @@ export default function TopicPage() {
       <p className="-mt-5 mb-8 text-xs text-parchment-faint">Ordenado para tu estilo {VARK_INFO[profile.dominant].name.toLowerCase()}.</p>
 
       <div className="space-y-12">
+        {facil && simple && <SimpleExplain key={topic.id} data={simple} />}
         {order.map((k) => (
           <div key={k}>{sections[k]}</div>
         ))}

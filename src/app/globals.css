@@ -2,61 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Tema: base clara ---------- */
+/* ---------- Tema «Enfoque» ----------
+   Fondos sin blanco puro (no encandilan), acentos con más presencia,
+   y dos temperaturas a elegir: fría (gris pizarra) y cálida (papel). */
+
+/* Fría · claro (base) */
 :root {
   color-scheme: light;
-  --ink: 248 244 239; /* #F8F4EF */
-  --ink-2: 241 235 227;
-  --surface: 255 252 250; /* #FFFCFA */
-  --surface-2: 246 241 235;
-  --surface-3: 239 232 223;
-  --text: 44 42 40; /* #2C2A28 */
-  --text-dim: 107 101 96; /* #6B6560 */
-  --text-faint: 154 147 140;
-  --line: 232 226 218; /* #E8E2DA */
-  --shadow: 44 42 40;
-  --on-accent: 31 31 31;
+  --ink: 226 231 236; /* #E2E7EC */
+  --ink-2: 216 222 228;
+  --surface: 239 242 245; /* #EFF2F5 */
+  --surface-2: 233 237 241;
+  --surface-3: 223 228 234;
+  --text: 26 31 38;
+  --text-dim: 78 87 99;
+  --text-faint: 122 131 143;
+  --line: 208 214 221;
+  --shadow: 20 26 34;
+  --on-accent: 255 255 255;
 
-  --sky: 123 155 176; --sky-deep: 77 110 132; --sky-soft: 227 236 242;
-  --terra: 212 165 154; --terra-deep: 168 106 92; --terra-soft: 247 233 229;
-  --lavender: 184 169 201; --lavender-deep: 122 106 144; --lavender-soft: 238 233 244;
+  --sky: 64 104 142; --sky-deep: 40 74 106; --sky-soft: 214 226 238;
+  --terra: 172 90 66; --terra-deep: 132 62 44; --terra-soft: 240 221 213;
+  --lavender: 100 88 152; --lavender-deep: 72 62 118; --lavender-soft: 224 220 240;
 
-  /* acento por defecto: verde salvia */
-  --accent: 122 158 142; --accent-deep: 78 117 102; --accent-soft: 228 238 233;
-  --quote-a: 233 241 236; --quote-b: 243 239 246; --quote-c: 247 236 232;
+  --accent: 36 120 96; --accent-deep: 24 88 70; --accent-soft: 205 228 218;
+  --quote-a: 210 230 221; --quote-b: 224 228 238; --quote-c: 238 226 220;
 }
 
-/* ---------- Tema: oscuro suave (gris carbón, nunca negro puro) ---------- */
+/* Cálida · claro */
+html[data-tone="calida"]:not(.dark) {
+  --ink: 234 226 214; /* #EAE2D6 */
+  --ink-2: 225 216 202;
+  --surface: 245 240 232; /* #F5F0E8 */
+  --surface-2: 239 233 223;
+  --surface-3: 229 221 209;
+  --text: 38 33 28;
+  --text-dim: 94 85 76;
+  --text-faint: 138 128 117;
+  --line: 220 211 198;
+  --shadow: 60 40 20;
+  --quote-b: 234 226 236; --quote-c: 242 226 214;
+}
+
+/* Fría · oscuro */
 .dark {
   color-scheme: dark;
-  --ink: 30 30 30; /* #1E1E1E */
-  --ink-2: 36 35 34;
-  --surface: 41 40 38;
-  --surface-2: 47 45 43;
-  --surface-3: 55 53 50;
-  --text: 236 231 223;
-  --text-dim: 178 171 162;
-  --text-faint: 130 124 117;
-  --line: 61 58 55;
+  --ink: 21 24 28;
+  --ink-2: 26 29 34;
+  --surface: 30 34 40;
+  --surface-2: 36 41 48;
+  --surface-3: 45 50 58;
+  --text: 228 232 237;
+  --text-dim: 160 168 179;
+  --text-faint: 114 122 134;
+  --line: 50 56 65;
   --shadow: 0 0 0;
+  --on-accent: 16 19 23;
 
-  --sky: 140 172 194; --sky-deep: 170 198 216; --sky-soft: 40 54 64;
-  --terra: 220 175 165; --terra-deep: 232 180 168; --terra-soft: 70 48 44;
-  --lavender: 190 178 210; --lavender-deep: 200 188 228; --lavender-soft: 56 50 70;
+  --sky: 125 165 200; --sky-deep: 160 195 225; --sky-soft: 32 45 58;
+  --terra: 214 140 118; --terra-deep: 232 170 150; --terra-soft: 60 40 35;
+  --lavender: 160 150 210; --lavender-deep: 190 182 232; --lavender-soft: 44 42 64;
 
-  --accent: 138 176 159; --accent-deep: 163 199 182; --accent-soft: 45 61 54;
-  --quote-a: 44 52 48; --quote-b: 48 45 54; --quote-c: 54 46 44;
+  --accent: 98 186 156; --accent-deep: 140 210 186; --accent-soft: 32 62 52;
+  --quote-a: 32 52 46; --quote-b: 36 38 50; --quote-c: 46 38 36;
+}
+
+/* Cálida · oscuro */
+html.dark[data-tone="calida"] {
+  --ink: 27 24 21;
+  --ink-2: 32 29 25;
+  --surface: 38 34 30;
+  --surface-2: 45 40 35;
+  --surface-3: 54 49 43;
+  --text: 235 228 218;
+  --text-dim: 176 166 153;
+  --text-faint: 128 119 108;
+  --line: 62 56 49;
 }
 
 /* ---------- Paletas de acento ---------- */
-[data-accent="amarillo"] { --accent: 217 180 90; --accent-deep: 138 106 31; --accent-soft: 248 239 214; --quote-a: 248 241 222; }
-[data-accent="morado"] { --accent: 167 149 196; --accent-deep: 106 90 140; --accent-soft: 238 233 245; --quote-a: 240 235 247; }
-[data-accent="azul"] { --accent: 123 155 176; --accent-deep: 77 110 132; --accent-soft: 227 236 242; --quote-a: 230 238 244; }
-[data-accent="rosa"] { --accent: 217 154 170; --accent-deep: 162 86 106; --accent-soft: 248 230 234; --quote-a: 249 235 238; }
-.dark[data-accent="amarillo"] { --accent: 222 190 110; --accent-deep: 236 205 130; --accent-soft: 66 58 36; --quote-a: 58 52 36; }
-.dark[data-accent="morado"] { --accent: 180 165 210; --accent-deep: 200 188 228; --accent-soft: 56 50 70; --quote-a: 52 47 62; }
-.dark[data-accent="azul"] { --accent: 140 172 194; --accent-deep: 170 198 216; --accent-soft: 40 54 64; --quote-a: 40 50 58; }
-.dark[data-accent="rosa"] { --accent: 224 168 182; --accent-deep: 238 190 202; --accent-soft: 70 46 53; --quote-a: 60 44 50; }
+[data-accent="amarillo"] { --accent: 166 117 18; --accent-deep: 118 82 10; --accent-soft: 240 224 186; --quote-a: 238 224 190; }
+[data-accent="morado"] { --accent: 96 78 170; --accent-deep: 68 52 128; --accent-soft: 222 217 242; --quote-a: 222 218 240; }
+[data-accent="azul"] { --accent: 37 95 158; --accent-deep: 24 68 118; --accent-soft: 210 224 241; --quote-a: 212 225 240; }
+[data-accent="rosa"] { --accent: 170 62 94; --accent-deep: 126 42 68; --accent-soft: 241 212 221; --quote-a: 240 216 224; }
+.dark[data-accent="amarillo"] { --accent: 222 176 76; --accent-deep: 238 202 122; --accent-soft: 70 56 26; --quote-a: 60 50 28; }
+.dark[data-accent="morado"] { --accent: 162 148 232; --accent-deep: 192 182 242; --accent-soft: 50 44 84; --quote-a: 46 42 72; }
+.dark[data-accent="azul"] { --accent: 106 164 226; --accent-deep: 150 194 240; --accent-soft: 28 50 78; --quote-a: 30 46 66; }
+.dark[data-accent="rosa"] { --accent: 224 124 154; --accent-deep: 240 164 186; --accent-soft: 74 36 50; --quote-a: 62 38 48; }
 
 html,
 body {

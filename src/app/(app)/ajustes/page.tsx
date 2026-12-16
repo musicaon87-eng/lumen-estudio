@@ -10,14 +10,19 @@ import { AmbientPlayer } from "@/components/study/AmbientPlayer";
 import { Button, ProgressBar, Switch } from "@/components/ui";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
 import { useApp } from "@/lib/store";
-import type { AccentName, Intelligence, ThemeMode, VarkStyle } from "@/lib/types";
+import type { AccentName, Intelligence, ThemeMode, ToneName, VarkStyle } from "@/lib/types";
 
 const PALETTES: { id: AccentName; name: string; color: string }[] = [
-  { id: "verde", name: "Verde salvia", color: "#7A9E8E" },
-  { id: "amarillo", name: "Amarillo", color: "#D9B45A" },
-  { id: "morado", name: "Morado", color: "#A795C4" },
-  { id: "azul", name: "Azul", color: "#7B9BB0" },
-  { id: "rosa", name: "Rosa", color: "#D99AAA" },
+  { id: "verde", name: "Verde bosque", color: "#247860" },
+  { id: "amarillo", name: "Ocre", color: "#A67512" },
+  { id: "morado", name: "Índigo", color: "#604EAA" },
+  { id: "azul", name: "Azul marino", color: "#255F9E" },
+  { id: "rosa", name: "Vino", color: "#AA3E5E" },
+];
+
+const TONES: { id: ToneName; label: string; hint: string; swatch: [string, string] }[] = [
+  { id: "calida", label: "Cálido", hint: "Tono papel, acogedor", swatch: ["#EAE2D6", "#F5F0E8"] },
+  { id: "fria", label: "Frío", hint: "Tono pizarra, sereno", swatch: ["#E2E7EC", "#EFF2F5"] },
 ];
 
 const MODES: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
@@ -125,7 +130,33 @@ export default function Ajustes() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-parchment-faint">El modo oscuro usa gris carbón suave, nunca negro puro, para no cansar la vista.</p>
+          <p className="mt-2 text-xs text-parchment-faint">Ningún modo usa blanco ni negro puro, para no encandilar ni cansar la vista.</p>
+        </div>
+
+        <div>
+          <p className="mb-2 font-medium">Ambiente</p>
+          <div className="grid grid-cols-2 gap-2">
+            {TONES.map((t) => {
+              const on = (s.tone ?? "calida") === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => s.setTone(t.id)}
+                  aria-pressed={on}
+                  className={clsx("flex items-center gap-3 rounded-xl border p-3 text-left transition", on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent/50")}
+                >
+                  <span className="flex h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line">
+                    <span className="flex-1" style={{ background: t.swatch[0] }} />
+                    <span className="flex-1" style={{ background: t.swatch[1] }} />
+                  </span>
+                  <span>
+                    <span className={clsx("block text-sm", on ? "font-semibold text-accent-deep" : "font-medium")}>{t.label}</span>
+                    <span className="block text-xs text-parchment-dim">{t.hint}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div>
@@ -139,7 +170,7 @@ export default function Ajustes() {
                     className={clsx("grid h-12 w-12 place-items-center rounded-full transition", on ? "ring-2 ring-offset-2 ring-offset-surface" : "hover:scale-105")}
                     style={{ background: p.color, ["--tw-ring-color" as string]: p.color }}
                   >
-                    {on && <Check size={20} className="text-[#1F1F1F]" />}
+                    {on && <Check size={20} className="text-white" />}
                   </span>
                   <span className={on ? "font-semibold text-parchment" : "text-parchment-dim"}>{p.name}</span>
                 </button>
@@ -175,7 +206,7 @@ export default function Ajustes() {
                   aria-pressed={on}
                   className={clsx("flex items-start gap-3 rounded-2xl border p-3 text-left transition", on ? "border-accent bg-accent-soft" : "border-line hover:border-accent/60")}
                 >
-                  <span className={clsx("grid h-10 w-10 shrink-0 place-items-center rounded-xl", on ? "bg-accent text-[#1F1F1F]" : "bg-parchment/10 text-parchment-dim")}>
+                  <span className={clsx("grid h-10 w-10 shrink-0 place-items-center rounded-xl", on ? "bg-accent text-on-accent" : "bg-parchment/10 text-parchment-dim")}>
                     <Icon size={18} />
                   </span>
                   <span>

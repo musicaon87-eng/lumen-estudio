@@ -84,7 +84,7 @@ export function Calendar({ marks, selected, onSelect }: { marks: Record<string, 
               aria-pressed={isSel}
               className={clsx(
                 "relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition",
-                isSel ? "bg-accent text-[#1F1F1F]" : m.exam ? "bg-terra/35" : "hover:bg-parchment/10",
+                isSel ? "bg-accent text-on-accent" : m.exam ? "bg-terra/35" : "hover:bg-parchment/10",
                 k === today && !isSel && "ring-1 ring-accent/70",
                 k < today && !isSel && "text-parchment-dim",
               )}

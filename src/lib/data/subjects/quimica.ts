@@ -4,7 +4,7 @@ export const quimica: Subject = {
   id: "quimica",
   name: "Química",
   tagline: "La materia y sus transformaciones",
-  accent: "#D9B46B",
+  accent: "#A97C24",
   icon: "flask",
   topics: [
     {

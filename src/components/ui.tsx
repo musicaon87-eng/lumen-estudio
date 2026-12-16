@@ -8,7 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-[#1F2B26] hover:bg-[#6E9383] shadow-glow",
+  primary: "bg-accent text-on-accent hover:bg-accent-deep shadow-glow",
   secondary: "bg-surface text-parchment border border-line hover:border-accent/60 hover:bg-surface-2",
   ghost: "text-parchment-dim hover:text-parchment hover:bg-parchment/5",
   danger: "bg-terra-soft text-terra-deep border border-terra/40 hover:bg-terra hover:text-white",

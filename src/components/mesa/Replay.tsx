@@ -66,7 +66,7 @@ export function Replay({ elements, onClose, meta = {} }: { elements: MEl[]; onCl
           <button onClick={() => (setK(0), setPlaying(true))} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm">
             <RotateCcw size={16} /> Desde el inicio
           </button>
-          <button onClick={() => (k >= n ? (setK(0), setPlaying(true)) : setPlaying((p) => !p))} disabled={n === 0} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-[#1F1F1F] disabled:opacity-40">
+          <button onClick={() => (k >= n ? (setK(0), setPlaying(true)) : setPlaying((p) => !p))} disabled={n === 0} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent disabled:opacity-40">
             {playing ? <Pause size={16} /> : <Play size={16} />} {playing ? "Pausar" : "Reproducir"}
           </button>
         </div>

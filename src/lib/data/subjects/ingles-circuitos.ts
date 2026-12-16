@@ -4,7 +4,7 @@ export const ingles: Subject = {
   id: "ingles",
   name: "Inglés técnico",
   tagline: "Leer manuales y papers sin miedo",
-  accent: "#8FB3C9",
+  accent: "#3E7F9A",
   icon: "languages",
   topics: [
     {
@@ -151,7 +151,7 @@ export const circuitos: Subject = {
   id: "circuitos",
   name: "Circuitos",
   tagline: "Electrones con propósito",
-  accent: "#A3B18A",
+  accent: "#6E7F3E",
   icon: "cpu",
   topics: [
     {

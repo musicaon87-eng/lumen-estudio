@@ -4,7 +4,7 @@ export const calculo: Subject = {
   id: "calculo",
   name: "Cálculo",
   tagline: "El lenguaje del cambio",
-  accent: "#7A9E8E",
+  accent: "#3E7D6B",
   icon: "sigma",
   topics: [
     {

@@ -383,7 +383,7 @@ export function Mesa() {
     ) : finished ? (
       <div className="card space-y-3 p-4">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-[#1F1F1F]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
             <Check size={20} />
           </span>
           <div className="min-w-0">
@@ -392,7 +392,7 @@ export function Mesa() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setReplay(true)} className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-[#1F1F1F]">
+          <button onClick={() => setReplay(true)} className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent">
             <Film size={16} /> Ver paso a paso
           </button>
           {real && (
@@ -569,7 +569,7 @@ export function Mesa() {
           <AnimatePresence>
             {toast && (
               <motion.div initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center">
-                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-[#1F1F1F] shadow-glow">
+                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-semibold text-on-accent shadow-glow">
                   <Check size={18} /> {toast}
                 </span>
               </motion.div>
@@ -587,7 +587,7 @@ export function Mesa() {
               title={t.hint}
               className={clsx(
                 "flex h-[52px] min-w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border text-[0.66rem] font-medium transition",
-                tool === t.id ? "border-transparent bg-accent text-[#1F1F1F]" : "border-line bg-surface text-parchment-dim hover:text-parchment",
+                tool === t.id ? "border-transparent bg-accent text-on-accent" : "border-line bg-surface text-parchment-dim hover:text-parchment",
               )}
             >
               <t.icon size={18} strokeWidth={1.8} />
@@ -648,7 +648,7 @@ export function Mesa() {
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
-          <button onClick={() => setReplay(true)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-[#1F1F1F] shadow-glow disabled:opacity-40">
+          <button onClick={() => setReplay(true)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent shadow-glow disabled:opacity-40">
             <Film size={17} /> Ver paso a paso
           </button>
           <button onClick={() => downloadPNG(elements, `lumen-${exId}`, meta)} disabled={!elements.length} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm disabled:opacity-40">

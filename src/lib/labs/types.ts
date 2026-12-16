@@ -13,6 +13,25 @@ export interface LabVar {
   unit?: string;
   /** Si existe, el control elige entre opciones (valor = índice). */
   options?: string[];
+  /** Color de la variable: el mismo en el control, la fórmula y el dibujo. */
+  c?: SceneColor;
+}
+
+/** Marcador numerado de «¿Qué estoy viendo?» (coordenadas del lienzo 320×180). */
+export interface LabMarker {
+  x: number;
+  y: number;
+  text: string;
+  c?: SceneColor;
+}
+
+/** Reto corto que el estudiante intenta lograr moviendo los controles. */
+export interface LabChallenge {
+  text: string;
+  check: (v: V) => boolean;
+  hint?: string;
+  /** Valores que cumplen el reto (botón «Ver una solución»). */
+  solution?: Partial<V>;
 }
 
 export interface LabPart {
@@ -33,4 +52,18 @@ export interface TopicLab {
   /** Duración en segundos de la simulación (si es animado). */
   animate?: number;
   insight?: (v: V) => string;
+  /** Marcadores numerados que explican cada parte del gráfico. */
+  look?: (v: V, t: number) => LabMarker[];
+  /** Retos para practicar. */
+  challenges?: LabChallenge[];
+  /** Frase «Lo importante:» que cambia con los valores (si no, se usa insight). */
+  key?: (v: V) => string;
+}
+
+/** Guía de comprensión que se agrega a un laboratorio existente. */
+export interface LabGuide {
+  colors?: Record<string, SceneColor>;
+  look?: TopicLab["look"];
+  challenges?: LabChallenge[];
+  key?: TopicLab["key"];
 }

@@ -285,17 +285,17 @@ export function CircuitLab() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
         <div className="inline-flex rounded-full border border-line p-1" role="tablist" aria-label="Vista">
-          <button role="tab" aria-selected={view === "board"} onClick={() => setView("board")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "board" ? "bg-accent text-[#1F1F1F]" : "text-parchment-dim")}>
+          <button role="tab" aria-selected={view === "board"} onClick={() => setView("board")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "board" ? "bg-accent text-on-accent" : "text-parchment-dim")}>
             <Eye size={14} /> Vista protoboard
           </button>
-          <button role="tab" aria-selected={view === "schematic"} onClick={() => setView("schematic")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "schematic" ? "bg-accent text-[#1F1F1F]" : "text-parchment-dim")}>
+          <button role="tab" aria-selected={view === "schematic"} onClick={() => setView("schematic")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "schematic" ? "bg-accent text-on-accent" : "text-parchment-dim")}>
             <Cpu size={14} /> Vista esquemática
           </button>
         </div>
         <button
           onClick={() => set({ on: !s.on })}
           aria-pressed={s.on}
-          className={clsx("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold", s.on ? "bg-accent text-[#1F1F1F]" : "border border-line text-parchment-dim")}
+          className={clsx("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold", s.on ? "bg-accent text-on-accent" : "border border-line text-parchment-dim")}
         >
           <Power size={15} /> {s.on ? "Encendido" : "Apagado"}
         </button>

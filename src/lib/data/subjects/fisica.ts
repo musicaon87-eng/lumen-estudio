@@ -4,7 +4,7 @@ export const fisica: Subject = {
   id: "fisica",
   name: "Física",
   tagline: "Por qué las cosas se mueven",
-  accent: "#7B9BB0",
+  accent: "#3F6B93",
   icon: "atom",
   topics: [
     {

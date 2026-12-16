@@ -199,6 +199,9 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
   const [auto, setAuto] = useState(false);
   const [word, setWord] = useState<[number, number] | null>(null);
   const [done, setDone] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const slowRef = useRef(slow);
+  slowRef.current = slow;
   const { supported, voice } = useVoice();
   const autoRef = useRef(auto);
   autoRef.current = auto;
@@ -215,6 +218,18 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
     return scenes.slice(start, idx + 1).map((s, k, arr) => ({ els: s.els, fresh: k === arr.length - 1, key: start + k }));
   }, [scenes, idx]);
   const formula = [...layers].reverse().flatMap((l) => l.els.filter((e) => e.t === "formula").map((e) => ({ e: e as Extract<SceneEl, { t: "formula" }>, fresh: l.fresh })))[0];
+
+  // Leyenda de colores: qué significa cada color en la escena (primero la fórmula, luego el dibujo).
+  const legend = useMemo(() => {
+    const items: { c: SceneColor; label: string }[] = [];
+    const add = (c: SceneColor | undefined, label: string | undefined) => {
+      if (!c || !label || c === "text" || c === "dim" || items.some((x) => x.c === c)) return;
+      items.push({ c, label: label.length > 30 ? label.slice(0, 29) + "…" : label });
+    };
+    formula?.e.parts.forEach((p) => add(p.c, p.label));
+    [...layers].reverse().forEach((l) => l.els.forEach((e) => e.t !== "formula" && "label" in e && add((e as { c?: SceneColor }).c, (e as { label?: string }).label)));
+    return items.length >= 2 ? items.slice(0, 5) : [];
+  }, [layers, formula]);
 
   const next = useCallback(() => {
     if (idx < scenes.length - 1) setIdx((i) => i + 1);
@@ -235,7 +250,7 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
     window.speechSynthesis.cancel();
     if (!audioOn || done) {
       if (auto && !done) {
-        const t = setTimeout(next, 4500);
+        const t = setTimeout(next, slow ? 7000 : 4500);
         return () => clearTimeout(t);
       }
       return;
@@ -243,7 +258,7 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
     const u = new SpeechSynthesisUtterance(scene.say);
     u.lang = voice?.lang ?? "es-MX";
     if (voice) u.voice = voice;
-    u.rate = 0.98;
+    u.rate = slow ? 0.85 : 0.98;
     u.onboundary = (e) => {
       if (e.name && e.name !== "word") return;
       const len = e.charLength || scene.say.slice(e.charIndex).search(/[\s,.;:]|$/);
@@ -251,7 +266,7 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
     };
     u.onend = () => {
       setWord(null);
-      if (autoRef.current) setTimeout(next, 700);
+      if (autoRef.current) setTimeout(next, slowRef.current ? 1600 : 700);
     };
     const t = setTimeout(() => window.speechSynthesis.speak(u), 250);
     return () => {
@@ -260,7 +275,7 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
       window.speechSynthesis.cancel();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, audioOn, voice, done, auto]);
+  }, [idx, audioOn, voice, done, auto, slow]);
 
   useEffect(() => () => (supported ? window.speechSynthesis.cancel() : undefined), [supported]);
 
@@ -338,6 +353,18 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
         <AnimatePresence initial={false}>{formula && <Formula key={formula.e.parts.map((p) => p.s).join("")} el={formula.e} fresh={formula.fresh} />}</AnimatePresence>
       </button>
 
+      {legend.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-surface px-5 py-2 text-[0.72rem]" aria-label="Qué significa cada color">
+          <span className="font-semibold text-parchment-dim">Colores:</span>
+          {legend.map((x) => (
+            <span key={x.c} className="inline-flex items-center gap-1 font-medium" style={{ color: COLOR[x.c] }}>
+              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLOR[x.c] }} aria-hidden />
+              {x.label}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Barra de progreso por escenas */}
       <div className="flex gap-1 px-5 pt-3">
         {scenes.map((_, i) => (
@@ -390,7 +417,7 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
             }
             setAuto((a) => !a);
           }}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-[#1F1F1F]"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent"
         >
           {auto ? <Pause size={16} /> : <Play size={16} />} {auto ? "Pausar" : "Reproducir todo"}
         </button>
@@ -398,8 +425,15 @@ export function LessonPlayer({ scenes, title }: { scenes: LessonScene[]; title: 
           <ChevronRight size={18} />
         </button>
         <button
+          onClick={() => setSlow((x) => !x)}
+          className={clsx("ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm", slow ? "border-lavender-deep bg-lavender-soft text-lavender-deep" : "border-line text-parchment-dim")}
+          aria-pressed={slow}
+        >
+          🐢 Más despacio
+        </button>
+        <button
           onClick={() => setAudioOn((a) => !a)}
-          className={clsx("ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm", audioOn ? "border-accent text-accent-deep" : "border-line text-parchment-dim")}
+          className={clsx(" inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm", audioOn ? "border-accent text-accent-deep" : "border-line text-parchment-dim")}
           aria-pressed={audioOn}
         >
           {audioOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {audioOn ? "Con voz" : "Sin voz"}

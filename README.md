@@ -41,6 +41,13 @@ src/
     progress.ts, dates.ts    Progreso por tema/materia y racha
 ```
 
+## Novedades: entender más fácil y tema «Enfoque»
+
+- **Modo fácil** en los 39 temas: la idea en una frase, una analogía, 3 ideas clave, glosario, pasos, el error típico y una pregunta de control (`src/lib/data/simple.ts`).
+- **Biblioteca › Antes de empezar**: 6 guías (lenguaje matemático, álgebra, unidades SI, trigonometría, cómo leer gráficas, cómo estudiar ingeniería), cada una con test de repaso y la opción de repetir solo las falladas (`src/lib/data/guias/`).
+- **Gráficos más claros**: cada variable tiene su color en el deslizador, la fórmula y el dibujo; marcadores «¿Qué estoy viendo?», 2 retos por laboratorio y la línea «Lo importante». Las lecciones tienen leyenda de colores y la opción «Más despacio».
+- **Tema «Enfoque»**: sin blanco ni negro puro, ambiente **Cálido** o **Frío** (Ajustes › Apariencia), 5 paletas sobrias (Verde bosque, Ocre, Índigo, Azul marino y Vino) que tiñen el fondo, y modo oscuro.
+
 ## Notas del MVP
 
 - Autenticación simulada: los datos viven en el navegador. Para producción: Auth.js (Google) + base de datos.

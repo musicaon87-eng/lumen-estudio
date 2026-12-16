@@ -157,6 +157,8 @@ export type Note = PostIt | ExamNote | JournalEntry;
 // Personalización
 export type ThemeMode = "light" | "dark" | "system";
 export type AccentName = "verde" | "amarillo" | "morado" | "azul" | "rosa";
+/** Temperatura del fondo: cálida (papel/crema) o fría (gris pizarra). */
+export type ToneName = "calida" | "fria";
 export type AnimalId = "zorro" | "buho" | "lechuza" | "gato" | "perro" | "pez";
 export type Avatar = { kind: "animal"; id: AnimalId } | { kind: "photo"; src: string };
 export type AmbientKind = "off" | "musica" | "ruido" | "lluvia";

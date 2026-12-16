@@ -4,7 +4,7 @@ export const programacion: Subject = {
   id: "programacion",
   name: "Programación",
   tagline: "Pensar en pasos precisos",
-  accent: "#B8A9C9",
+  accent: "#6157A0",
   icon: "code",
   topics: [
     {

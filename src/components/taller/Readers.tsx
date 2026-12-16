@@ -40,7 +40,7 @@ export function ResistorCalculator() {
                 setFive(f);
                 setActive(0);
               }}
-              className={clsx("rounded-full px-3 py-1", five === f ? "bg-accent text-[#1F1F1F]" : "text-parchment-dim")}
+              className={clsx("rounded-full px-3 py-1", five === f ? "bg-accent text-on-accent" : "text-parchment-dim")}
             >
               {f ? "5 bandas" : "4 bandas"}
             </button>

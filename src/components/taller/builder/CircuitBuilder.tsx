@@ -233,10 +233,10 @@ export function CircuitBuilder() {
   const rdSel = selPart ? sim.readings[selPart.id] : undefined;
 
   const statusInfo = {
-    funciona: { t: "¡Funciona!", c: "bg-accent text-[#1F1F1F]" },
-    quemado: { t: "Algo se quemó", c: "bg-terra text-[#1F1F1F]" },
-    corto: { t: "Cortocircuito", c: "bg-terra text-[#1F1F1F]" },
-    "no-funciona": { t: "Todavía no funciona", c: "bg-sky text-[#1F1F1F]" },
+    funciona: { t: "¡Funciona!", c: "bg-accent text-on-accent" },
+    quemado: { t: "Algo se quemó", c: "bg-terra text-on-accent" },
+    corto: { t: "Cortocircuito", c: "bg-terra text-on-accent" },
+    "no-funciona": { t: "Todavía no funciona", c: "bg-sky text-on-accent" },
     vacio: { t: "Protoboard vacía", c: "bg-parchment/15 text-parchment" },
   }[sim.status];
 
@@ -270,10 +270,10 @@ export function CircuitBuilder() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
         <div className="inline-flex rounded-full border border-line p-1" role="tablist" aria-label="Vista">
-          <button role="tab" aria-selected={view === "board"} onClick={() => setView("board")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "board" ? "bg-accent text-[#1F1F1F]" : "text-parchment-dim")}>
+          <button role="tab" aria-selected={view === "board"} onClick={() => setView("board")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "board" ? "bg-accent text-on-accent" : "text-parchment-dim")}>
             <Eye size={14} /> Vista protoboard
           </button>
-          <button role="tab" aria-selected={view === "schematic"} onClick={() => setView("schematic")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "schematic" ? "bg-accent text-[#1F1F1F]" : "text-parchment-dim")}>
+          <button role="tab" aria-selected={view === "schematic"} onClick={() => setView("schematic")} className={clsx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[0.8rem] sm:text-sm", view === "schematic" ? "bg-accent text-on-accent" : "text-parchment-dim")}>
             <Cpu size={14} /> Vista esquemática
           </button>
         </div>
@@ -470,7 +470,7 @@ export function CircuitBuilder() {
                   <Trash2 size={14} /> Quitar
                 </button>
                 {selPart.burned && (
-                  <button onClick={() => update(selPart.id, { burned: false, burnNote: undefined })} className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 font-semibold text-[#1F1F1F]">
+                  <button onClick={() => update(selPart.id, { burned: false, burnNote: undefined })} className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 font-semibold text-on-accent">
                     <Wrench size={14} /> Reemplazar componente
                   </button>
                 )}
@@ -519,7 +519,7 @@ export function CircuitBuilder() {
                 </div>
               )}
               {selPart.type === "interruptor" && (
-                <button onClick={() => update(selPart.id, { on: !selPart.on })} className={clsx("rounded-full px-4 py-2 font-semibold", selPart.on ? "bg-accent text-[#1F1F1F]" : "border border-line")}>
+                <button onClick={() => update(selPart.id, { on: !selPart.on })} className={clsx("rounded-full px-4 py-2 font-semibold", selPart.on ? "bg-accent text-on-accent" : "border border-line")}>
                   {selPart.on ? "Cerrado (ON) · tocar para abrir" : "Abierto (OFF) · tocar para cerrar"}
                 </button>
               )}
@@ -528,7 +528,7 @@ export function CircuitBuilder() {
                   onPointerDown={() => update(selPart.id, { on: true })}
                   onPointerUp={() => update(selPart.id, { on: false })}
                   onPointerLeave={() => selPart.on && update(selPart.id, { on: false })}
-                  className={clsx("touch-none select-none rounded-full px-4 py-2 font-semibold", selPart.on ? "bg-accent text-[#1F1F1F]" : "border border-line")}
+                  className={clsx("touch-none select-none rounded-full px-4 py-2 font-semibold", selPart.on ? "bg-accent text-on-accent" : "border border-line")}
                 >
                   {selPart.on ? "Presionado…" : "Mantén presionado"}
                 </button>
