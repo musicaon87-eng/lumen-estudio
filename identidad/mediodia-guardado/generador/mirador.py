@@ -24,9 +24,11 @@ CSS = """.sway{animation:sway 7s ease-in-out infinite alternate}
 @keyframes ff{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}50%{opacity:.2;transform:translate(6px,-5px)}75%{opacity:.9}100%{opacity:0;transform:translate(-4px,-10px)}}
 .rainA{animation:rainfall 0.75s linear infinite}.rainB{animation:rainfall 1.05s linear infinite}.rainC{animation:rainfall 1.5s linear infinite}
 @keyframes rainfall{from{transform:translate(0,0)}to{transform:translate(-60px,430px)}}
+.spl{transform-box:fill-box;transform-origin:50% 100%;animation:spl 1.2s ease-out infinite}
+@keyframes spl{0%{transform:scale(.2);opacity:0}12%{opacity:1}100%{transform:scale(1.15) translateY(-1px);opacity:0}}
 .rip{transform-box:fill-box;transform-origin:center;animation:rip 1.8s ease-out infinite}
 @keyframes rip{0%{transform:scale(.2);opacity:.8}100%{transform:scale(1.4);opacity:0}}
-@media (prefers-reduced-motion: reduce){.sway,.flutter,.gw,.drift,.shim,.swingg,.lant,.leaf,.mote,.tw,.ff,.rainA,.rainB,.rainC,.rip{animation:none}}"""
+@media (prefers-reduced-motion: reduce){.sway,.flutter,.gw,.drift,.shim,.swingg,.lant,.leaf,.mote,.tw,.ff,.rainA,.rainB,.rainC,.rip,.spl{animation:none}}"""
 
 TOD = {
  "mediodia": dict(sun=(600, 58), sky=['#3A8AC6', '#78B7DE', '#C6E2EC', '#EEF5EE'], glow="#FFF6D8", halo="#FFF1CF",
@@ -136,12 +138,61 @@ def rain_overlay(tod, C):
     s += ''.join(f'<ellipse class="rip" style="animation-delay: -{rr.uniform(0, 1.8):.2f}s" cx="{r1(x)}" cy="{r1(y)}" rx="{r1(r)}" ry="{r1(r * 0.32)}" fill="none" stroke="{drop}" stroke-width="0.6" opacity="0.6"></ellipse>' for x, y, r in rp)
     return s
 
+SKYFX = {"amanecer": ("#FFC9A0", "#2C3C7E", "#FFE0CC", "#9C8CC4"), "mediodia2": ("#FFF0D2", "#1E4488", "#FFFFFF", "#AFC0DE"),
+         "atardecer": ("#FFAE5C", "#2A2056", "#FFD49A", "#B05E78")}
+
+def sky_detail(tod, SX, SY):
+    if tod not in SKYFX: return ''
+    glow, cool, lit, shade = SKYFX[tod]
+    rs = random.Random(321)
+    far = 860 if SX < 430 else 0
+    s = (f'<defs><radialGradient id="skyglow" gradientUnits="userSpaceOnUse" cx="{SX}" cy="{SY + 30}" r="520" gradientTransform="translate({SX} {SY + 30}) scale(1 0.42) translate({-SX} {-(SY + 30)})">'
+         f'<stop offset="0" stop-color="{glow}" stop-opacity="0.55"></stop><stop offset="0.45" stop-color="{glow}" stop-opacity="0.18"></stop><stop offset="1" stop-color="{glow}" stop-opacity="0"></stop></radialGradient>'
+         f'<radialGradient id="skycool" gradientUnits="userSpaceOnUse" cx="{far}" cy="0" r="560"><stop offset="0" stop-color="{cool}" stop-opacity="0.38"></stop><stop offset="1" stop-color="{cool}" stop-opacity="0"></stop></radialGradient>'
+         f'<filter id="skytex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.02" numOctaves="3" seed="21"></feTurbulence>'
+         f'<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.10 -0.02"></feColorMatrix></filter></defs>')
+    s += '<rect x="0" y="0" width="860" height="300" fill="url(#skycool)"></rect>'
+    s += '<rect x="0" y="0" width="860" height="320" fill="url(#skyglow)"></rect>'
+    s += '<rect x="0" y="0" width="860" height="300" filter="url(#skytex)"></rect>'
+    # velos de nubes altas: base en sombra y borde superior iluminado hacia el sol
+    w = []
+    for i in range(9):
+        x = rs.uniform(-40, 880); y = rs.uniform(30, 190); L = rs.uniform(90, 220); h = rs.uniform(4, 8)
+        k = max(0.25, 1 - abs(x - SX) / 600)
+        w.append(f'<ellipse cx="{r1(x)}" cy="{r1(y)}" rx="{r1(L / 2)}" ry="{r1(h)}" fill="{shade}" opacity="{r1(0.22 + 0.1 * rs.random())}"></ellipse>'
+                 f'<ellipse cx="{r1(x + (6 if SX > x else -6))}" cy="{r1(y - h * 0.45)}" rx="{r1(L * 0.42)}" ry="{r1(h * 0.55)}" fill="{lit}" opacity="{r1(0.3 + 0.35 * k)}"></ellipse>')
+    s += '<g class="drift" style="animation-duration: 140s" filter="url(#sb2)">' + ''.join(w) + '</g>'
+    return s
+
 def rain_clouds(tod):
     tint, cloud, drop = RAIN[tod]
     rr = random.Random(55)
     # algunos bancos de nubes de lluvia arriba; el cielo sigue viéndose
     s = '<g class="drift" style="animation-duration: 120s" filter="url(#sb4)">' + ''.join(f'<ellipse cx="{r1(rr.uniform(-60, 920))}" cy="{r1(rr.uniform(-20, 40))}" rx="{r1(rr.uniform(70, 140))}" ry="{r1(rr.uniform(14, 26))}" fill="{cloud if i % 3 else tint}" opacity="{r1(rr.uniform(0.3, 0.5))}"></ellipse>' for i in range(11)) + '</g>'
     return s
+
+def rain_ground(tod, C, stage):
+    drop = RAIN[tod][2]
+    rr = random.Random(202); out = ''
+    # charcos que reflejan el cielo, con ondas
+    puds = [(180, 396, 26, 4.5), (300, 414, 34, 5.5), (560, 404, 30, 5), (650, 424, 40, 6)]
+    for x, y, rx, ry in puds:
+        out += f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{drop}" opacity="0.13" filter="url(#sb06)"></ellipse><ellipse cx="{x}" cy="{y + ry * 0.25}" rx="{rx * 0.85}" ry="{ry * 0.4}" fill="#2E3E3A" opacity="0.1" filter="url(#sb06)"></ellipse>'
+        for j in range(2):
+            out += f'<ellipse class="rip" style="animation-delay: -{rr.uniform(0, 1.8):.2f}s" cx="{r1(x + rr.uniform(-rx * 0.5, rx * 0.5))}" cy="{y}" rx="{r1(rx * 0.35)}" ry="{r1(ry * 0.4)}" fill="none" stroke="{drop}" stroke-width="0.45" opacity="0.5"></ellipse>'
+    # salpicaduras: corona y gotitas que saltan, más grandes adelante
+    n = 0
+    while n < 46:
+        x, y = rr.uniform(5, 855), rr.uniform(352, 430)
+        if in_river(C, x, y, 4): continue
+        if stage == 2 and 690 < x < 820 and y > 380: continue
+        n += 1
+        s = 0.45 + (y - 352) / 78 * 0.75
+        sk = rr.uniform(-0.6, 0.6)
+        c = (f'<path d="M{r1(x - 0.6 * s)} {r1(y)} q{r1(-1.2 * s)} {r1(-1.4 * s)} {r1(-2.2 * s + sk)} {r1(-2.4 * s)} M{r1(x + 0.6 * s)} {r1(y)} q{r1(1.2 * s)} {r1(-1.2 * s)} {r1(2.0 * s + sk)} {r1(-2.1 * s)}" stroke="{drop}" stroke-width="{r1(0.3 * s + 0.15)}" fill="none" stroke-linecap="round"></path>'
+             f'<circle cx="{r1(x - 2.6 * s + sk)}" cy="{r1(y - 3.6 * s)}" r="{r1(0.32 * s + 0.1)}" fill="{drop}"></circle><circle cx="{r1(x + 2.1 * s + sk)}" cy="{r1(y - 4.2 * s)}" r="{r1(0.28 * s + 0.1)}" fill="{drop}"></circle>')
+        out += f'<g class="spl" style="animation-delay: -{rr.uniform(0, 1.2):.2f}s; animation-duration: {rr.uniform(0.8, 1.3):.2f}s" opacity="{r1(0.35 + 0.3 * (y - 352) / 78)}">{c}</g>'
+    return out
 
 def rain_drops(tod, lights=()):
     drop = RAIN[tod][2]
@@ -153,13 +204,19 @@ def rain_drops(tod, lights=()):
             x, y = lx + d * math.cos(a), ly + d * math.sin(a) * 0.9; L = rr.uniform(6, 12)
             lines.append(f'M{r1(x)} {r1(y)} l{r1(-L * 0.14)} {r1(L)}')
         out += f'<g class="tw"><path d="{" ".join(lines)}" stroke="{col}" stroke-width="0.9" stroke-linecap="round" opacity="0.85" fill="none"></path></g>'
-    for cls, n, L, w, op in (("rainC", 90, 7, 0.5, 0.28), ("rainB", 110, 11, 0.7, 0.38), ("rainA", 80, 17, 0.9, 0.5)):
-        lines = []
+    # cortinas de lluvia lejanas (bandas diagonales tenues)
+    sheets = ''.join(f'<path d="M{r1(x)} 0 l{r1(-60)} 430 l{r1(w)} 0 l60 -430 Z" fill="{drop}" opacity="{r1(rr.uniform(0.04, 0.08))}"></path>' for x, w in [(rr.uniform(0, 860), rr.uniform(40, 110)) for _ in range(5)])
+    out += f'<g filter="url(#sb4)">{sheets}</g>'
+    for cls, n, L0, w, op in (("rainC", 110, 7, 0.45, 0.3), ("rainB", 120, 12, 0.65, 0.42), ("rainA", 80, 19, 0.85, 0.55)):
+        tails, heads = [], []
         for i in range(n):
             x, y = rr.uniform(-100, 960), rr.uniform(0, 430)
+            L = L0 * rr.uniform(0.7, 1.3); k = -0.14 + rr.uniform(-0.03, 0.03)
             for dx, dy in ((0, 0), (60, -430)):
-                lines.append(f'M{r1(x + dx)} {r1(y + dy)} l{r1(-L * 0.14)} {L}')
-        out += f'<g class="{cls}"><path d="{" ".join(lines)}" stroke="{drop}" stroke-width="{w}" stroke-linecap="round" opacity="{op}" fill="none"></path></g>'
+                tails.append(f'M{r1(x + dx)} {r1(y + dy)} l{r1(L * k)} {r1(L)}')
+                heads.append(f'M{r1(x + dx + L * k * 0.65)} {r1(y + dy + L * 0.65)} l{r1(L * k * 0.35)} {r1(L * 0.35)}')
+        out += (f'<g class="{cls}"><path d="{" ".join(tails)}" stroke="{drop}" stroke-width="{w}" stroke-linecap="round" opacity="{op * 0.45}" fill="none"></path>'
+                f'<path d="{" ".join(heads)}" stroke="{drop}" stroke-width="{w * 1.25}" stroke-linecap="round" opacity="{min(1, op * 1.5)}" fill="none"></path></g>')
     return out
 
 def scene(stage=2, tod="mediodia", rain=False):
@@ -178,6 +235,7 @@ def scene(stage=2, tod="mediodia", rain=False):
         s += f'<rect width="860" height="430" fill="url(#sky)"></rect>'
     else:
         s += sky((SX, SY), 24 if not P["grade"] else 22) + rays(SX, SY, 8, c=P["glow"], op=0.16)
+        s += sky_detail(tod, SX, SY)
     cl = '<g class="drift">' + cirrus(190, 34, 230, 401, 0.5) + cirrus(730, 26, 180, 402, 0.4) + '</g>'
     cl += '<g class="drift" style="animation-duration: 95s">' + cloud4(150, 210, 90, 26, 511, alpha=0.8, flat=0.6) + cloud4(470, 196, 70, 20, 512, alpha=0.75, flat=0.6) + '</g>'
     cl += '<g class="drift" style="animation-duration: 80s">' + (cloud4(505, 132, 160, 66, 501) if not P['grade'] else cloud4(700, 118, 140, 58, 501)) + cloud4(270, 84, 84, 32, 502, alpha=0.95) + cloud4(790, 150, 110, 44, 503) + cloud4(60, 128, 60, 22, 504, alpha=0.9) + '</g>'
@@ -250,7 +308,7 @@ def scene(stage=2, tod="mediodia", rain=False):
             x = rp.uniform(560, 860); y = rp.uniform(70, 260); dur = rp.uniform(9, 15); dl = -rp.uniform(0, 15)
             col = rp.choice(["#7FA86F", "#A6C77D", "#C9A54E", "#5E8A4E"])
             s += f'<g class="leaf" style="animation-duration: {dur:.1f}s; animation-delay: {dl:.1f}s"><ellipse cx="{x:.1f}" cy="{y:.1f}" rx="3.6" ry="1.7" fill="{col}" transform="rotate({int(rp.uniform(0,180))} {x:.1f} {y:.1f})"></ellipse></g>'
-    for i in range(0 if P.get('night') else 34):
+    for i in range(0 if (P.get('night') or rain) else 34):
         x = rp.uniform(20, 840); y = rp.uniform(250, 410); sz = rp.choice([2, 2, 3]); dur = rp.uniform(5, 9); dl = -rp.uniform(0, 9)
         s += f'<rect class="mote" x="{x:.1f}" y="{y:.1f}" width="{sz}" height="{sz}" fill="#FFF7C8" style="animation-duration: {dur:.1f}s; animation-delay: {dl:.1f}s"></rect>'
     if P["grade"]:
@@ -291,7 +349,7 @@ def scene(stage=2, tod="mediodia", rain=False):
     if rain:
         lights = [(SX, SY, 110, "#FFFFFF" if not P.get("night") else "#E6E8FF")]
         if stage == 2: lights += [(x, y + l + 8, 34, "#FFE0A0" if P.get("night") else "#FFF4D8") for x, y, l in [(612, 214, 18), (842, 214, 16), (800, 236, 22)]]
-        s += rain_drops(tod, lights)
+        s += rain_ground(tod, C, stage) + rain_drops(tod, lights)
     s += watercolor() + grain()
     for a, b in P.get('swap', {}).items(): s = s.replace(a, b)
     return s.replace('<filter id="blur2">', '<filter id="blur05"><feGaussianBlur stdDeviation="0.6"></feGaussianBlur></filter><filter id="cloudsoft" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation="1.1"></feGaussianBlur></filter><filter id="blur2">', 1)
