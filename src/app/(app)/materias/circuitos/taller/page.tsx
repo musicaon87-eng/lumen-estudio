@@ -99,7 +99,7 @@ export default function TallerPage() {
         <CircuitLab />
       </Section>
 
-      <Section id="diagrama" icon={<Network size={22} />} title="Cómo leer un diagrama" subtitle="Cada símbolo representa un componente real. Toca un símbolo o un componente para ver su pareja.">
+      <Section id="diagrama" icon={<Network size={22} />} title="Cómo leer un diagrama" subtitle="Lee circuitos reales paso a paso, conoce más de 40 símbolos (IEC y ANSI) y las reglas para entender cualquier plano.">
         <DiagramGuide />
       </Section>
     </div>

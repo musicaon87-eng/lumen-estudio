@@ -2,31 +2,41 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
-import { Box, ChevronLeft, ChevronRight, Pause, PenLine, PencilRuler, Play, RotateCcw, Ruler, Wrench } from "lucide-react";
+import { Box, ChevronLeft, ChevronRight, HelpCircle, Mountain, Pause, PenLine, PencilRuler, Play, RotateCcw, Ruler, Wrench } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { DRAWINGS } from "@/lib/data/drawings";
 import type { DrawingId } from "@/lib/types";
+import { TRAY } from "@/lib/mesa/instruments";
+import { TrayIcon } from "@/components/mesa/tools/Tray";
+import { stepTools, topicDrawings } from "./catalog";
 import { Button } from "@/components/ui";
 import { ArrowDefs, Element } from "./DrawingElements";
 import { DrawWithMe } from "./DrawWithMe";
 import { Lamina } from "./Lamina";
 import { REAL_FOR_DRAWING, REAL_INFO, RealPiece } from "@/components/real/RealPieces";
 
-const SHEET_NO: Record<DrawingId, number> = { lineas: 1, hexagono: 2, proyecciones: 3, acotacion: 4, isometrico: 5 };
+const SHEET_NO: Record<string, number> = { lineas: 1, hexagono: 2, proyecciones: 3, acotacion: 4, isometrico: 5, cortes: 6 };
 
-/** Dibujo técnico paso a paso: cada paso explica el trazo, la medida y la herramienta. */
-export function StepDrawing({ id }: { id: DrawingId }) {
-  const drawing = DRAWINGS[id];
+/**
+ * Dibujo técnico paso a paso: cada paso explica el trazo, la medida exacta, por qué esa medida y qué instrumentos usar.
+ * Cada tema tiene un ejercicio básico y, si existe, un reto avanzado.
+ */
+export function StepDrawing({ id, topicId }: { id?: DrawingId | string | null; topicId?: string | null }) {
+  const { basico, reto } = topicDrawings(id, topicId);
+  const [level, setLevel] = useState<"basico" | "reto">("basico");
+  const drawing = (level === "reto" && reto) || basico;
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [withMe, setWithMe] = useState(false);
   const [view, setView] = useState<"lamina" | "real">("lamina");
   const [mounted, setMounted] = useState(false);
+  const total = drawing?.steps.length ?? 0;
   useEffect(() => setMounted(true), []);
-  const total = drawing.steps.length;
-  const current = drawing.steps[step];
-
+  useEffect(() => {
+    setStep(0);
+    setPlaying(false);
+    if (level === "reto") setView("lamina");
+  }, [level]);
   useEffect(() => {
     if (!playing) return;
     if (step >= total - 1) {
@@ -37,11 +47,17 @@ export function StepDrawing({ id }: { id: DrawingId }) {
     return () => clearTimeout(t);
   }, [playing, step, total]);
 
+  if (!drawing) return null;
+  const current = drawing.steps[Math.min(step, total - 1)];
+  const realId = level === "basico" && id && id in REAL_FOR_DRAWING ? REAL_FOR_DRAWING[id as DrawingId] : null;
+  const tools = stepTools(current);
+  const sheetNo = SHEET_NO[(id as string) ?? ""] ?? undefined;
+
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <div>
-          <p className="eyebrow">Dibujo paso a paso</p>
+        <div className="min-w-0">
+          <p className="eyebrow">{level === "reto" ? "Reto avanzado" : "Dibujo paso a paso"}</p>
           <p className="font-serif text-lg leading-tight">{drawing.title}</p>
         </div>
         <span className="shrink-0 rounded-full bg-parchment/10 px-3 py-1 font-mono text-xs">
@@ -49,25 +65,47 @@ export function StepDrawing({ id }: { id: DrawingId }) {
         </span>
       </div>
 
-      {/* Lámina / pieza real */}
-      <div className="flex justify-center px-4 pt-3">
-        <div className="inline-flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist">
-          {(
-            [
-              ["lamina", "Lámina", PencilRuler],
-              ["real", "Pieza real", Box],
-            ] as const
-          ).map(([k, label, Icon]) => (
-            <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={clsx("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 transition", view === k ? "bg-accent-soft font-semibold text-accent-deep" : "text-parchment-dim")}>
-              <Icon size={15} /> {label}
-            </button>
-          ))}
+      {/* básico / reto */}
+      {reto && (
+        <div className="px-4 pt-3">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-2/60 p-1 text-sm" role="tablist" aria-label="Nivel del ejercicio">
+            {(
+              [
+                ["basico", "Ejercicio básico", PencilRuler],
+                ["reto", "Reto avanzado", Mountain],
+              ] as const
+            ).map(([k, label, Icon]) => (
+              <button key={k} role="tab" aria-selected={level === k} onClick={() => setLevel(k)} className={clsx("inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 transition", level === k ? "bg-surface font-semibold text-accent-deep shadow-soft" : "text-parchment-dim")}>
+                <Icon size={15} /> {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      {drawing.brief && <p className="px-5 pt-3 text-sm leading-relaxed text-parchment/85">{drawing.brief}</p>}
+
+      {/* Lámina / pieza real */}
+      {realId && (
+        <div className="flex justify-center px-4 pt-3">
+          <div className="inline-flex rounded-full border border-line bg-surface p-1 text-sm" role="tablist">
+            {(
+              [
+                ["lamina", "Lámina", PencilRuler],
+                ["real", "Pieza real", Box],
+              ] as const
+            ).map(([k, label, Icon]) => (
+              <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={clsx("inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 transition", view === k ? "bg-accent-soft font-semibold text-accent-deep" : "text-parchment-dim")}>
+                <Icon size={15} /> {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="p-3">
         <div className="mx-auto max-w-md rounded-xl bg-[#CFC6B6] p-1.5 shadow-soft dark:bg-[#3A3530]">
-          {view === "lamina" ? (
-            <Lamina viewBox={drawing.viewBox} title={drawing.title} sheetNo={SHEET_NO[id]} european={id === "proyecciones"} className="block w-full rounded-md">
+          {view === "lamina" || !realId ? (
+            <Lamina key={drawing.id} viewBox={drawing.viewBox} title={drawing.title} sheetNo={sheetNo} european={id === "proyecciones"} className="block w-full rounded-md">
               <ArrowDefs />
               {drawing.steps.slice(0, step + 1).map((s, si) =>
                 s.elements.map((el, ei) => (
@@ -76,12 +114,12 @@ export function StepDrawing({ id }: { id: DrawingId }) {
               )}
             </Lamina>
           ) : (
-            <RealPiece id={REAL_FOR_DRAWING[id]} className="block w-full rounded-md" />
+            <RealPiece id={realId} className="block w-full rounded-md" />
           )}
         </div>
-        {view === "real" && (
+        {view === "real" && realId && (
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-parchment/85">
-            <b className="font-semibold text-parchment">{REAL_INFO[REAL_FOR_DRAWING[id]].title}</b> ({REAL_INFO[REAL_FOR_DRAWING[id]].material.toLowerCase()}). {REAL_INFO[REAL_FOR_DRAWING[id]].caption}
+            <b className="font-semibold text-parchment">{REAL_INFO[realId].title}</b> ({REAL_INFO[realId].material.toLowerCase()}). {REAL_INFO[realId].caption}
           </p>
         )}
       </div>
@@ -103,23 +141,38 @@ export function StepDrawing({ id }: { id: DrawingId }) {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="px-5 py-4">
+        <motion.div key={`${level}-${step}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="px-5 py-4">
           <h4 className="font-serif text-xl">
             {step + 1}. {current.title}
           </h4>
           <p className="mt-2 leading-relaxed text-parchment/90">{current.explanation}</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            {current.measure && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender/25 px-3 py-1 text-lavender-deep">
-                <Ruler size={12} /> {current.measure}
+          {current.measure && (
+            <div className="mt-3 rounded-xl border border-lavender/40 bg-lavender-soft px-3 py-2">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-lavender-deep">
+                <Ruler size={14} /> Medida: {current.measure}
+              </p>
+              {current.why && (
+                <p className="mt-1 flex gap-1.5 text-sm leading-snug text-parchment/85">
+                  <HelpCircle size={14} className="mt-0.5 shrink-0 text-lavender-deep" /> <span>
+                    <b className="font-semibold">¿Por qué?</b> {current.why}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+          {(tools.length > 0 || current.tool) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-sky-deep">
+                <Wrench size={12} /> Herramientas:
               </span>
-            )}
-            {current.tool && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky/30 px-3 py-1 text-sky-deep">
-                <Wrench size={12} /> {current.tool}
-              </span>
-            )}
-          </div>
+              {tools.map((k) => (
+                <span key={k} className="inline-flex items-center gap-1 rounded-full bg-sky-soft py-0.5 pl-1 pr-2.5 text-sky-deep">
+                  <TrayIcon kind={k} size={18} /> {TRAY[k].short}
+                </span>
+              ))}
+              {!tools.length && current.tool && <span className="rounded-full bg-sky-soft px-3 py-1 text-sky-deep">{current.tool}</span>}
+            </div>
+          )}
         </motion.div>
       </AnimatePresence>
 
@@ -140,7 +193,7 @@ export function StepDrawing({ id }: { id: DrawingId }) {
 
       {mounted &&
         createPortal(
-          <AnimatePresence>{withMe && <DrawWithMe drawingId={id} initialStep={step} onClose={() => setWithMe(false)} />}</AnimatePresence>,
+          <AnimatePresence>{withMe && <DrawWithMe key={drawing.id} drawing={drawing} initialStep={step} onClose={() => setWithMe(false)} />}</AnimatePresence>,
           document.body,
         )}
     </div>

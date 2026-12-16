@@ -6,10 +6,11 @@ import { CIRCUITOS_LABS } from "./circuitos";
 import { DIBUJO_LABS, INGLES_LABS, PROGRAMACION_LABS } from "./otros";
 import { NUEVOS_LABS } from "./nuevos";
 import { INGLES_EXTRA_LABS } from "./ingles-extra";
+import { DIBUJO_EXTRA_LABS } from "./dibujo-extra";
 import { LAB_GUIDES } from "./guides";
 import { LAB_PRESETS, LAB_SMOOTH } from "./fluid";
 
-const BASE: Record<string, TopicLab> = { ...CALCULO_LABS, ...FISICA_LABS, ...QUIMICA_LABS, ...PROGRAMACION_LABS, ...DIBUJO_LABS, ...INGLES_LABS, ...CIRCUITOS_LABS, ...NUEVOS_LABS, ...INGLES_EXTRA_LABS };
+const BASE: Record<string, TopicLab> = { ...CALCULO_LABS, ...FISICA_LABS, ...QUIMICA_LABS, ...PROGRAMACION_LABS, ...DIBUJO_LABS, ...INGLES_LABS, ...CIRCUITOS_LABS, ...NUEVOS_LABS, ...INGLES_EXTRA_LABS, ...DIBUJO_EXTRA_LABS };
 
 /** Une cada laboratorio con su guía (colores por variable, marcadores, retos y «Lo importante»). */
 const withGuide = (id: string, lab: TopicLab): TopicLab => {

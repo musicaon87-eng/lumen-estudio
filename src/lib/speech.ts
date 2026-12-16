@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * Voz de las lecciones: elige la voz en español más natural del dispositivo,
+ * Voz de las lecciones: elige la voz en español más natural del dispositivo, habla con
+ * entonación animada (tono algo más alto, preguntas que suben, énfasis en palabras clave),
  * lee frase por frase con pausas cortas (suena menos robótico y evita el corte
  * de Chrome en textos largos) y convierte símbolos a palabras antes de leer.
  */
@@ -138,22 +139,58 @@ export function sentences(text: string): { s: string; start: number }[] {
 export interface SpeakOptions {
   voice: SpeechSynthesisVoice | null;
   slow?: boolean;
+  /** Palabras que se destacan: pausa breve antes y tono un poco más alto. */
+  keywords?: string[];
+  /** Muletilla amable al empezar («¡Mira!», «Fíjate:»). No se subraya en el subtítulo. */
+  intro?: string;
   /** Palabra que se está diciendo, con índices sobre el texto original. */
   onWord?: (range: [number, number] | null) => void;
   onEnd?: () => void;
 }
 
-/** Lee el texto frase por frase con pausas naturales. Devuelve una función para detenerlo. */
-export function speakNatural(text: string, { voice, slow, onWord, onEnd }: SpeakOptions): () => void {
+type Part = { s: string; start: number; kind: "normal" | "question" | "exclaim" | "keyword" | "intro"; tail: boolean };
+
+const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Divide cada frase en trozos: el trozo que empieza en una palabra clave se dice con énfasis. */
+function prosodyParts(text: string, keywords: string[]): Part[] {
+  const keys = keywords.map((k) => norm(k).trim()).filter((k) => k.length >= 3);
+  const out: Part[] = [];
+  for (const { s, start } of sentences(text)) {
+    const end = s.trimEnd();
+    const kind: Part["kind"] = /\?\s*$/.test(end) || /^\s*¿/.test(s) ? "question" : /!\s*$/.test(end) || /^\s*¡/.test(s) ? "exclaim" : "normal";
+    const ns = norm(s);
+    let cut = -1;
+    for (const k of keys) {
+      const i = ns.indexOf(k);
+      // Solo si deja un trozo inicial razonable y la palabra empieza en límite de palabra
+      if (i >= 14 && (i === 0 || /[\s(«"¿¡]/.test(ns[i - 1])) && (cut < 0 || i < cut)) cut = i;
+    }
+    if (cut > 0 && s.length - cut > 6) {
+      out.push({ s: s.slice(0, cut), start, kind: kind === "question" ? "normal" : kind, tail: false });
+      out.push({ s: s.slice(cut), start: start + cut, kind: kind === "question" ? "question" : "keyword", tail: true });
+    } else out.push({ s, start, kind, tail: true });
+  }
+  return out;
+}
+
+/** Lee el texto frase por frase con entonación viva de profe entusiasta. Devuelve una función para detenerlo. */
+export function speakNatural(text: string, { voice, slow, keywords = [], intro, onWord, onEnd }: SpeakOptions): () => void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     onEnd?.();
     return () => {};
   }
   const synth = window.speechSynthesis;
-  const parts = sentences(text);
+  const parts: Part[] = [...(intro ? [{ s: intro, start: -1, kind: "intro" as const, tail: true }] : []), ...prosodyParts(text, keywords)];
   let i = 0;
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // Las voces neuronales ya suenan naturales; las locales necesitan un poco menos de prisa.
+  const neural = voice ? rankVoice(voice) >= 40 : false;
+  const baseRate = slow ? 0.86 : neural ? 1.04 : 0.99;
+  const basePitch = neural ? 1.08 : 1.12;
+  // Pequeña variación de una frase a otra para que no suene plano
+  const wave = [0, 0.04, -0.02, 0.05, 0.01, -0.03];
 
   const speakNext = () => {
     if (stopped) return;
@@ -162,27 +199,44 @@ export function speakNatural(text: string, { voice, slow, onWord, onEnd }: Speak
       onEnd?.();
       return;
     }
-    const { s, start } = parts[i++];
+    const k = i++;
+    const part = parts[k];
+    const { s, start } = part;
     const { spoken, map } = toSpoken(s);
     const u = new SpeechSynthesisUtterance(spoken.trim() ? spoken : s);
     const lead = spoken.length - spoken.trimStart().length;
     u.lang = voice?.lang ?? "es-MX";
     if (voice) u.voice = voice;
-    // Las voces neuronales ya suenan naturales a velocidad 1; las locales mejoran un poco más lentas.
-    const neural = voice ? rankVoice(voice) >= 40 : false;
-    u.rate = slow ? 0.82 : neural ? 1 : 0.94;
-    u.pitch = 1;
-    u.onboundary = (e) => {
-      if (e.name && e.name !== "word") return;
-      const a = map[Math.min(map.length - 1, e.charIndex + lead)] ?? 0;
-      const len = e.charLength || spoken.slice(e.charIndex).search(/[\s,.;:]|$/);
-      const b = map[Math.min(map.length - 1, e.charIndex + lead + Math.max(1, len))] ?? a + 1;
-      onWord?.([start + a, start + Math.max(a + 1, b)]);
-    };
+    let pitch = basePitch + wave[k % wave.length];
+    let rate = baseRate + wave[(k + 2) % wave.length] / 2;
+    if (part.kind === "question") pitch += 0.1;
+    if (part.kind === "exclaim") {
+      pitch += 0.12;
+      rate += 0.03;
+    } else if (part.kind === "keyword") {
+      pitch += 0.08;
+      rate -= 0.04;
+    } else if (part.kind === "intro") {
+      pitch += 0.15;
+      rate += 0.02;
+    }
+    u.pitch = Math.min(1.45, Math.max(0.8, pitch));
+    u.rate = Math.min(1.2, Math.max(0.75, rate));
+    u.volume = 1;
+    if (start >= 0) {
+      u.onboundary = (e) => {
+        if (e.name && e.name !== "word") return;
+        const a = map[Math.min(map.length - 1, e.charIndex + lead)] ?? 0;
+        const len = e.charLength || spoken.slice(e.charIndex).search(/[\s,.;:]|$/);
+        const b = map[Math.min(map.length - 1, e.charIndex + lead + Math.max(1, len))] ?? a + 1;
+        onWord?.([start + a, start + Math.max(a + 1, b)]);
+      };
+    }
     u.onend = () => {
       if (stopped) return;
-      // Pausa más larga tras punto que tras coma, como al hablar
-      const pause = /[.!?]\s*$/.test(s) ? (slow ? 520 : 340) : slow ? 300 : 180;
+      // Pausas como al hablar: breve antes de la palabra clave, más larga tras punto
+      const nextKw = parts[i]?.kind === "keyword";
+      const pause = part.kind === "intro" ? (slow ? 300 : 200) : nextKw ? (slow ? 260 : 150) : /[.!?]\s*$/.test(s) ? (slow ? 520 : 320) : slow ? 300 : 170;
       timer = setTimeout(speakNext, pause);
     };
     u.onerror = () => {
@@ -198,6 +252,16 @@ export function speakNatural(text: string, { voice, slow, onWord, onEnd }: Speak
     if (timer) clearTimeout(timer);
     synth.cancel();
   };
+}
+
+/** Muletilla para empezar algunas diapositivas (no todas, para no cansar). */
+export function sceneIntro(index: number, title: string): string | undefined {
+  if (index === 0) return undefined;
+  const pool = ["¡Mira!", "Fíjate:", "Ahora viene lo bueno:", "¡Atento!", "Vamos con esto:", "Observa:"];
+  // Una de cada tres diapositivas, elegida de forma estable según el título
+  let h = 0;
+  for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return index % 3 === 1 ? pool[h % pool.length] : undefined;
 }
 
 /** Nombre corto y legible para el selector de voz. */

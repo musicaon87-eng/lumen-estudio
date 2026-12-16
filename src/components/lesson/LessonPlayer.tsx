@@ -2,9 +2,9 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Clock, Hand, Pause, Play, RotateCcw, Settings2, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, Hand, ListChecks, Pause, Play, RotateCcw, Settings2, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { speakNatural, useSpanishVoice, voiceLabel } from "@/lib/speech";
+import { sceneIntro, speakNatural, useSpanishVoice, voiceLabel } from "@/lib/speech";
 import type { LessonScene, SceneColor, SceneEl } from "@/lib/types";
 
 const COLOR: Record<SceneColor, string> = {
@@ -342,6 +342,67 @@ function PartExplainer({ formula, colored, active, graphFor, onPick }: { formula
   );
 }
 
+/* -------------------------------------------------------------- resumen */
+type LessonSummary = { ideas: { title: string; text: string }[]; formula: string | null; keywords: string[] };
+
+/** Resumen del video armado con las propias diapositivas: ideas clave, fórmula y palabras clave. */
+function buildSummary(scenes: LessonScene[]): LessonSummary {
+  // Primera oración completa (hasta . ! ?), sin cortar en «:» ni «;»
+  const firstSentence = (say: string) => {
+    const m = say.match(/^[^.!?]+[.!?]?/);
+    let t = (m ? m[0] : say).trim().replace(/[:;,]\s*$/, ".");
+    if (!/[.!?…]$/.test(t)) t += ".";
+    return t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, "") + "…" : t;
+  };
+  // Hasta 5 ideas repartidas por toda la lección (primera y última siempre)
+  const n = scenes.length;
+  const want = Math.min(5, n);
+  const picks = Array.from(new Set(Array.from({ length: want }, (_, k) => (want === 1 ? 0 : Math.round((k * (n - 1)) / (want - 1))))));
+  const ideas = picks.map((i) => ({ title: scenes[i].title, text: firstSentence(scenes[i].say) }));
+  let formula: string | null = null;
+  for (let i = n - 1; i >= 0 && !formula; i--) {
+    const f = scenes[i].els.find((e) => e.t === "formula") as FormulaEl | undefined;
+    if (f) formula = f.parts.map((p) => p.s).join("");
+  }
+  const keywords = Array.from(new Set(scenes.flatMap((s) => s.keywords))).slice(0, 8);
+  return { ideas, formula, keywords };
+}
+
+function SummaryCard({ scenes, compact }: { scenes: LessonScene[]; compact?: boolean }) {
+  const sum = useMemo(() => buildSummary(scenes), [scenes]);
+  return (
+    <div className={clsx("text-left", compact ? "" : "rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 shadow-soft")}>
+      <p className="flex items-center gap-2 font-serif text-lg">
+        <ListChecks size={18} className="text-accent-deep" /> Resumen del video
+      </p>
+      <ol className="mt-2 space-y-2">
+        {sum.ideas.map((x, i) => (
+          <motion.li key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * i }} className="flex gap-2.5 text-sm leading-snug">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">{i + 1}</span>
+            <span>
+              <span className="font-semibold">{x.title}.</span> <span className="text-parchment-dim">{x.text}</span>
+            </span>
+          </motion.li>
+        ))}
+      </ol>
+      {sum.formula && (
+        <p className="mt-3 rounded-xl bg-surface px-3 py-2 text-center font-serif text-lg italic" aria-label="Fórmula clave">
+          {sum.formula}
+        </p>
+      )}
+      {sum.keywords.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {sum.keywords.map((k) => (
+            <span key={k} className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-accent-deep">
+              {k}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------- portada */
 function estimateMinutes(scenes: LessonScene[]) {
   const words = scenes.reduce((n, s) => n + s.say.split(/\s+/).length, 0);
@@ -351,6 +412,7 @@ function estimateMinutes(scenes: LessonScene[]) {
 function LessonCover({ scenes, title, onPlay }: { scenes: LessonScene[]; title: string; onPlay: () => void }) {
   const first = scenes[0];
   const mins = estimateMinutes(scenes);
+  const [showSum, setShowSum] = useState(false);
   return (
     <div className="card overflow-hidden">
       <button type="button" onClick={onPlay} className="group relative block w-full overflow-hidden bg-ink text-left" aria-label="Ver la lección animada">
@@ -385,7 +447,27 @@ function LessonCover({ scenes, title, onPlay }: { scenes: LessonScene[]; title: 
           </div>
         </div>
       </button>
-      <p className="px-5 py-3 text-center text-sm text-parchment-dim">Presiona el video para empezar. Toca la imagen para pasar a la siguiente diapositiva.</p>
+      <p className="px-5 pt-3 text-center text-sm text-parchment-dim">Presiona el video para empezar. Toca la imagen para pasar a la siguiente diapositiva.</p>
+      <div className="px-5 pb-4 pt-2 text-center">
+        <button
+          type="button"
+          onClick={() => setShowSum((x) => !x)}
+          aria-expanded={showSum}
+          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-accent-deep hover:border-accent/50"
+        >
+          <ListChecks size={15} /> {showSum ? "Ocultar resumen" : "Ver resumen"}
+          <ChevronDown size={14} className={clsx("transition", showSum && "rotate-180")} />
+        </button>
+        <AnimatePresence initial={false}>
+          {showSum && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+              <div className="mt-3">
+                <SummaryCard scenes={scenes} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -534,6 +616,8 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
     const stop = speakNatural(scene.say, {
       voice,
       slow,
+      keywords: scene.keywords,
+      intro: sceneIntro(idx, scene.title),
       onWord: setWord,
       onEnd: () => {
         if (autoRef.current) after = setTimeout(() => nextRef.current(), slowRef.current ? 1600 : 800);
@@ -607,6 +691,7 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
                   <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-parchment-dim">
                     <RotateCcw size={14} /> Toca para verla de nuevo
                   </p>
+                  <p className="mt-1 text-xs text-parchment-faint">Abajo tienes el resumen del video</p>
                 </div>
               </motion.div>
             )}
@@ -700,6 +785,15 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {/* Resumen del video al terminar */}
+      <AnimatePresence>
+        {done && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="border-t border-line px-5 py-4">
+            <SummaryCard scenes={scenes} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Controles */}
       <div className="relative flex items-center gap-2 border-t border-line px-4 py-3">

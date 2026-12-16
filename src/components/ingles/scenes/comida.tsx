@@ -1,18 +1,40 @@
-import { P, Person, shadow } from "../art";
+import { P, Person, gloss, shadow, sideShade } from "../art";
 import type { SceneArt } from "./types";
 
 function Art() {
   return (
     <g>
       <rect x={0} y={0} width={400} height={232} fill="#FBEFE2" />
+      <rect x={0} y={0} width={400} height={232} fill="url(#lx-wall)" />
+      {/* azulejos detrás del mostrador */}
+      <rect x={0} y={100} width={400} height={66} fill="#FFFFFF" opacity={0.45} />
+      {Array.from({ length: 6 }).map((_, j) =>
+        Array.from({ length: 21 }).map((__, i) => <rect key={`az${i}-${j}`} x={i * 20 - (j % 2) * 10} y={100 + j * 11} width={19} height={10} rx={1.5} fill="#F6DCCB" opacity={0.55} />),
+      )}
       <rect x={0} y={96} width={400} height={4} fill={P.coral} opacity={0.5} />
+      {/* lámparas colgantes */}
+      {[40, 352].map((x) => (
+        <g key={`lp${x}`}>
+          <rect x={x - 0.7} y={0} width={1.4} height={18} fill={P.ink} />
+          <path d={`M${x - 12} 30 Q${x - 12} 17 ${x} 17 Q${x + 12} 17 ${x + 12} 30 Z`} fill={P.teal} />
+          <path d={`M${x - 8} 21 Q${x - 4} 18 ${x} 18`} stroke="#FFFFFF" strokeOpacity={0.4} strokeWidth={1.2} fill="none" />
+          <ellipse cx={x} cy={30} rx={12} ry={2.4} fill="#FFF4C8" />
+          <path d={`M${x - 12} 31 L${x - 30} 80 H${x + 30} L${x + 12} 31 Z`} fill="#FFF4C8" opacity={0.14} />
+        </g>
+      ))}
       {/* piso a cuadros */}
       <rect x={0} y={232} width={400} height={68} fill="#F4E9DC" />
       {Array.from({ length: 20 }).map((_, i) =>
         Array.from({ length: 4 }).map((__, j) => ((i + j) % 2 ? <rect key={`${i}-${j}`} x={i * 20} y={232 + j * 17} width={20} height={17} fill={P.coral} opacity={0.35} /> : null)),
       )}
+      <rect x={0} y={232} width={400} height={68} fill="url(#lx-floor)" />
+      {[70, 180, 300].map((x) => (
+        <path key={`fr${x}`} d={`M${x} 236 L${x + 16} 236 L${x + 4} 298 L${x - 12} 298 Z`} fill="#FFFFFF" opacity={0.14} />
+      ))}
       {/* menú */}
+      <rect x={120} y={11} width={170} height={60} rx={5} fill="#000" opacity={0.12} />
       <rect x={118} y={8} width={170} height={60} rx={5} fill="#2F2A28" />
+      <rect x={120} y={10} width={166} height={14} rx={4} fill="#FFFFFF" opacity={0.06} />
       <text x={203} y={22} fontSize={9} fontWeight={800} textAnchor="middle" fill={P.mustard} fontFamily="Inter, sans-serif" letterSpacing={2}>
         MENU
       </text>
@@ -35,6 +57,8 @@ function Art() {
       <rect x={258} y={38} width={10} height={12} rx={1} fill={P.mustard} />
       {/* freidora y cocinero */}
       <rect x={12} y={124} width={46} height={46} rx={3} fill="#A8B2B8" />
+      <rect x={14} y={126} width={4} height={40} rx={2} fill="#FFFFFF" opacity={0.3} />
+      {sideShade(44, 124, 14, 46, 3)}
       <rect x={16} y={128} width={38} height={14} rx={2} fill="#7C878E" />
       <rect x={20} y={120} width={12} height={12} fill="none" stroke={P.ink} strokeWidth={1} />
       <rect x={38} y={120} width={12} height={12} fill="none" stroke={P.ink} strokeWidth={1} />
@@ -42,12 +66,18 @@ function Art() {
       <Person x={80} y={212} skin={P.skin1} hair={P.hair1} shirt={P.cream} pants={P.ink} style="short" />
       <path d="M66 110 Q66 90 74 94 Q80 84 86 94 Q94 90 94 110 Z" fill="#FFFFFF" />
       <rect x={66} y={107} width={28} height={6} rx={1} fill="#F2F2F2" />
+      <path d="M86 94 Q94 90 94 110 H86 Z" fill="#000" opacity={0.05} />
+      <path d="M70 100 Q72 94 76 95" stroke="#000" strokeOpacity={0.06} strokeWidth={1.5} fill="none" />
       {/* cajero */}
       <Person x={230} y={212} skin={P.skin2} hair={P.hair2} shirt={P.red} pants={P.ink} style="short" />
-      <path d="M215 110 Q230 97 245 110 Z" fill={P.red} />
-      <rect x={228} y={107} width={22} height={4} rx={2} fill={P.coralDark} />
+      <path d="M213.5 112 Q230 94 246.5 112 Z" fill={P.red} />
+      <path d="M218 104 Q226 98 234 99" stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+      <path d="M232 109 H252 Q253 113 249 113 H232 Z" fill={P.coralDark} />
+      <circle cx={230} cy={103.6} r={1.6} fill={P.coralDark} />
       {/* dispensador de bebidas */}
       <rect x={316} y={74} width={60} height={96} rx={4} fill="#C8D3DA" />
+      <rect x={318} y={76} width={4} height={90} rx={2} fill="#FFFFFF" opacity={0.35} />
+      {sideShade(362, 74, 14, 96, 4)}
       <rect x={320} y={80} width={52} height={30} rx={2} fill={P.navy} />
       {[0, 1, 2].map((i) => (
         <g key={i}>
@@ -57,15 +87,24 @@ function Art() {
       ))}
       {/* mostrador */}
       <rect x={6} y={166} width={388} height={8} rx={2} fill={P.woodLight} />
+      {gloss(6, 166, 388, 4)}
       <rect x={10} y={174} width={380} height={58} fill={P.coral} />
+      <rect x={10} y={174} width={380} height={4} fill="#000" opacity={0.14} />
       {Array.from({ length: 9 }).map((_, i) => (
-        <rect key={i} x={18 + i * 42} y={182} width={34} height={42} rx={3} fill={P.coralDark} opacity={0.35} />
+        <g key={i}>
+          <rect x={18 + i * 42} y={182} width={34} height={42} rx={3} fill={P.coralDark} opacity={0.35} />
+          <rect x={18 + i * 42} y={182} width={34} height={2} rx={1} fill="#000" opacity={0.1} />
+          <rect x={18 + i * 42} y={222} width={34} height={2} rx={1} fill="#FFFFFF" opacity={0.25} />
+        </g>
       ))}
+      <rect x={10} y={226} width={380} height={6} fill="#000" opacity={0.08} />
       {/* servilletero */}
       <rect x={102} y={150} width={18} height={16} rx={2} fill={P.greyDark} />
+      <rect x={103.5} y={152} width={2.5} height={12} rx={1.2} fill="#FFFFFF" opacity={0.35} />
       <rect x={105} y={145} width={12} height={8} fill="#FFFFFF" />
       {/* bandeja con combo */}
       <rect x={128} y={162} width={80} height={6} rx={2} fill="#E06C5A" />
+      <rect x={128} y={162} width={80} height={2} rx={1} fill="#FFFFFF" opacity={0.35} />
       <path d="M138 160 q12 -16 26 0 Z" fill={P.mustardDark} />
       <rect x={138} y={153} width={26} height={3} fill={P.greenDark} />
       <rect x={138} y={156} width={26} height={3} fill="#7A4A2A" />
@@ -76,6 +115,7 @@ function Art() {
       <path d="M168 148 h18 l-2 14 h-14 Z" fill={P.red} />
       <path d="M192 140 h14 l-2 22 h-10 Z" fill="#FFFFFF" />
       <rect x={192} y={146} width={14} height={6} fill={P.red} />
+      <rect x={194} y={142} width={2.2} height={18} rx={1.1} fill="#FFFFFF" opacity={0.55} />
       <rect x={200} y={128} width={2} height={14} fill={P.sky} transform="rotate(10 201 135)" />
       {/* caja registradora */}
       <rect x={246} y={150} width={40} height={16} rx={2} fill={P.greyDark} />
@@ -88,6 +128,7 @@ function Art() {
       <rect x={298} y={126} width={92} height={42} rx={4} fill="#DDEFF7" opacity={0.85} />
       <rect x={298} y={126} width={92} height={42} rx={4} fill="none" stroke={P.greyDark} strokeWidth={2} />
       <rect x={300} y={150} width={88} height={2} fill={P.greyDark} opacity={0.5} />
+      <path d="M304 166 L322 128 H330 L312 166 Z M352 166 L366 136 H370 L356 166 Z" fill="#FFFFFF" opacity={0.35} />
       <circle cx={316} cy={142} r={8} fill="#E9A86B" />
       <circle cx={316} cy={142} r={7} fill={P.pink} />
       <circle cx={316} cy={142} r={2.5} fill="#E9A86B" />
@@ -103,6 +144,8 @@ function Art() {
       {/* mesa con comida */}
       {shadow(200, 296, 120)}
       <rect x={96} y={244} width={208} height={8} rx={3} fill={P.wood} />
+      {gloss(96, 244, 208, 3)}
+      <rect x={96} y={250} width={208} height={2} fill="#000" opacity={0.12} />
       <rect x={192} y={252} width={16} height={36} fill={P.woodDark} />
       <ellipse cx={200} cy={290} rx={34} ry={5} fill={P.woodDark} />
       {/* sillas */}
@@ -111,6 +154,8 @@ function Art() {
           {shadow(x, 294, 18)}
           <rect x={x - 16} y={256} width={32} height={6} rx={2} fill={P.teal} />
           <rect x={x - 14} y={226} width={28} height={30} rx={6} fill={P.teal} />
+          <rect x={x - 11} y={229} width={22} height={8} rx={4} fill="#FFFFFF" opacity={0.16} />
+          {sideShade(x + 4, 226, 10, 30, 6)}
           <rect x={x - 13} y={262} width={4} height={30} fill={P.greyDark} />
           <rect x={x + 9} y={262} width={4} height={30} fill={P.greyDark} />
         </g>
@@ -135,13 +180,16 @@ function Art() {
       <circle cx={215} cy={238} r={2} fill={P.red} />
       {/* malteada */}
       <path d="M238 224 h14 l-2 20 h-10 Z" fill="#F7C6D3" />
+      <rect x={239.5} y={226} width={2} height={15} rx={1} fill="#FFFFFF" opacity={0.5} />
       <path d="M237 224 q8 -10 16 0 Z" fill={P.cream} />
       <circle cx={245} cy={216} r={2.2} fill={P.red} />
       <rect x={247} y={208} width={1.8} height={14} fill={P.sky} transform="rotate(12 248 215)" />
       {/* salsa de tomate y mostaza */}
       <rect x={264} y={226} width={9} height={18} rx={3} fill={P.red} />
+      <rect x={265.5} y={228} width={2} height={13} rx={1} fill="#FFFFFF" opacity={0.45} />
       <rect x={266} y={221} width={5} height={6} rx={1} fill="#A63B2E" />
       <rect x={282} y={226} width={9} height={18} rx={3} fill="#F2C230" />
+      <rect x={283.5} y={228} width={2} height={13} rx={1} fill="#FFFFFF" opacity={0.5} />
       <rect x={284} y={221} width={5} height={6} rx={1} fill="#C99A1A" />
     </g>
   );

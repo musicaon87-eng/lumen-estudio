@@ -1,4 +1,4 @@
-import { ChevronRight, Quote as QuoteIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { AUTORES } from "@/lib/data/autores";
 import { QUOTES } from "@/lib/data/quotes";
@@ -18,7 +18,6 @@ export default function CitasPage() {
       </header>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {AUTORES.map((a) => {
-          const n = QUOTES.filter((q) => q.portrait === a.id).length;
           return (
             <li key={a.id} className="min-w-0">
               <Link href={`/citas/${a.id}`} className="card group flex items-center gap-4 p-3 pr-4 transition hover:border-accent/50">
@@ -27,9 +26,6 @@ export default function CitasPage() {
                   <span className="block font-serif text-lg leading-tight">{a.name}</span>
                   <span className="block truncate text-xs text-parchment-dim">
                     {a.field} · {a.dates}
-                  </span>
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs text-accent-deep">
-                    <QuoteIcon size={12} /> {n} {n === 1 ? "cita" : "citas"}
                   </span>
                 </span>
                 <ChevronRight size={18} className="text-parchment-faint transition group-hover:translate-x-0.5 group-hover:text-accent-deep" />

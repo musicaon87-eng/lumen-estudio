@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState, type ReactNode, useEffect } from "react";
 import { StepDrawing } from "@/components/drawing/StepDrawing";
+import { hasTopicDrawing } from "@/components/drawing/catalog";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 import { PracticalExample } from "@/components/topic/PracticalExample";
 import { ModoFacilSwitch, SimpleExplain, useModoFacil } from "@/components/topic/SimpleExplain";
@@ -22,6 +23,7 @@ import { VideoCard } from "@/components/topic/VideoCard";
 import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
 import { TopicVisual } from "@/components/visuals";
 import { VARK_INFO } from "@/lib/data/quiz";
+import { videosFor } from "@/lib/data/videos";
 import { getSubject } from "@/lib/data/subjects";
 import { canConfirmTopic, isTopicComplete, topicProgress, topicRequirements } from "@/lib/progress";
 import { useApp } from "@/lib/store";
@@ -74,7 +76,8 @@ export default function TopicPage() {
   const prev = subject.topics[idx - 1];
   const next = subject.topics[idx + 1];
   const progress = topicProgress(topic, state);
-  const hasVisual = !!topic.drawing || (!!topic.visual && !TOPIC_LABS[topic.id]);
+  const hasDraw = hasTopicDrawing(topic.drawing, topic.id);
+  const hasVisual = hasDraw || (!!topic.visual && !TOPIC_LABS[topic.id]);
   const extras = TOPIC_EXTRAS[topic.id];
   const order = ORDER_BY_STYLE[profile.dominant].filter((k) => (k !== "visual" || hasVisual) && ((k !== "leccion" && k !== "ejemplo") || !!extras) && (k !== "lab" || !!TOPIC_LABS[topic.id]));
 
@@ -144,9 +147,9 @@ export default function TopicPage() {
       </Section>
     ),
     visual: (
-      <Section id="visual" icon={<Sparkles size={20} />} title={topic.drawing ? "Dibújalo paso a paso" : "Míralo en acción"}>
+      <Section id="visual" icon={<Sparkles size={20} />} title={hasDraw ? "Dibújalo paso a paso" : "Míralo en acción"}>
         <div className="space-y-4">
-          {topic.drawing && <StepDrawing id={topic.drawing} />}
+          {hasDraw && <StepDrawing id={topic.drawing} topicId={topic.id} />}
           {topic.drawing && (
             <Link href={`/materias/dibujo/mesa?ejercicio=${topic.drawing}`} className="card flex items-center gap-3 p-4 transition hover:border-accent">
               <PenTool size={20} className="shrink-0 text-accent-deep" />
@@ -163,8 +166,9 @@ export default function TopicPage() {
     ),
     videos: (
       <Section id="videos" icon={<PlayCircle size={20} />} title="Videos">
+        <p className="mb-3 text-sm text-parchment-dim">Videos de demostración y explicación de otros canales. Abre el resumen para saber qué vas a ver antes de entrar; cada uno abre una búsqueda en YouTube.</p>
         <div className="grid gap-3 md:grid-cols-2">
-          {topic.videos.map((v) => (
+          {videosFor(topic, subject.name).map((v) => (
             <VideoCard key={v.title} video={v} accent={subject.accent} />
           ))}
         </div>
@@ -219,7 +223,7 @@ export default function TopicPage() {
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           {order.map((k) => (
             <a key={k} href={`#${k}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-sm capitalize text-parchment-dim hover:text-parchment">
-              {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: topic.drawing ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
+              {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: hasDraw ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
             </a>
           ))}
           <Link href={`/materias/${subject.id}/flash`} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-lavender/25 px-3 py-1 text-sm text-lavender-deep">

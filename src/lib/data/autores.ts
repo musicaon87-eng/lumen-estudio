@@ -6,10 +6,14 @@ export interface Autor {
   field: string;
   /** Lugar de nacimiento. */
   origin: string;
+  /** Fecha de nacimiento y de muerte, completas cuando se conocen. */
+  born: string;
+  died: string;
+  diedPlace: string;
   bio: string[];
   contributions: string[];
-  /** Por qué le importa a un estudiante de ingeniería. */
-  forYou: string;
+  /** Ya no se muestra en la app. */
+  forYou?: string;
 }
 
 export const AUTORES: Autor[] = [
@@ -19,6 +23,9 @@ export const AUTORES: Autor[] = [
     dates: "1706–1790",
     field: "Inventor, científico y estadista",
     origin: "Boston (actual EE. UU.)",
+    born: "17 de enero de 1706",
+    died: "17 de abril de 1790",
+    diedPlace: "Filadelfia (EE. UU.)",
     bio: [
       "Fue el decimoquinto de diecisiete hijos de un fabricante de velas y dejó la escuela a los diez años.",
       "Aprendió el oficio de impresor y se educó leyendo por su cuenta; con su imprenta publicó el popular «Almanaque del pobre Richard».",
@@ -38,6 +45,9 @@ export const AUTORES: Autor[] = [
     dates: "1596–1650",
     field: "Filósofo y matemático",
     origin: "La Haye en Touraine (Francia)",
+    born: "31 de marzo de 1596",
+    died: "11 de febrero de 1650",
+    diedPlace: "Estocolmo (Suecia)",
     bio: [
       "Se educó en el colegio jesuita de La Flèche y luego estudió derecho en Poitiers.",
       "Vivió buena parte de su vida en los Países Bajos, donde escribió sus obras principales.",
@@ -57,6 +67,9 @@ export const AUTORES: Autor[] = [
     dates: "1867–1934",
     field: "Física y química",
     origin: "Varsovia (Polonia)",
+    born: "7 de noviembre de 1867",
+    died: "4 de julio de 1934",
+    diedPlace: "Passy (Francia)",
     bio: [
       "Nació como Maria Skłodowska en una Polonia donde las mujeres no podían entrar a la universidad, así que estudió en la clandestina «Universidad Flotante».",
       "Se mudó a París, estudió en la Sorbona y allí trabajó junto a su esposo, Pierre Curie.",
@@ -77,6 +90,9 @@ export const AUTORES: Autor[] = [
     dates: "1643–1727",
     field: "Físico y matemático",
     origin: "Woolsthorpe (Inglaterra)",
+    born: "4 de enero de 1643",
+    died: "31 de marzo de 1727",
+    diedPlace: "Londres (Inglaterra)",
     bio: [
       "Estudió en Trinity College, Cambridge, donde más tarde fue catedrático lucasiano de matemáticas.",
       "Durante los años de la peste (1665–1666), estudiando en casa, desarrolló ideas clave sobre el cálculo, la luz y la gravedad.",
@@ -96,6 +112,9 @@ export const AUTORES: Autor[] = [
     dates: "384–322 a. C.",
     field: "Filósofo y científico",
     origin: "Estagira (Grecia)",
+    born: "384 a. C.",
+    died: "322 a. C.",
+    diedPlace: "Calcis (Grecia)",
     bio: [
       "A los diecisiete años entró en la Academia de Platón en Atenas, donde estudió unos veinte años.",
       "Fue tutor del joven Alejandro Magno.",
@@ -115,6 +134,9 @@ export const AUTORES: Autor[] = [
     dates: "1853–1890",
     field: "Pintor",
     origin: "Zundert (Países Bajos)",
+    born: "30 de marzo de 1853",
+    died: "29 de julio de 1890",
+    diedPlace: "Auvers-sur-Oise (Francia)",
     bio: [
       "Antes de dedicarse al arte trabajó como marchante de cuadros, profesor y predicador.",
       "Empezó a pintar a los veintisiete años y en apenas una década hizo unas 860 pinturas al óleo.",
@@ -134,6 +156,9 @@ export const AUTORES: Autor[] = [
     dates: "1918–1988",
     field: "Físico",
     origin: "Nueva York (EE. UU.)",
+    born: "11 de mayo de 1918",
+    died: "15 de febrero de 1988",
+    diedPlace: "Los Ángeles (EE. UU.)",
     bio: [
       "Estudió en el MIT y en Princeton, y participó en el Proyecto Manhattan durante la Segunda Guerra Mundial.",
       "Fue profesor en Caltech, donde sus clases dieron origen a «Lecciones de física de Feynman».",
@@ -153,6 +178,9 @@ export const AUTORES: Autor[] = [
     dates: "1879–1955",
     field: "Físico teórico",
     origin: "Ulm (Alemania)",
+    born: "14 de marzo de 1879",
+    died: "18 de abril de 1955",
+    diedPlace: "Princeton (EE. UU.)",
     bio: [
       "Estudió en el Politécnico de Zúrich y trabajó varios años en la oficina de patentes de Berna.",
       "En 1905 publicó cuatro artículos que cambiaron la física: el efecto fotoeléctrico, el movimiento browniano, la relatividad especial y E = mc².",
@@ -172,6 +200,9 @@ export const AUTORES: Autor[] = [
     dates: "1564–1642",
     field: "Astrónomo, físico e ingeniero",
     origin: "Pisa (Italia)",
+    born: "15 de febrero de 1564",
+    died: "8 de enero de 1642",
+    diedPlace: "Arcetri (Italia)",
     bio: [
       "Fue profesor de matemáticas en Pisa y en Padua.",
       "En 1609 perfeccionó el telescopio y, poco después, descubrió cuatro lunas de Júpiter, las fases de Venus y las montañas de la Luna.",
@@ -191,6 +222,9 @@ export const AUTORES: Autor[] = [
     dates: "c. 287–212 a. C.",
     field: "Matemático, físico e ingeniero",
     origin: "Siracusa (Sicilia)",
+    born: "hacia el 287 a. C.",
+    died: "212 a. C.",
+    diedPlace: "Siracusa (Sicilia)",
     bio: [
       "Vivió en Siracusa, una ciudad griega de Sicilia, y probablemente estudió en Alejandría.",
       "Calculó áreas y volúmenes con métodos que se adelantaron al cálculo integral.",
@@ -210,6 +244,9 @@ export const AUTORES: Autor[] = [
     dates: "551–479 a. C.",
     field: "Filósofo y maestro",
     origin: "Estado de Lu (actual Qufu, China)",
+    born: "551 a. C. (según la tradición)",
+    died: "479 a. C.",
+    diedPlace: "Qufu (China)",
     bio: [
       "Creció en una familia modesta y trabajó en cargos administrativos menores.",
       "Se dedicó a enseñar a discípulos de cualquier origen, algo poco común en su época.",
@@ -229,6 +266,9 @@ export const AUTORES: Autor[] = [
     dates: "1452–1519",
     field: "Artista, ingeniero e inventor",
     origin: "Vinci (Italia)",
+    born: "15 de abril de 1452",
+    died: "2 de mayo de 1519",
+    diedPlace: "Amboise (Francia)",
     bio: [
       "Se formó en Florencia en el taller del artista Andrea del Verrocchio.",
       "Trabajó para el duque de Milán como pintor e ingeniero, y allí pintó «La última cena».",
@@ -248,6 +288,9 @@ export const AUTORES: Autor[] = [
     dates: "c. 300 a. C.",
     field: "Matemático",
     origin: "Probablemente Alejandría (Egipto)",
+    born: "hacia el 325 a. C. (fecha incierta)",
+    died: "hacia el 265 a. C. (fecha incierta)",
+    diedPlace: "Alejandría (Egipto), probablemente",
     bio: [
       "Enseñó matemáticas en Alejandría en la época de Ptolomeo I.",
       "Se sabe muy poco de su vida; casi todo lo que conocemos viene de autores posteriores.",
@@ -267,6 +310,9 @@ export const AUTORES: Autor[] = [
     dates: "1815–1852",
     field: "Matemática",
     origin: "Londres (Inglaterra)",
+    born: "10 de diciembre de 1815",
+    died: "27 de noviembre de 1852",
+    diedPlace: "Londres (Inglaterra)",
     bio: [
       "Era hija del poeta Lord Byron; su madre se aseguró de que recibiera una sólida formación en matemáticas.",
       "Conoció al inventor Charles Babbage y se interesó por su máquina analítica, una calculadora programable que nunca llegó a construirse.",
@@ -286,6 +332,9 @@ export const AUTORES: Autor[] = [
     dates: "1847–1931",
     field: "Inventor y empresario",
     origin: "Milan, Ohio (EE. UU.)",
+    born: "11 de febrero de 1847",
+    died: "18 de octubre de 1931",
+    diedPlace: "West Orange, Nueva Jersey (EE. UU.)",
     bio: [
       "Tuvo poca escolarización formal y trabajó desde joven como telegrafista.",
       "En Menlo Park creó uno de los primeros laboratorios de investigación industrial, con equipos trabajando en muchos inventos a la vez.",
@@ -305,6 +354,9 @@ export const AUTORES: Autor[] = [
     dates: "1856–1943",
     field: "Ingeniero eléctrico e inventor",
     origin: "Smiljan (actual Croacia)",
+    born: "10 de julio de 1856",
+    died: "7 de enero de 1943",
+    diedPlace: "Nueva York (EE. UU.)",
     bio: [
       "Estudió ingeniería en Graz y emigró a Estados Unidos en 1884, donde trabajó brevemente para Edison.",
       "Desarrolló el motor de inducción y el sistema polifásico de corriente alterna, cuyas patentes licenció a Westinghouse.",
@@ -324,6 +376,9 @@ export const AUTORES: Autor[] = [
     dates: "c. 50–135",
     field: "Filósofo estoico",
     origin: "Hierápolis (actual Turquía)",
+    born: "hacia el año 50",
+    died: "hacia el año 135",
+    diedPlace: "Nicópolis (Grecia)",
     bio: [
       "Nació esclavo y vivió en Roma, donde pudo estudiar filosofía estoica.",
       "Ya liberado, enseñó filosofía en Roma hasta que el emperador Domiciano expulsó a los filósofos.",
@@ -343,6 +398,9 @@ export const AUTORES: Autor[] = [
     dates: "1844–1900",
     field: "Filósofo y filólogo",
     origin: "Röcken (Alemania)",
+    born: "15 de octubre de 1844",
+    died: "25 de agosto de 1900",
+    diedPlace: "Weimar (Alemania)",
     bio: [
       "Estudió filología clásica y con solo 24 años fue nombrado profesor en la Universidad de Basilea.",
       "Problemas de salud lo obligaron a dejar la docencia en 1879; desde entonces escribió viajando por Suiza e Italia.",
@@ -362,6 +420,9 @@ export const AUTORES: Autor[] = [
     dates: "1712–1778",
     field: "Filósofo y escritor",
     origin: "Ginebra (Suiza)",
+    born: "28 de junio de 1712",
+    died: "2 de julio de 1778",
+    diedPlace: "Ermenonville (Francia)",
     bio: [
       "Perdió a su madre al nacer y se educó en gran parte por su cuenta, leyendo.",
       "Se hizo conocido en París con su «Discurso sobre las ciencias y las artes» (1750).",
@@ -381,6 +442,9 @@ export const AUTORES: Autor[] = [
     dates: "1840–1926",
     field: "Pintor",
     origin: "París (Francia)",
+    born: "14 de noviembre de 1840",
+    died: "5 de diciembre de 1926",
+    diedPlace: "Giverny (Francia)",
     bio: [
       "Creció en Le Havre, en la costa de Normandía, donde empezó haciendo caricaturas.",
       "Pintaba al aire libre para capturar cómo cambian la luz y el color a lo largo del día.",

@@ -9,6 +9,7 @@ import { Confetti, playChime } from "@/components/Celebrate";
 import { Button, ProgressBar } from "@/components/ui";
 import { getScene, type SceneId } from "@/lib/data/ingles/escenas";
 import { saveSceneScore, useSceneScores } from "./progress";
+import { SceneFrame } from "./art";
 import { SCENE_ART } from "./scenes";
 import type { SceneItem } from "./scenes/types";
 import { speakEn } from "./speak";
@@ -92,7 +93,9 @@ export function SceneView({ id }: { id: SceneId }) {
             role="img"
             aria-label={`Ilustración: ${meta.title}, con ${items.length} objetos numerados`}
           >
-            <Art />
+            <SceneFrame>
+              <Art />
+            </SceneFrame>
             <Markers items={items} active={active} onPick={(i) => mode === "explorar" && select(i, "scene")} color={meta.color} />
           </svg>
         </div>

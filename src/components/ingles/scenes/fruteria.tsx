@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { P, Person, Room, shadow } from "../art";
+import { P, Person, Plant, Room, gloss, shadow, sideShade } from "../art";
 import type { SceneArt } from "./types";
 
 /** Pila de frutas redondas (3 abajo, 2 en medio, 1 arriba) apoyada en y. */
@@ -28,8 +28,17 @@ function Crate({ x, y, color = P.woodLight, children }: { x: number; y: number; 
     <g>
       {children}
       <rect x={x - 19} y={y} width={38} height={18} rx={2} fill={color} />
-      <rect x={x - 19} y={y + 6} width={38} height={2} fill="#000" opacity={0.12} />
-      <rect x={x - 19} y={y + 12} width={38} height={2} fill="#000" opacity={0.12} />
+      <rect x={x - 19} y={y} width={38} height={2} rx={1} fill="#FFFFFF" opacity={0.35} />
+      <rect x={x - 19} y={y + 6} width={38} height={1.6} fill="#000" opacity={0.14} />
+      <rect x={x - 19} y={y + 12} width={38} height={1.6} fill="#000" opacity={0.14} />
+      <rect x={x - 19} y={y} width={3} height={18} fill="#000" opacity={0.08} />
+      <rect x={x + 16} y={y} width={3} height={18} fill="#000" opacity={0.16} />
+      {[3, 9, 15].map((dy) => (
+        <g key={dy}>
+          <circle cx={x - 17.5} cy={y + dy} r={0.6} fill="#5A3A22" opacity={0.6} />
+          <circle cx={x + 17.5} cy={y + dy} r={0.6} fill="#5A3A22" opacity={0.6} />
+        </g>
+      ))}
     </g>
   );
 }
@@ -38,8 +47,16 @@ function Shelf({ x0, x1 }: { x0: number; x1: number }) {
   return (
     <g>
       <rect x={x0} y={44} width={x1 - x0} height={170} rx={3} fill={P.woodDark} opacity={0.25} />
+      {Array.from({ length: Math.floor((x1 - x0) / 17) }).map((_, i) => (
+        <rect key={`k${i}`} x={x0 + 17 * (i + 1)} y={44} width={1} height={170} fill="#5A3A22" opacity={0.1} />
+      ))}
+      <rect x={x0} y={44} width={x1 - x0} height={10} rx={3} fill="#000" opacity={0.06} />
       {[92, 146, 200].map((y) => (
-        <rect key={y} x={x0 - 2} y={y} width={x1 - x0 + 4} height={6} rx={2} fill={P.woodDark} />
+        <g key={y}>
+          <rect x={x0} y={y + 6} width={x1 - x0} height={5} fill="#000" opacity={0.1} />
+          <rect x={x0 - 2} y={y} width={x1 - x0 + 4} height={6} rx={2} fill={P.woodDark} />
+          <rect x={x0 - 2} y={y} width={x1 - x0 + 4} height={1.8} rx={0.9} fill="#FFFFFF" opacity={0.25} />
+        </g>
       ))}
       <rect x={x0} y={92} width={4} height={140} fill={P.woodDark} />
       <rect x={x1 - 4} y={92} width={4} height={140} fill={P.woodDark} />
@@ -65,12 +82,24 @@ function Art() {
       {Array.from({ length: 10 }).map((_, i) => (
         <path key={`b${i}`} d={`M${i * 40 + 20} 30 Q${i * 40 + 30} 40 ${i * 40 + 40} 30`} fill={P.cream} />
       ))}
+      <rect x={0} y={30} width={400} height={8} fill="#000" opacity={0.05} />
+      {Array.from({ length: 10 }).map((_, i) => (
+        <path key={`sh${i}`} d={`M${i * 40 + 20} 30 Q${i * 40 + 30} 40 ${i * 40 + 40} 30`} fill="none" stroke="#000" strokeOpacity={0.06} strokeWidth={1.5} />
+      ))}
+      <rect x={0} y={0} width={400} height={30} fill="url(#lx-gloss)" opacity={0.4} />
+      <rect x={0} y={0} width={400} height={3} fill={P.woodDark} />
       {/* letrero */}
+      <rect x={137.5} y={6.5} width={128} height={22} rx={6} fill="#000" opacity={0.12} />
       <rect x={136} y={5} width={128} height={22} rx={6} fill={P.greenDark} />
+      <rect x={138} y={7} width={124} height={7} rx={4} fill="#FFFFFF" opacity={0.15} />
+      <path d="M146 16 l3 -4 l3 4 Z M248 16 l3 -4 l3 4 Z" fill={P.mustard} />
       <text x={200} y={21} fontSize={13} fontWeight={800} textAnchor="middle" fill={P.cream} fontFamily="Inter, sans-serif" letterSpacing={2}>
         FRUTERÍA
       </text>
       {/* pizarra de precios */}
+      <rect x={161.5} y={50} width={80} height={56} rx={4} fill="#000" opacity={0.1} />
+      <path d="M176 48 L200 38 L224 48" stroke={P.woodDark} strokeWidth={1} fill="none" />
+      <circle cx={200} cy={38} r={1.6} fill={P.greyDark} />
       <rect x={160} y={48} width={80} height={56} rx={4} fill={P.woodDark} />
       <rect x={164} y={52} width={72} height={48} rx={2} fill="#3A4A42" />
       <text x={200} y={66} fontSize={10} textAnchor="middle" fill={P.cream} fontFamily="Caveat, cursive">
@@ -203,8 +232,15 @@ function Art() {
       <Person x={200} y={236} s={1.15} skin={P.skin2} hair={P.hair2} shirt={P.teal} pants={P.navy} style="short" apron={P.cream} />
       {shadow(200, 238, 60)}
       <rect x={146} y={176} width={108} height={8} rx={2} fill={P.woodLight} />
+      {gloss(146, 176, 108, 4)}
       <rect x={150} y={184} width={100} height={50} rx={2} fill={P.wood} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={`cp${i}`} x={150} y={186 + i * 10} width={100} height={1} fill="#000" opacity={0.08} />
+      ))}
+      <rect x={150} y={184} width={100} height={4} fill="#000" opacity={0.15} />
+      {sideShade(232, 184, 18, 50)}
       <rect x={158} y={194} width={84} height={30} rx={3} fill={P.greenDark} opacity={0.85} />
+      <rect x={160} y={196} width={80} height={26} rx={2} fill="none" stroke={P.cream} strokeOpacity={0.5} strokeWidth={0.8} strokeDasharray="3 2" />
       <text x={200} y={213} fontSize={9} fontWeight={700} textAnchor="middle" fill={P.cream} fontFamily="Inter, sans-serif">
         FRESH FRUIT
       </text>
@@ -213,9 +249,13 @@ function Art() {
       <rect x={164} y={160} width={18} height={11} rx={2} fill={P.greyDark} />
       <rect x={167} y={163} width={12} height={4} fill="#B9E3A1" />
       <ellipse cx={173} cy={158} rx={16} ry={3} fill={P.grey} />
+      <ellipse cx={170} cy={157.3} rx={9} ry={1.2} fill="#FFFFFF" opacity={0.6} />
+      <rect x={168} y={164} width={6} height={1.4} fill="#2C6B38" opacity={0.7} />
       {/* bolsa de papel */}
       <path d="M222 156 H244 L246 176 H220 Z" fill="#C9A06A" />
       <path d="M222 156 l3 -4 h16 l3 4" fill="#B88D58" />
+      <path d="M233 158 V175" stroke="#000" strokeOpacity={0.1} strokeWidth={1} />
+      <rect x={238} y={156} width={8} height={20} fill="#000" opacity={0.08} />
       <circle cx={229} cy={153} r={4} fill={P.red} />
       <circle cx={237} cy={152} r={3.5} fill="#F2994A" />
       {/* cesta con etiqueta de precio */}
@@ -224,10 +264,18 @@ function Art() {
       {[266, 274, 282].map((y) => (
         <path key={y} d={`M${40 + (y - 258) * 0.2} ${y} H${100 - (y - 258) * 0.2}`} stroke="#A9744F" strokeWidth={1.5} />
       ))}
+      {[46, 54, 62, 70, 78, 86, 94].map((x) => (
+        <path key={`w${x}`} d={`M${x} 258 L${x + (70 - x) * 0.12} 292`} stroke="#A9744F" strokeWidth={1} opacity={0.7} />
+      ))}
+      <path d="M38 258 H102 L94 292 H46 Z" fill="url(#lx-side)" />
       <path d="M44 258 Q70 228 96 258" stroke="#A9744F" strokeWidth={3} fill="none" />
+      <path d="M46 256 Q70 230 94 256" stroke="#FFFFFF" strokeOpacity={0.25} strokeWidth={1} fill="none" />
       <circle cx={56} cy={254} r={7} fill={P.red} />
       <circle cx={70} cy={252} r={7} fill="#F2994A" />
       <circle cx={84} cy={254} r={7} fill="#B5CF6B" />
+      {[56, 70, 84].map((x) => (
+        <circle key={`h${x}`} cx={x - 2.5} cy={x === 70 ? 249.5 : 251.5} r={2} fill="#FFFFFF" opacity={0.45} />
+      ))}
       <path d="M104 270 L124 266 L127 278 L107 282 Z" fill={P.cream} />
       <circle cx={108} cy={272} r={1.5} fill={P.greyDark} />
       <text x={116} y={277} fontSize={7} fontWeight={700} textAnchor="middle" fill={P.red} fontFamily="Inter, sans-serif" transform="rotate(-10 116 274)">
@@ -239,9 +287,17 @@ function Art() {
       <rect x={296} y={262} width={68} height={32} rx={3} fill={P.woodLight} />
       <rect x={296} y={272} width={68} height={3} fill="#000" opacity={0.12} />
       <rect x={296} y={283} width={68} height={3} fill="#000" opacity={0.12} />
+      <rect x={296} y={262} width={68} height={2} rx={1} fill="#FFFFFF" opacity={0.35} />
+      {sideShade(348, 262, 16, 32)}
+      <rect x={296} y={283} width={68} height={3} fill="#000" opacity={0.12} />
       {[304, 316, 328, 340, 352].map((x, i) => (
-        <circle key={x} cx={x} cy={258 - (i % 2) * 2} r={6} fill="#F7A23B" />
+        <g key={x}>
+          <circle cx={x} cy={258 - (i % 2) * 2} r={6} fill="#F7A23B" />
+          <circle cx={x - 2} cy={256 - (i % 2) * 2} r={1.8} fill="#FFFFFF" opacity={0.45} />
+        </g>
       ))}
+      <path d="M316 250 q4 -6 9 -4 q-4 5 -9 4 Z M340 250 q-4 -6 -9 -4 q4 5 9 4 Z" fill={P.greenDark} />
+      <Plant x={252} y={292} s={0.72} pot={P.teal} />
     </g>
   );
 }
