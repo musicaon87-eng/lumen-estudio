@@ -4,6 +4,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AccentName, ToneName, AmbientKind, Avatar, Exam, LearningProfile, Note, SubjectId, ThemeMode } from "./types";
 import { buildDemoData } from "./data/seed";
+import { getSubject } from "./data/subjects";
+import type { SavedPlan } from "./plan";
 import { todayKey } from "./dates";
 
 export interface User {
@@ -46,6 +48,10 @@ interface AppState {
   reminders: { enabled: boolean; days: number[]; notify: boolean };
   /** Recordatorios ya mostrados: «examId:díasAntes» → fecha en que se mostró. */
   remindersShown: Record<string, string>;
+  /** Plan de estudio: SOLO existe si el alumno lo pidió («Plan de estudio» + cuestionario). */
+  studyPlan: SavedPlan | null;
+  /** Temas que el alumno dice que ya domina (no es lo mismo que «visto»). */
+  mastered: string[];
 
   register: (user: User) => void;
   setProfile: (p: LearningProfile) => void;
@@ -56,6 +62,8 @@ interface AppState {
   recordFlash: (results: { id: string; correct: boolean }[]) => void;
   logStudy: (minutes: number) => void;
   addExam: (e: Exam) => void;
+  setStudyPlan: (p: SavedPlan | null) => void;
+  setMastered: (ids: string[]) => void;
   removeExam: (id: string) => void;
   setDeepByDefault: (v: boolean) => void;
   setPomodoro: (p: { focus: number; rest: number }) => void;
@@ -101,6 +109,8 @@ const initial = {
   ambient: { kind: "off" as AmbientKind, volume: 0.5 },
   reminders: { enabled: true, days: [7, 3, 1, 0], notify: false },
   remindersShown: {} as Record<string, string>,
+  studyPlan: null as SavedPlan | null,
+  mastered: [] as string[],
 };
 
 const touch = (log: Record<string, number>, minutes = 0) => {
@@ -143,7 +153,18 @@ export const useApp = create<AppState>()(
         }),
       logStudy: (minutes) => set((s) => ({ studyLog: touch(s.studyLog, minutes) })),
       addExam: (e) => set((s) => ({ exams: [...s.exams, e].sort((a, b) => a.date.localeCompare(b.date)) })),
-      removeExam: (id) => set((s) => ({ exams: s.exams.filter((e) => e.id !== id) })),
+      removeExam: (id) =>
+        set((s) => {
+          const plan = s.studyPlan;
+          if (!plan || !plan.prefs.examIds.includes(id)) return { exams: s.exams.filter((e) => e.id !== id) };
+          const examIds = plan.prefs.examIds.filter((x) => x !== id);
+          const days = plan.days
+            .map((d) => ({ ...d, items: d.items.filter((it) => it.examId !== id) }))
+            .filter((d) => (d.kind === "exam" ? s.exams.some((e) => e.id !== id && e.date === d.date && examIds.includes(e.id)) : d.items.length > 0));
+          return { exams: s.exams.filter((e) => e.id !== id), studyPlan: examIds.length ? { ...plan, prefs: { ...plan.prefs, examIds }, days } : null };
+        }),
+      setStudyPlan: (studyPlan) => set({ studyPlan }),
+      setMastered: (mastered) => set({ mastered }),
       setDeepByDefault: (deepByDefault) => set({ deepByDefault }),
       setPomodoro: (pomodoro) => set({ pomodoro }),
       setFocusMode: (focusMode) => set({ focusMode }),
@@ -166,7 +187,6 @@ export const useApp = create<AppState>()(
           const d = buildDemoData(subjects);
           return {
             demoSeeded: true,
-            topics: { ...d.topics, ...s.topics },
             exams: [...s.exams, ...d.exams].sort((a, b) => a.date.localeCompare(b.date)),
             notes: [...s.notes, ...d.notes],
             studyLog: { ...d.studyLog, ...s.studyLog },
@@ -174,6 +194,31 @@ export const useApp = create<AppState>()(
         }),
       reset: () => set({ ...initial }),
     }),
-    { name: "lumen" },
+    {
+      name: "lumen",
+      version: 1,
+      // v0 → v1: el modo demo marcaba temas como vistos/en progreso sin que el alumno los hiciera.
+      // Se borran esos estados de ejemplo (solo si coinciden exactamente con los que puso la demo).
+      migrate: (persisted, version) => {
+        const st = (persisted ?? {}) as Partial<AppState>;
+        if (version < 1 && st.demoSeeded && st.topics) {
+          const topics = { ...st.topics };
+          const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+          (st.subjects ?? []).forEach((sid, si) => {
+            const subject = getSubject(sid);
+            if (!subject) return;
+            const [t1, t2, t3] = subject.topics;
+            const demo: [typeof t1 | undefined, TopicState][] = [
+              [t1, { theoryRead: true, exercises: Object.fromEntries((t1?.exercises ?? []).map((e) => [e.id, true])), completed: true }],
+              [t2, { theoryRead: true, exercises: t2?.exercises[0] ? { [t2.exercises[0].id]: true } : {} }],
+              [si === 0 ? t3 : undefined, { theoryRead: true, exercises: {} }],
+            ];
+            for (const [t, shape] of demo) if (t && topics[t.id] && same(topics[t.id], shape)) delete topics[t.id];
+          });
+          st.topics = topics;
+        }
+        return { ...initial, ...st, studyPlan: st.studyPlan ?? null, mastered: st.mastered ?? [] } as AppState;
+      },
+    },
   ),
 );

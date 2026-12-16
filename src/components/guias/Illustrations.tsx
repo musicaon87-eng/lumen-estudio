@@ -229,6 +229,69 @@ const ART: Record<IllustrationId, () => React.JSX.Element> = {
       <Txt x={160} y={125} s="foco · pausa de 5′ · descanso largo" c={D} size={11} />
     </g>
   ),
+  "factor-area": () => (
+    <g>
+      {/* Modelo de área: (x + 2)(x + 3) = x² + 5x + 6 */}
+      <rect x={70} y={22} width={90} height={90} fill={soft("accent")} stroke={A} />
+      <Txt x={115} y={72} s="x²" c={A} size={16} bold />
+      <rect x={160} y={22} width={45} height={90} fill={soft("sky")} stroke={S} />
+      <Txt x={182} y={72} s="3x" c={S} size={13} bold />
+      <rect x={70} y={112} width={90} height={30} fill={soft("sky")} stroke={S} />
+      <Txt x={115} y={132} s="2x" c={S} size={13} bold />
+      <rect x={160} y={112} width={45} height={30} fill={soft("terra")} stroke={T} />
+      <Txt x={182} y={132} s="6" c={T} size={13} bold />
+      <Txt x={115} y={16} s="x" c={D} size={11} bold />
+      <Txt x={182} y={16} s="+3" c={D} size={11} bold />
+      <Txt x={58} y={72} s="x" c={D} size={11} bold anchor="end" />
+      <Txt x={58} y={132} s="+2" c={D} size={11} bold anchor="end" />
+      <Txt x={262} y={62} s="x² + 5x + 6" c={TX} size={12} bold />
+      <line x1={262} y1={72} x2={262} y2={92} stroke={L} strokeWidth={1.6} markerEnd="url(#g-ar-l)" />
+      <Txt x={262} y={110} s="(x + 2)(x + 3)" c={L} size={12} bold />
+      <Txt x={262} y={128} s="lados del rectángulo" c={D} size={9} />
+    </g>
+  ),
+  "factor-flujo": () => {
+    const box = (x: number, y: number, w: number, label: string, c: string) => (
+      <g>
+        <rect x={x} y={y} width={w} height={24} rx={8} fill={`color-mix(in srgb, ${c} 16%, transparent)`} stroke={c} />
+        <Txt x={x + w / 2} y={y + 16} s={label} c={c} size={9.5} bold />
+      </g>
+    );
+    return (
+      <g>
+        {box(95, 4, 130, "1. ¿Factor común?", A)}
+        <line x1={160} y1={28} x2={160} y2={40} stroke={D} markerEnd="url(#g-ar-d)" />
+        {box(95, 42, 130, "2. ¿Cuántos términos?", S)}
+        <line x1={120} y1={66} x2={52} y2={86} stroke={D} markerEnd="url(#g-ar-d)" />
+        <line x1={160} y1={66} x2={160} y2={86} stroke={D} markerEnd="url(#g-ar-d)" />
+        <line x1={200} y1={66} x2={268} y2={86} stroke={D} markerEnd="url(#g-ar-d)" />
+        {box(4, 88, 96, "2 términos", L)}
+        {box(112, 88, 96, "3 términos", L)}
+        {box(220, 88, 96, "4 términos", L)}
+        <Txt x={52} y={130} s="a² − b²" c={TX} size={9.5} />
+        <Txt x={52} y={144} s="a³ ± b³" c={TX} size={9.5} />
+        <Txt x={160} y={130} s="¿cuadrado perfecto?" c={TX} size={9.5} />
+        <Txt x={160} y={144} s="x²+bx+c · método AC" c={TX} size={9.5} />
+        <Txt x={268} y={130} s="agrupación" c={TX} size={9.5} />
+        <Txt x={160} y={161} s="3. Revisa: ¿algún factor se puede factorizar otra vez?" c={T} size={9.5} bold />
+      </g>
+    );
+  },
+  "factor-cuadrados": () => (
+    <g>
+      {/* a² − b² = (a + b)(a − b) con cuadrados */}
+      <rect x={20} y={20} width={110} height={110} fill={soft("accent")} stroke={A} />
+      <rect x={80} y={80} width={50} height={50} fill="rgb(var(--surface))" stroke={T} strokeDasharray="4 3" />
+      <Txt x={75} y={14} s="a" c={D} size={11} bold />
+      <Txt x={105} y={110} s="b²" c={T} size={12} bold />
+      <Txt x={50} y={60} s="a² − b²" c={A} size={12} bold />
+      <line x1={145} y1={75} x2={180} y2={75} stroke={L} strokeWidth={2} markerEnd="url(#g-ar-l)" />
+      <rect x={190} y={50} width={120} height={50} fill={soft("accent")} stroke={A} />
+      <Txt x={250} y={80} s="(a + b)(a − b)" c={A} size={12} bold />
+      <Txt x={250} y={44} s="a + b" c={D} size={10} bold />
+      <Txt x={250} y={118} s="forma un rectángulo" c={D} size={10} />
+    </g>
+  ),
 };
 
 export function GuideIllustration({ id }: { id: IllustrationId }) {

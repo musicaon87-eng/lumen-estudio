@@ -2,20 +2,25 @@
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import {
   Check,
   Eye,
   FlaskConical,
   Lightbulb,
+  Minus,
   Pause,
   Play,
+  Plus,
   RotateCcw,
+  Sparkles,
   Target,
+  Trophy,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { playChime } from "@/components/Celebrate";
 import { C } from "@/lib/labs/svg";
-import type { LabMarker, TopicLab, V } from "@/lib/labs/types";
+import type { LabMarker, LabVar, TopicLab, V } from "@/lib/labs/types";
 import type { SceneColor } from "@/lib/types";
 
 const PART_COLOR: Record<SceneColor, string> = { ...C };
@@ -41,11 +46,161 @@ const spread = (ms: LabMarker[]) => {
   return out;
 };
 
+/* ------------------------- controles fluidos ------------------------- */
+const decimals = (x: number) => {
+  const s = String(x);
+  const i = s.indexOf(".");
+  return i < 0 ? 0 : s.length - i - 1;
+};
+/** Paso fino para arrastrar: divide el paso original (los valores «redondos» siguen siendo alcanzables). */
+const fineStep = (x: LabVar) => {
+  if (x.options || Number.isInteger(x.step)) return x.step;
+  const span = x.max - x.min;
+  let best = x.step;
+  for (const k of [2, 5, 10]) {
+    const f = x.step / k;
+    if (f >= span / 250 && decimals(Number(f.toFixed(6))) <= 3)
+      best = Number(f.toFixed(6));
+  }
+  return best;
+};
+const snapTo = (x: LabVar, fine: number, val: number) => {
+  const c = Math.min(x.max, Math.max(x.min, val));
+  const k = Math.round((c - x.min) / fine);
+  return Math.round((x.min + k * fine) * 1e6) / 1e6;
+};
+const prefersReduced = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Estilos del deslizador grande (pista coloreada hasta el valor y perilla cómoda para el dedo). */
+const RANGE_CSS = `
+.lab-range{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer;touch-action:pan-y}
+.lab-range:focus-visible{outline:none}
+.lab-range::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--lc) 0 var(--p),rgb(var(--text) / .12) var(--p) 100%)}
+.lab-range::-moz-range-track{height:8px;border-radius:999px;background:rgb(var(--text) / .12)}
+.lab-range::-moz-range-progress{height:8px;border-radius:999px;background:var(--lc)}
+.lab-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:rgb(var(--surface));border:4px solid var(--lc);box-shadow:0 2px 6px rgb(0 0 0 / .22);transition:transform .12s ease}
+.lab-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:rgb(var(--surface));border:4px solid var(--lc);box-shadow:0 2px 6px rgb(0 0 0 / .22)}
+.lab-range:active::-webkit-slider-thumb{transform:scale(1.15)}
+.lab-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgb(var(--accent) / .35)}
+`;
+
+/** Escenarios genéricos si el laboratorio no trae los suyos: mínimo, inicial y máximo. */
+const genericPresets = (lab: TopicLab) => {
+  const nums = lab.vars.filter((x) => !x.options);
+  if (!nums.length) return [];
+  const pick = (fr: number) =>
+    Object.fromEntries(
+      nums.map((x) => [x.key, snapTo(x, x.step, x.min + (x.max - x.min) * fr)]),
+    ) as V;
+  return [
+    { label: "Valores bajos", v: pick(0.15) },
+    {
+      label: "Inicial",
+      v: Object.fromEntries(nums.map((x) => [x.key, x.value])) as V,
+    },
+    { label: "Valores altos", v: pick(0.9) },
+  ];
+};
+
+/** Botón que repite mientras se mantiene presionado (para ajustes finos). */
+function StepButton({
+  onStep,
+  label,
+  children,
+}: {
+  onStep: () => void;
+  label: string;
+  children: React.ReactNode;
+}) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stop = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const start = () => {
+    onStep();
+    let delay = 380;
+    const again = () => {
+      onStep();
+      delay = Math.max(60, delay * 0.8);
+      timer.current = setTimeout(again, delay);
+    };
+    timer.current = setTimeout(again, delay);
+  };
+  useEffect(() => stop, []);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        start();
+      }}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onStep();
+        }
+      }}
+      className="grid h-9 w-9 shrink-0 select-none place-items-center rounded-xl border border-line bg-surface text-parchment-dim transition hover:text-parchment active:scale-95"
+    >
+      {children}
+    </button>
+  );
+}
+
 /** Laboratorio interactivo: mueve los valores y la fórmula, el gráfico y el resultado cambian en vivo. */
 export function LabPlayer({ lab }: { lab: TopicLab }) {
   const initial = () =>
     Object.fromEntries(lab.vars.map((x) => [x.key, x.value])) as V;
+  // target = lo que marcan los controles; v = lo que se dibuja (se desliza suavemente hacia target).
+  const [target, setTarget] = useState<V>(initial);
   const [v, setV] = useState<V>(initial);
+  const vRef = useRef<V>(v);
+  const fine = useMemo(
+    () => Object.fromEntries(lab.vars.map((x) => [x.key, fineStep(x)])) as V,
+    [lab],
+  );
+  const smoothKeys = useMemo(
+    () =>
+      lab.vars
+        .filter(
+          (x) =>
+            !x.options &&
+            (!Number.isInteger(x.step) || lab.smooth?.includes(x.key)),
+        )
+        .map((x) => x.key),
+    [lab],
+  );
+  useEffect(() => {
+    const reduced = prefersReduced();
+    let id = 0;
+    const step = () => {
+      const cur = vRef.current;
+      const next: V = { ...target };
+      let moving = false;
+      if (!reduced) {
+        for (const k of smoothKeys) {
+          const x = lab.vars.find((y) => y.key === k)!;
+          const d = target[k] - cur[k];
+          if (Math.abs(d) > (x.max - x.min) / 4000) {
+            next[k] = cur[k] + d * 0.3;
+            moving = true;
+          }
+        }
+      }
+      vRef.current = next;
+      setV(next);
+      if (moving) id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(id);
+  }, [target, smoothKeys, lab]);
   const [t, setT] = useState(lab.animate ? 0 : 1);
   const [playing, setPlaying] = useState(false);
   const raf = useRef<number | null>(null);
@@ -68,9 +223,15 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
   }, [playing]);
 
   const set = (k: string, val: number) => {
-    setV((o) => ({ ...o, [k]: val }));
+    setTarget((o) => (o[k] === val ? o : { ...o, [k]: val }));
     if (lab.animate && !playing) setT(0);
   };
+  const apply = (vals: Partial<V>) => {
+    setTarget((o) => ({ ...o, ...(vals as V) }));
+    if (lab.animate && !playing) setT(0);
+  };
+  const [editing, setEditing] = useState<string | null>(null);
+  const drawing = useMemo(() => lab.render(v, t), [lab, v, t]);
 
   const parts = lab.formula(v);
   const outputs = lab.outputs?.(v) ?? [];
@@ -79,7 +240,7 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
   const challenges = lab.challenges ?? [];
   const met = challenges.map((ch) => {
     try {
-      return ch.check(v);
+      return ch.check(target);
     } catch {
       return false;
     }
@@ -98,7 +259,7 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [met.join()]);
-  const keyLine = lab.key?.(v) ?? lab.insight?.(v);
+  const keyLine = lab.key?.(target) ?? lab.insight?.(target);
   const colorOf = (c?: SceneColor) => (c ? PART_COLOR[c] : undefined);
 
   return (
@@ -168,7 +329,7 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
             </pattern>
           </defs>
           <rect width="320" height="180" fill="url(#lab-grid)" />
-          {lab.render(v, t)}
+          {drawing}
           {markers.map((m, i) => (
             <g key={i} className="lab-marker" pointerEvents="none">
               <circle
@@ -236,26 +397,77 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
           </div>
         )}
         {markers.length > 0 && (
-          <ol
-            className="space-y-1 border-t border-line bg-surface px-4 py-2.5 text-[0.8rem] leading-snug"
-            aria-label="Qué muestra el gráfico"
-          >
-            {markers.map((m, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span
-                  className="mt-px grid h-[1.1rem] w-[1.1rem] shrink-0 place-items-center rounded-full text-[0.65rem] font-bold"
-                  style={{
-                    background: PART_COLOR[m.c ?? "text"],
-                    color: "rgb(var(--surface))",
-                  }}
-                >
-                  {i + 1}
-                </span>
-                <span className="text-parchment">{m.text}</span>
+          <div className="border-t border-line bg-surface px-3 py-3">
+            <motion.ol
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mx-auto max-w-xl space-y-1.5 rounded-2xl border-2 border-lavender/60 bg-lavender-soft/50 px-4 py-3 text-[0.9rem] leading-snug"
+              aria-label="Qué muestra el gráfico"
+            >
+              <li className="mb-1 flex items-center justify-center gap-1.5 text-center text-xs font-bold uppercase tracking-wide text-lavender-deep">
+                <Eye size={14} /> Qué estás viendo
               </li>
-            ))}
-          </ol>
+              {markers.map((m, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span
+                    className="mt-px grid h-[1.3rem] w-[1.3rem] shrink-0 place-items-center rounded-full text-[0.72rem] font-bold"
+                    style={{
+                      background: PART_COLOR[m.c ?? "text"],
+                      color: "rgb(var(--surface))",
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="text-parchment">{m.text}</span>
+                </li>
+              ))}
+            </motion.ol>
+          </div>
         )}
+      </div>
+
+      {/* Reto logrado: aviso centrado, nunca encima del dibujo */}
+      <AnimatePresence>
+        {burst !== null && (
+          <motion.div
+            key="burst"
+            initial={{ opacity: 0, scale: 0.9, height: 0 }}
+            animate={{ opacity: 1, scale: 1, height: "auto" }}
+            exit={{ opacity: 0, scale: 0.95, height: 0 }}
+            className="overflow-hidden bg-surface px-3"
+          >
+            <div
+              className="mx-auto my-3 flex max-w-xl items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-center font-semibold text-on-accent shadow-glow"
+              role="status"
+            >
+              <Trophy size={18} /> ¡Reto logrado! {challenges[burst]?.text}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Lo importante: explicación centrada y destacada */}
+      <div className="border-t border-line bg-surface px-3 py-3">
+        <motion.div
+          key={keyLine ?? lab.hint}
+          initial={{ opacity: 0.55, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.25 }}
+          className="lab-key mx-auto flex max-w-xl flex-col items-center gap-2 rounded-2xl border-2 border-accent/50 px-4 py-3.5 text-center"
+          style={{
+            background:
+              "linear-gradient(135deg, rgb(var(--accent-soft)), rgb(var(--surface)))",
+          }}
+          aria-live="polite"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-on-accent">
+            {keyLine ? <Lightbulb size={13} /> : <Sparkles size={13} />}{" "}
+            {keyLine ? "Lo importante" : "Pruébalo"}
+          </span>
+          <p className="text-[1.02rem] font-medium leading-snug text-parchment sm:text-lg">
+            {keyLine ?? lab.hint}
+          </p>
+        </motion.div>
       </div>
 
       {/* Fórmula con los valores sustituidos */}
@@ -289,79 +501,179 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
       </div>
 
       {/* Controles */}
-      <div className="space-y-4 px-5 py-4">
-        {lab.vars.map((x) => (
-          <div key={x.key}>
-            <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-              <span className="inline-flex items-center gap-1.5 text-parchment-dim">
-                {x.c && (
+      <style>{RANGE_CSS}</style>
+      <div className="space-y-5 px-5 py-4">
+        {lab.vars.map((x) => {
+          const f = fine[x.key];
+          const val = target[x.key];
+          const color = colorOf(x.c) ?? "rgb(var(--accent))";
+          const pct = ((val - x.min) / (x.max - x.min || 1)) * 100;
+          const shown = x.options
+            ? x.options[val]
+            : `${val.toLocaleString("es", { maximumFractionDigits: decimals(f) })}${x.unit ? ` ${x.unit}` : ""}`;
+          return (
+            <div key={x.key}>
+              <div className="mb-1 flex items-center justify-between gap-3 text-sm">
+                <span className="inline-flex items-center gap-1.5 text-parchment-dim">
+                  {x.c && (
+                    <span
+                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ background: colorOf(x.c) }}
+                      aria-hidden
+                    />
+                  )}
                   <span
-                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ background: colorOf(x.c) }}
-                    aria-hidden
-                  />
-                )}
-                <span
-                  style={{ color: colorOf(x.c) }}
-                  className={clsx(x.c && "font-medium")}
-                >
-                  {x.label}
+                    style={{ color: colorOf(x.c) }}
+                    className={clsx(x.c && "font-medium")}
+                  >
+                    {x.label}
+                  </span>
                 </span>
-              </span>
-              <span
-                className="font-mono text-base font-semibold"
-                style={{ color: colorOf(x.c) ?? "rgb(var(--accent-deep))" }}
-              >
-                {x.options
-                  ? x.options[v[x.key]]
-                  : `${v[x.key].toLocaleString("es", { maximumFractionDigits: 3 })}${x.unit ? ` ${x.unit}` : ""}`}
-              </span>
-            </div>
-            {x.options && x.options.length <= 5 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {x.options.map((o, i) => (
+                {!x.options && editing === x.key ? (
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    autoFocus
+                    defaultValue={val}
+                    min={x.min}
+                    max={x.max}
+                    step={f}
+                    aria-label={`Escribe ${x.label}`}
+                    className="w-28 rounded-lg border border-accent bg-surface px-2 py-1 text-right font-mono text-base font-semibold"
+                    onBlur={(e) => {
+                      const n = Number(e.currentTarget.value.replace(",", "."));
+                      if (Number.isFinite(n)) set(x.key, snapTo(x, f, n));
+                      setEditing(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.currentTarget.blur();
+                      if (e.key === "Escape") setEditing(null);
+                    }}
+                  />
+                ) : (
                   <button
-                    key={o}
-                    onClick={() => set(x.key, i)}
-                    aria-pressed={v[x.key] === i}
-                    className={clsx(
-                      "rounded-full border px-3 py-1.5 text-sm transition",
-                      v[x.key] === i
-                        ? x.c
-                          ? "font-semibold"
-                          : "border-accent bg-accent-soft text-accent-deep"
-                        : "border-line text-parchment-dim",
-                    )}
-                    style={
-                      v[x.key] === i && x.c
-                        ? {
-                            borderColor: colorOf(x.c),
-                            color: colorOf(x.c),
-                            background: "rgb(var(--surface))",
-                            boxShadow: `inset 0 0 0 1px ${colorOf(x.c)}`,
-                          }
-                        : undefined
+                    type="button"
+                    disabled={!!x.options}
+                    onClick={() => setEditing(x.key)}
+                    title={
+                      x.options
+                        ? undefined
+                        : "Toca para escribir un valor exacto"
+                    }
+                    className="lab-value rounded-lg px-1.5 py-0.5 font-mono text-base font-semibold tabular-nums transition enabled:hover:bg-ink"
+                    style={{ color: colorOf(x.c) ?? "rgb(var(--accent-deep))" }}
+                  >
+                    {shown}
+                  </button>
+                )}
+              </div>
+              {x.options && x.options.length <= 5 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {x.options.map((o, i) => (
+                    <button
+                      key={o}
+                      onClick={() => set(x.key, i)}
+                      aria-pressed={val === i}
+                      className={clsx(
+                        "rounded-full border px-3 py-1.5 text-sm transition",
+                        val === i
+                          ? x.c
+                            ? "font-semibold"
+                            : "border-accent bg-accent-soft text-accent-deep"
+                          : "border-line text-parchment-dim",
+                      )}
+                      style={
+                        val === i && x.c
+                          ? {
+                              borderColor: colorOf(x.c),
+                              color: colorOf(x.c),
+                              background: "rgb(var(--surface))",
+                              boxShadow: `inset 0 0 0 1px ${colorOf(x.c)}`,
+                            }
+                          : undefined
+                      }
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <StepButton
+                    label={`Bajar ${x.label}`}
+                    onStep={() =>
+                      setTarget((o) => ({
+                        ...o,
+                        [x.key]: snapTo(x, f, o[x.key] - f),
+                      }))
                     }
                   >
-                    {o}
+                    <Minus size={15} />
+                  </StepButton>
+                  <input
+                    type="range"
+                    className="lab-range flex-1"
+                    style={{
+                      ["--lc" as string]: color,
+                      ["--p" as string]: `${pct}%`,
+                    }}
+                    min={x.min}
+                    max={x.max}
+                    step={f}
+                    value={val}
+                    onChange={(e) =>
+                      set(x.key, snapTo(x, f, Number(e.target.value)))
+                    }
+                    aria-label={x.label}
+                    aria-valuetext={shown}
+                  />
+                  <StepButton
+                    label={`Subir ${x.label}`}
+                    onStep={() =>
+                      setTarget((o) => ({
+                        ...o,
+                        [x.key]: snapTo(x, f, o[x.key] + f),
+                      }))
+                    }
+                  >
+                    <Plus size={15} />
+                  </StepButton>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {/* Escenarios rápidos con valores distintos */}
+        {(lab.presets ?? genericPresets(lab)).length > 0 && (
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-parchment-dim">
+              Prueba con:
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {(lab.presets ?? genericPresets(lab)).map((pr) => {
+                const on = Object.entries(pr.v).every(
+                  ([k, n]) => target[k] === n,
+                );
+                return (
+                  <button
+                    key={pr.label}
+                    type="button"
+                    onClick={() => apply(pr.v)}
+                    aria-pressed={on}
+                    className={clsx(
+                      "lab-preset rounded-lg border px-2.5 py-1.5 text-[0.82rem] font-medium transition active:scale-95",
+                      on
+                        ? "border-accent bg-accent text-on-accent"
+                        : "border-line bg-surface text-parchment hover:border-accent/60",
+                    )}
+                  >
+                    {pr.label}
                   </button>
-                ))}
-              </div>
-            ) : (
-              <input
-                type="range"
-                className="w-full"
-                style={x.c ? { accentColor: colorOf(x.c) } : undefined}
-                min={x.min}
-                max={x.max}
-                step={x.step}
-                value={v[x.key]}
-                onChange={(e) => set(x.key, Number(e.target.value))}
-                aria-label={x.label}
-              />
-            )}
+                );
+              })}
+            </div>
           </div>
-        ))}
+        )}
       </div>
 
       {outputs.length > 0 && (
@@ -429,9 +741,7 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
                         {ch.solution && (
                           <button
                             className="lab-solve font-semibold text-accent-deep underline-offset-2 hover:underline"
-                            onClick={() =>
-                              setV((o) => ({ ...o, ...(ch.solution as V) }))
-                            }
+                            onClick={() => apply(ch.solution as V)}
                           >
                             Ver una solución
                           </button>
@@ -446,20 +756,13 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
         </div>
       )}
 
-      <div className="flex items-start justify-between gap-3 border-t border-line px-5 py-3">
-        {keyLine ? (
-          <p className="text-sm leading-relaxed text-parchment/90">
-            <span className="mr-1 inline-flex items-center gap-1 font-semibold text-accent-deep">
-              <Lightbulb size={14} /> Lo importante:
-            </span>
-            {keyLine}
-          </p>
-        ) : (
-          <p className="text-sm text-parchment-dim">{lab.hint}</p>
-        )}
+      <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+        <p className="text-xs text-parchment-dim">
+          {keyLine ? lab.hint : "Mueve los controles y mira qué cambia."}
+        </p>
         <button
           onClick={() => {
-            setV(initial());
+            setTarget(initial());
             setPlaying(false);
             setT(lab.animate ? 0 : 1);
           }}

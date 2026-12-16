@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { Sheet } from "@/components/Sheet";
 import { PdfView } from "@/components/library/PdfView";
 import { GuideCards } from "@/components/guias/GuideCards";
+import { InglesCard } from "@/components/ingles/InglesCard";
 import { Button } from "@/components/ui";
 import { OPEN_BOOKS } from "@/lib/data/books";
 import { getSubject } from "@/lib/data/subjects";
@@ -125,6 +126,8 @@ export default function Biblioteca() {
       </header>
 
       <GuideCards />
+
+      <InglesCard />
 
       <h2 className="-mb-2 font-serif text-2xl">Mis libros y apuntes</h2>
 

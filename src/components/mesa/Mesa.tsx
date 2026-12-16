@@ -7,12 +7,9 @@ import {
   Check,
   ChevronDown,
   ListChecks,
-  ChevronLeft,
-  ChevronRight,
   Circle,
   Download,
   Eraser,
-  Eye,
   Film,
   Grid3x3,
   Hand,
@@ -20,7 +17,6 @@ import {
   Redo2,
   Ruler,
   Slash,
-  Sparkles,
   Spline,
   Square,
   Trash,
@@ -31,7 +27,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Confetti, playChime } from "@/components/Celebrate";
-import { arcFrom, describe, dist, evaluateTargets, fmt, hitTest, offsetFrom, snap, snapPoints, type SnapKind } from "@/lib/mesa/geometry";
+import { arcFrom, describe, dist, evaluateTargets, fmt, hitTest, offsetFrom, snap, snapPoints } from "@/lib/mesa/geometry";
+import { nearMiss } from "@/lib/mesa/feedback";
+import { TRAY, defaultPlacement, edgeSnap, type Instrument, type InstrumentKind, type TrayKind } from "@/lib/mesa/instruments";
 import { EXERCISES, EXERCISE_FOR_DRAWING, getExercise } from "@/lib/mesa/exercises";
 import { downloadPNG, downloadSVG } from "@/lib/mesa/export";
 import { loadSheet, newId, saveSheet } from "@/lib/mesa/storage";
@@ -44,12 +42,15 @@ import { PAPER } from "./paper";
 import { todayLabel } from "./TitleBlock";
 import { ShapeView } from "./ShapeView";
 import { SheetBackground } from "./SheetBackground";
+import { StepNotes } from "./StepNotes";
+import { Instruments } from "./tools/Instruments";
+import { Tray } from "./tools/Tray";
 
 const TOOLS: { id: Tool; label: string; icon: typeof Slash; needs: number; hint: string }[] = [
   { id: "select", label: "Seleccionar", icon: MousePointer2, needs: 0, hint: "Toca una figura para ver sus medidas, cambiar su tipo de línea o borrarla." },
-  { id: "line", label: "Línea", icon: Slash, needs: 2, hint: "Regla: toca el punto inicial y luego el final (o arrastra)." },
+  { id: "line", label: "Portaminas", icon: Slash, needs: 2, hint: "Toca el punto inicial y luego el final (o arrastra). Cerca del borde de la regla o de las escuadras, el trazo se apoya en él y mide en mm enteros." },
   { id: "rect", label: "Rectángulo", icon: Square, needs: 2, hint: "Toca una esquina y luego la esquina opuesta." },
-  { id: "circle", label: "Compás", icon: Circle, needs: 2, hint: "Pincha el centro y abre el compás hasta el radio." },
+  { id: "circle", label: "Círculo", icon: Circle, needs: 2, hint: "Atajo: toca el centro y luego el radio. Para trabajar como en la vida real, saca el compás del estuche." },
   { id: "arc", label: "Arco", icon: Spline, needs: 3, hint: "Centro, luego inicio del arco y luego su final." },
   { id: "dim", label: "Cota", icon: Ruler, needs: 3, hint: "Toca los dos puntos a medir y luego dónde colocar la línea de cota." },
   { id: "erase", label: "Goma", icon: Eraser, needs: 0, hint: "Toca una figura para borrarla." },
@@ -125,7 +126,7 @@ export function Mesa() {
   const [zoom, setZoom] = useState(1);
   const [pending, setPending] = useState<Pt[]>([]);
   const pendingRef = useRef<Pt[]>([]);
-  const [hover, setHover] = useState<{ p: Pt; kind: SnapKind } | null>(null);
+  const [hover, setHover] = useState<{ p: Pt; kind: string } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [howKey, setHowKey] = useState(0);
@@ -133,8 +134,12 @@ export function Mesa() {
   const [burst, setBurst] = useState(0);
   const [picker, setPicker] = useState(false);
   const [realOpen, setRealOpen] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
   const [date, setDate] = useState<string | undefined>(undefined);
+  const [instruments, setInstruments] = useState<Instrument[]>([]);
+  const [selInst, setSelInst] = useState<string | null>(null);
+  const [instReadout, setInstReadout] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [mmPerPx, setMmPerPx] = useState(0.5);
   const userName = useApp((st) => st.user?.name);
   useEffect(() => setDate(todayLabel()), []);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -168,6 +173,14 @@ export function Mesa() {
     setPending([]);
     pendingRef.current = [];
     setSelectedId(null);
+    setSelInst(null);
+    setFeedback(null);
+    try {
+      const all = JSON.parse(localStorage.getItem("lumen-mesa-instrumentos") || "{}") as Record<string, Instrument[]>;
+      setInstruments(Array.isArray(all[exId]) ? all[exId] : []);
+    } catch {
+      setInstruments([]);
+    }
     setLoaded(true);
     try {
       localStorage.setItem("lumen-mesa-ejercicio", exId);
@@ -179,6 +192,33 @@ export function Mesa() {
   useEffect(() => {
     if (loaded) saveSheet(exId, { elements, step: stepIdx });
   }, [elements, stepIdx, exId, loaded]);
+
+  // posición de los instrumentos (por ejercicio)
+  const saveInstruments = useCallback(
+    (list: Instrument[]) => {
+      try {
+        const all = JSON.parse(localStorage.getItem("lumen-mesa-instrumentos") || "{}") as Record<string, Instrument[]>;
+        all[exId] = list;
+        localStorage.setItem("lumen-mesa-instrumentos", JSON.stringify(all));
+      } catch {
+        /* sin almacenamiento */
+      }
+    },
+    [exId],
+  );
+
+  // milímetros por píxel en pantalla (para asas tocables y radios de enganche)
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const upd = () => setMmPerPx(SHEET.w / Math.max(1, svg.getBoundingClientRect().width));
+    upd();
+    const ro = new ResizeObserver(upd);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, [zoom]);
+
+  useEffect(() => setFeedback(null), [stepIdx, exId]);
 
   // Herramienta y tipo de línea sugeridos por el paso
   useEffect(() => {
@@ -220,7 +260,7 @@ export function Mesa() {
 
   /* --------------------------------------------- snapping */
   const elPoints = useMemo(() => snapPoints(elements), [elements]);
-  const guidePoints = useMemo(() => (step && showGuide ? snapPoints(step.targets).map((x) => ({ p: x.p, kind: "guía" as SnapKind })) : []), [step, showGuide]);
+  const guidePoints = useMemo(() => (step && showGuide ? snapPoints(step.targets).map((x) => ({ p: x.p, kind: "guía" as const })) : []), [step, showGuide]);
 
   const toMm = (clientX: number, clientY: number): Pt | null => {
     const svg = svgRef.current;
@@ -231,9 +271,32 @@ export function Mesa() {
   };
   const pxPerMm = () => (svgRef.current?.getBoundingClientRect().width ?? 600) / SHEET.w;
 
-  const snapAt = (raw: Pt) => {
+  const snapAt = (raw: Pt): { p: Pt; kind: string } => {
     const from = (tool === "line" || tool === "dim") && pendingRef.current.length === 1 ? pendingRef.current[0] : null;
-    return snap(raw, { points: elPoints, guide: guidePoints, radius: 14 / pxPerMm(), grid: grid ? 5 : null, from, escuadra });
+    const radius = 14 / pxPerMm();
+    // 1) puntos notables (extremos, centros, intersecciones, guía)
+    const hit = snap(raw, { points: elPoints, guide: guidePoints, radius, grid: null, from: null, escuadra: false });
+    if (hit.kind !== "libre") return hit;
+    if ((tool === "line" || tool === "dim") && instruments.length) {
+      // 2) transportador: desde su centro, ángulos de grado en grado
+      const prot = from ? instruments.find((i) => i.kind === "transportador" && dist(from, { x: i.x, y: i.y }) < 1.5) : null;
+      if (prot && from) {
+        const DEG = 180 / Math.PI;
+        const phi = Math.round(-(Math.atan2(raw.y - from.y, raw.x - from.x) * DEG - prot.rot));
+        const a = ((prot.rot - phi) * Math.PI) / 180;
+        const L = Math.round(dist(from, raw));
+        return { p: { x: from.x + L * Math.cos(a), y: from.y + L * Math.sin(a) }, kind: `transportador ${((phi % 360) + 360) % 360}°` };
+      }
+      // 3) borde de la regla / escuadra / cartabón: el portaminas se apoya en él
+      const e = edgeSnap(raw, instruments, Math.max(2.5, 16 / pxPerMm()), from);
+      if (e) return { p: e.p, kind: e.len !== undefined ? `${e.label} · ${e.len} mm` : e.label };
+    }
+    return snap(raw, { points: [], guide: [], radius: 0, grid: grid ? 5 : null, from, escuadra });
+  };
+  /** aguja del compás: se engancha a centros, intersecciones y puntos de la guía */
+  const snapNeedle = (p: Pt) => {
+    const hit = snap(p, { points: elPoints, guide: guidePoints, radius: 12 / pxPerMm(), grid: null, from: null, escuadra: false });
+    return hit.kind === "libre" ? p : hit.p;
   };
 
   /* --------------------------------------------- puntero */
@@ -243,7 +306,10 @@ export function Mesa() {
       const shape = build(tool, pts, style);
       pendingRef.current = [];
       setPending([]);
-      if (shape) commit([...elements, { ...shape, id: newId() } as MEl]);
+      if (shape) {
+        commit([...elements, { ...shape, id: newId() } as MEl]);
+        if (step) setFeedback(nearMiss(shape, step.targets, results));
+      }
     } else {
       pendingRef.current = pts;
       setPending(pts);
@@ -373,83 +439,68 @@ export function Mesa() {
   const sheetNo = EXERCISES.findIndex((e) => e.id === exId) + 1;
   const okCount = results.filter((r) => r === "ok").length;
 
-  /* Panel del paso (se pliega en móvil, fijo al costado en escritorio) */
-  const stepPanel =
-    ex.steps.length === 0 ? (
-      <div className="card p-4 text-sm text-parchment-dim">
-        <p className="font-serif text-lg text-parchment">Hoja libre</p>
-        <p className="mt-1">Dibuja lo que quieras con todas las herramientas. Tu lámina se guarda sola en este dispositivo.</p>
-      </div>
-    ) : finished ? (
-      <div className="card space-y-3 p-4">
-        <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
-            <Check size={20} />
-          </span>
-          <div className="min-w-0">
-            <p className="font-serif text-xl leading-tight">¡{ex.title} terminado!</p>
-            <p className="text-sm text-parchment-dim">Mira tu lámina trazo a trazo o compárala con la pieza real.</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => setReplay(true)} className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent">
-            <Film size={16} /> Ver paso a paso
+  /* --------------------------------------------- estuche */
+  const placedKinds = useMemo(() => new Set<TrayKind>(instruments.map((i) => i.kind)), [instruments]);
+  const activeTray: TrayKind | null = tool === "line" ? "portaminas" : tool === "erase" ? "goma" : null;
+  const setInst = (list: Instrument[], save = true) => {
+    setInstruments(list);
+    if (save) saveInstruments(list);
+  };
+  const pickTray = (k: TrayKind, toggle = true) => {
+    if (k === "portaminas") return setTool("line");
+    if (k === "goma") return setTool("erase");
+    const kind = k as InstrumentKind;
+    const existing = instruments.find((i) => i.kind === kind);
+    if (existing) {
+      if (!toggle) return setSelInst(existing.id);
+      setInst(instruments.filter((i) => i.id !== existing.id));
+      if (selInst === existing.id) setSelInst(null);
+      return;
+    }
+    const ins: Instrument = { id: newId(), ...defaultPlacement(kind) };
+    setInst([...instruments, ins]);
+    setSelInst(ins.id);
+  };
+  const selectedInst = instruments.find((i) => i.id === selInst) ?? null;
+  const updInst = (ins: Instrument) => setInst(instruments.map((x) => (x.id === ins.id ? ins : x)));
+
+  const finishedSlot = (
+    <div className="space-y-3">
+      <p className="text-sm text-parchment-dim">Mira tu lámina trazo a trazo o compárala con la pieza real.</p>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => setReplay(true)} className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent">
+          <Film size={16} /> Ver paso a paso
+        </button>
+        {real && (
+          <button onClick={() => setRealOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm">
+            <Box size={16} /> Pieza real
           </button>
-          {real && (
-            <button onClick={() => setRealOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm">
-              <Box size={16} /> Pieza real
-            </button>
-          )}
-          <button onClick={resetSheet} className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm">
-            Repetir
-          </button>
-        </div>
+        )}
+        <button onClick={resetSheet} className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm">
+          Repetir
+        </button>
       </div>
-    ) : (
-      step && (
-        <div className="card p-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="eyebrow">
-              Paso {stepIdx + 1} de {ex.steps.length}
-            </p>
-            <div className="flex gap-1">
-              <button onClick={() => setStepIdx((i) => Math.max(0, i - 1))} disabled={stepIdx === 0} className="grid h-8 w-8 place-items-center rounded-full border border-line disabled:opacity-30" aria-label="Paso anterior">
-                <ChevronLeft size={16} />
-              </button>
-              <button onClick={() => setStepIdx((i) => Math.min(ex.steps.length, i + 1))} className="grid h-8 w-8 place-items-center rounded-full border border-line" aria-label="Saltar paso">
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-          <p className="mt-1 font-serif text-xl leading-tight">{step.title}</p>
-          <p className="mt-1 text-[0.95rem] leading-relaxed text-parchment/90">{step.text}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-soft px-2.5 py-1 font-medium text-sky-deep">
-              {(() => {
-                const I = TOOL[step.tool].icon;
-                return <I size={13} />;
-              })()}
-              {TOOL[step.tool].label}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-soft px-2.5 py-1 font-medium text-lavender-deep">
-              <StyleSample s={step.style} /> {STYLE_INFO[step.style].name}
-            </span>
-            <span className="ml-auto text-parchment-dim">
-              {okCount}/{results.length} trazos
-            </span>
-          </div>
-          {styleIssue && <p className="mt-3 rounded-xl bg-terra-soft px-3 py-2 text-sm text-terra-deep">La forma está bien, pero revisa el tipo de línea: este paso pide «{STYLE_INFO[step.style].name}». Selecciona la figura y cambia su tipo.</p>}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button onClick={() => setHowKey((k) => k + 1)} className="inline-flex h-10 items-center gap-2 rounded-full border border-accent/50 bg-accent-soft px-4 text-sm font-medium text-accent-deep">
-              <Sparkles size={15} /> Ver cómo se hace
-            </button>
-            <button onClick={() => setShowGuide((g) => !g)} className={clsx("inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm", showGuide ? "border-line text-parchment" : "border-line text-parchment-faint")}>
-              <Eye size={15} /> {showGuide ? "Ocultar guía" : "Mostrar guía"}
-            </button>
-          </div>
-        </div>
-      )
-    );
+    </div>
+  );
+
+  const notesProps = {
+    ex,
+    stepIdx,
+    finished,
+    okCount,
+    total: results.length,
+    styleIssue,
+    feedback,
+    placed: placedKinds,
+    onPlace: (k: TrayKind) => pickTray(k, false),
+    onHow: () => setHowKey((k) => k + 1),
+    showGuide,
+    onToggleGuide: () => setShowGuide((g) => !g),
+    onPrev: () => setStepIdx((i) => Math.max(0, i - 1)),
+    onNext: () => setStepIdx((i) => Math.min(ex.steps.length, i + 1)),
+    onGoto: (i: number) => setStepIdx(i),
+    finishedSlot,
+  };
 
   return (
     <div className="md:grid md:grid-cols-[minmax(0,1fr)_300px] md:items-start md:gap-5">
@@ -468,31 +519,6 @@ export function Mesa() {
             </button>
           )}
         </div>
-
-        {/* Resumen plegable del paso (móvil) */}
-        {ex.steps.length > 0 && (
-          <div className="md:hidden">
-            <button onClick={() => setPanelOpen((o) => !o)} className="flex w-full items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2 text-left" aria-expanded={panelOpen}>
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent-deep">{finished ? <Check size={14} /> : stepIdx + 1}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{finished ? "¡Ejercicio terminado!" : `Paso ${stepIdx + 1} de ${ex.steps.length} · ${step?.title}`}</span>
-                <span className="mt-1 flex gap-0.5">
-                  {ex.steps.map((_, i) => (
-                    <span key={i} className="h-1 flex-1 rounded-full" style={{ background: i < stepIdx ? "rgb(var(--accent))" : i === stepIdx ? "rgb(var(--accent) / 0.45)" : "rgb(var(--text) / 0.1)" }} />
-                  ))}
-                </span>
-              </span>
-              <ChevronDown size={18} className={clsx("shrink-0 text-parchment-dim transition", panelOpen && "rotate-180")} />
-            </button>
-            <AnimatePresence initial={false}>
-              {panelOpen && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pt-2">
-                  {stepPanel}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
 
         {/* Hoja (lámina) */}
         <div className="relative overflow-hidden rounded-2xl bg-[#CFC6B6] p-1.5 shadow-soft dark:bg-[#3A3530]">
@@ -530,6 +556,37 @@ export function Mesa() {
                 </g>
               )}
 
+              {/* instrumentos físicos */}
+              <Instruments
+                items={instruments}
+                onChange={(list) => setInst(list, false)}
+                onCommit={(list) => saveInstruments(list)}
+                toMm={toMm}
+                mmPerPx={mmPerPx}
+                snapPoint={snapNeedle}
+                onArc={(shape) => {
+                  commit([...elements, { ...shape, id: newId() } as MEl]);
+                  if (step) setFeedback(nearMiss(shape, step.targets, results));
+                }}
+                arcStyle={step && (step.tool === "circle" || step.tool === "arc") ? step.style : style}
+                onReadout={setInstReadout}
+                selectedId={selInst}
+                onSelect={setSelInst}
+                onTapThrough={(raw) => {
+                  if (tool === "pan") return;
+                  if (tool === "select" || tool === "erase") {
+                    const hit = hitTest(elements, raw, 12 / pxPerMm());
+                    if (tool === "erase") {
+                      if (hit) commit(elements.filter((x) => x.id !== hit.id));
+                    } else setSelectedId(hit?.id ?? null);
+                    return;
+                  }
+                  const sp = snapAt(raw);
+                  setHover(sp);
+                  addPoint(sp.p);
+                }}
+              />
+
               {/* vista previa */}
               {partial && <ShapeView s={partial} color={PAPER.guide} opacity={0.6} guide />}
               {preview && <ShapeView s={preview} color={PAPER.guide} />}
@@ -556,7 +613,7 @@ export function Mesa() {
           </div>
 
           {/* lectura de medidas */}
-          {live && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#FBF8F1]/95 px-3 py-1 font-mono text-xs font-semibold text-[#3F7A66] shadow-soft">{live}</span>}
+          {(instReadout ?? live) && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#FBF8F1]/95 px-3 py-1 font-mono text-xs font-semibold text-[#3F7A66] shadow-soft">{instReadout ?? live}</span>}
           {/* deshacer / rehacer a mano */}
           <div className="absolute right-3 top-3 flex gap-1">
             <button onClick={undo} disabled={!past.length && !pending.length} className="grid h-8 w-8 place-items-center rounded-full bg-[#FBF8F1]/95 text-[#2B2D33] shadow-soft disabled:opacity-35" aria-label="Deshacer">
@@ -576,6 +633,37 @@ export function Mesa() {
             )}
           </AnimatePresence>
         </div>
+
+        {/* Nota del paso (móvil): plegada justo bajo la hoja, sin taparla */}
+        <div className="md:hidden">
+          <StepNotes {...notesProps} compact />
+        </div>
+
+        {/* Instrumento seleccionado */}
+        {selectedInst && (
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-accent/40 bg-accent-soft/50 px-2.5 py-1.5 text-xs">
+            <span className="mr-auto font-semibold text-accent-deep">
+              {TRAY[selectedInst.kind].name}
+              <span className="ml-1.5 font-normal text-parchment-dim">{selectedInst.kind === "compas" ? `abertura ${fmt(selectedInst.open ?? 30)} mm` : `giro ${fmt(((selectedInst.rot % 360) + 360) % 360)}°`}</span>
+            </span>
+            {selectedInst.kind !== "compas" && (
+              <>
+                <button onClick={() => updInst({ ...selectedInst, rot: selectedInst.rot - 90 })} className="h-8 rounded-full border border-line bg-surface px-2.5">
+                  Girar 90°
+                </button>
+                <button onClick={() => updInst({ ...selectedInst, locked: !selectedInst.locked })} aria-pressed={!!selectedInst.locked} className={clsx("h-8 rounded-full border px-2.5", selectedInst.locked ? "border-accent bg-accent text-on-accent" : "border-line bg-surface")}>
+                  {selectedInst.locked ? "Fijada (toca ⟳ para soltar)" : "Fijar con la mano"}
+                </button>
+              </>
+            )}
+            <button onClick={() => pickTray(selectedInst.kind)} className="h-8 rounded-full border border-line bg-surface px-2.5">
+              Guardar en el estuche
+            </button>
+          </div>
+        )}
+
+        {/* Estuche */}
+        <Tray needed={ex.tools} placed={placedKinds} active={activeTray} onPick={(k) => pickTray(k)} />
 
         {/* Herramientas (justo bajo la hoja) */}
         <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1">
@@ -613,6 +701,7 @@ export function Mesa() {
           ))}
         </div>
         <p className="px-1 text-xs leading-snug text-parchment-dim">{selected ? describe(selected) : TOOL[tool].hint}</p>
+
 
         {/* Figura seleccionada */}
         {selected && (
@@ -663,7 +752,7 @@ export function Mesa() {
 
       {/* Panel lateral (escritorio) */}
       <aside className="hidden space-y-3 md:sticky md:top-20 md:block">
-        {stepPanel}
+        <StepNotes {...notesProps} />
         {real && finished && <RealPieceCard id={real} />}
       </aside>
 

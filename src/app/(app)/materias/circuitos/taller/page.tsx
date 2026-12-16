@@ -1,13 +1,16 @@
 "use client";
 
-import { ArrowLeft, CircuitBoard, Hammer, Microscope, Network, Puzzle } from "lucide-react";
+import { ArrowLeft, Cpu, CircuitBoard, Hammer, Microscope, Network, Palette, Puzzle, Zap } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Catalog } from "@/components/taller/Catalog";
 import { CircuitLab } from "@/components/taller/Circuits";
 import { CircuitBuilder } from "@/components/taller/builder/CircuitBuilder";
 import { DiagramGuide } from "@/components/taller/DiagramGuide";
-import { CapacitorReader, LedQuiz, ResistorCalculator } from "@/components/taller/Readers";
+import { CapacitorQuiz, CeramicBuilder, ElectrolyticGuide, UnitLadder } from "@/components/taller/CapacitorLearn";
+import { Calc555, GatePlayground, IcReader, PartNumberDecoder } from "@/components/taller/Integrados";
+import { LedQuiz, ResistorCalculator } from "@/components/taller/Readers";
+import { ResistorGuide, ResistorQuiz } from "@/components/taller/ResistorLearn";
 
 function Section({ id, icon, title, subtitle, children }: { id: string; icon: ReactNode; title: string; subtitle: string; children: ReactNode }) {
   return (
@@ -36,7 +39,10 @@ export default function TallerPage() {
           {[
             ["armar", "Arma tu circuito"],
             ["componentes", "Componentes"],
-            ["leer", "Cómo leerlos"],
+            ["resistencias", "Resistencias"],
+            ["capacitores", "Capacitores"],
+            ["integrados", "Integrados"],
+            ["leer", "LED"],
             ["circuitos", "Circuitos"],
             ["diagrama", "Leer un diagrama"],
           ].map(([id, label]) => (
@@ -47,7 +53,7 @@ export default function TallerPage() {
         </nav>
       </div>
 
-      <Section id="armar" icon={<Hammer size={22} />} title="Arma tu circuito" subtitle="Arrastra piezas a la protoboard, únelas con cables y mira si funciona, si algo se quema y por qué. Todo se calcula con las leyes de Ohm y Kirchhoff.">
+      <Section id="armar" icon={<Hammer size={22} />} title="Arma tu circuito" subtitle="Más de 20 piezas: sensores, transistores, relés, capacitores e integrados. Arrástralas a la protoboard, únelas con cables y mira si funciona, si algo se quema y por qué. Todo se calcula con las leyes de Ohm y Kirchhoff, y los capacitores y el 555 avanzan en el tiempo.">
         <CircuitBuilder />
       </Section>
 
@@ -55,13 +61,37 @@ export default function TallerPage() {
         <Catalog />
       </Section>
 
-      <Section id="leer" icon={<Microscope size={22} />} title="Cómo leerlos" subtitle="Calculadoras para descifrar los códigos impresos y un juego para no confundir las patas del LED.">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ResistorCalculator />
-          <div className="space-y-4">
-            <CapacitorReader />
-            <LedQuiz />
+      <Section id="resistencias" icon={<Palette size={22} />} title="Código de colores de las resistencias" subtitle="Por qué usan colores, cómo recordarlos, por qué lado empezar y práctica con puntaje.">
+        <div className="space-y-4">
+          <ResistorGuide />
+          <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+            <ResistorCalculator />
+            <ResistorQuiz />
           </div>
+        </div>
+      </Section>
+
+      <Section id="capacitores" icon={<Zap size={22} />} title="Cómo leer capacitores" subtitle="Cerámicos con código de 3 cifras, electrolíticos con polaridad, unidades y práctica.">
+        <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+          <CeramicBuilder />
+          <ElectrolyticGuide />
+          <UnitLadder />
+          <CapacitorQuiz />
+        </div>
+      </Section>
+
+      <Section id="integrados" icon={<Cpu size={22} />} title="Circuitos integrados" subtitle="Cómo encontrar la pata 1, qué significa el código impreso, compuertas lógicas y el famoso 555.">
+        <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+          <IcReader />
+          <PartNumberDecoder />
+          <GatePlayground />
+          <Calc555 />
+        </div>
+      </Section>
+
+      <Section id="leer" icon={<Microscope size={22} />} title="Las patas del LED" subtitle="Un juego rápido para no confundir el ánodo con el cátodo.">
+        <div className="max-w-md">
+          <LedQuiz />
         </div>
       </Section>
 

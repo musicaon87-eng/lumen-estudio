@@ -28,7 +28,9 @@ export const arcEnd = (s: Extract<Shape, { kind: "arc" }>) => onCircle(s.c, s.r,
 /** ¿El ángulo `a` está dentro del barrido del arco? */
 function inArc(s: Extract<Shape, { kind: "arc" }>, a: number) {
   const rel = normAngle(a - s.a0);
-  return s.d >= 0 ? rel >= -1e-6 && rel <= s.d + 1e-6 : rel <= 1e-6 && rel >= s.d - 1e-6;
+  const e = 1e-6;
+  // los arcos del compás pueden barrer más de 180°: se prueba también el ángulo dado una vuelta
+  return s.d >= 0 ? (rel >= -e && rel <= s.d + e) || rel + TAU <= s.d + e : (rel <= e && rel >= s.d - e) || rel - TAU >= s.d - e;
 }
 
 export function rectCorners(a: Pt, b: Pt): Pt[] {
@@ -91,7 +93,7 @@ export function shapePath(s: Shape): string {
       return `M ${s.c.x - s.r} ${s.c.y} A ${s.r} ${s.r} 0 1 1 ${s.c.x + s.r} ${s.c.y} A ${s.r} ${s.r} 0 1 1 ${s.c.x - s.r} ${s.c.y}`;
     case "arc": {
       const p0 = arcStart(s), p1 = arcEnd(s);
-      return `M ${p0.x} ${p0.y} A ${s.r} ${s.r} 0 0 ${s.d >= 0 ? 1 : 0} ${p1.x} ${p1.y}`;
+      return `M ${p0.x} ${p0.y} A ${s.r} ${s.r} 0 ${Math.abs(s.d) > Math.PI ? 1 : 0} ${s.d >= 0 ? 1 : 0} ${p1.x} ${p1.y}`;
     }
     case "dim": {
       const g = dimGeometry(s);
@@ -286,6 +288,24 @@ export function evaluateTargets(els: Shape[], targets: Shape[]): MatchResult[] {
       if (viaLines.every((m) => m === "ok")) return "ok";
       if (viaRect.includes("style") || viaLines.every((m) => m)) return "style";
       return null;
+    }
+    if (t.kind === "arc") {
+      // Un arco objetivo se cumple si los arcos/circunferencias del estudiante con el mismo centro y radio
+      // (dibujados con el compás, aunque giren de más) cubren sus dos extremos.
+      const tol = 2;
+      const same = els.filter((e): e is Extract<Shape, { kind: "arc" | "circle" }> => (e.kind === "arc" || e.kind === "circle") && dist(e.c, t.c) <= tol && Math.abs(e.r - t.r) <= tol);
+      if (!same.length) return null;
+      const slack = (tol + 1) / Math.max(t.r, 1);
+      const covered = (pt: Pt) =>
+        same.some((e) => {
+          if (e.kind === "circle") return true;
+          const a = angleOf(e.c, pt);
+          const rel = normAngle(a - e.a0);
+          if (e.d >= 0) return (rel >= -slack && rel <= e.d + slack) || (rel + 2 * Math.PI <= e.d + slack);
+          return (rel <= slack && rel >= e.d - slack) || (rel - 2 * Math.PI >= e.d - slack);
+        });
+      if (!covered(arcStart(t)) || !covered(arcEnd(t))) return null;
+      return same.some((e) => styleOk(t.style, e.style)) ? "ok" : "style";
     }
     let res: MatchResult = null;
     for (const e of els) {

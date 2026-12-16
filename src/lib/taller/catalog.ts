@@ -10,6 +10,18 @@ export type ComponentId =
   | "diodo"
   | "transistor"
   | "zumbador"
+  | "portapilas"
+  | "ldr"
+  | "termistor"
+  | "zener"
+  | "ledrgb"
+  | "motor"
+  | "rele"
+  | "fusible"
+  | "ic555"
+  | "ic7805"
+  | "logica"
+  | "lm358"
   | "protoboard";
 
 export interface ComponentInfo {
@@ -121,6 +133,114 @@ export const CATALOG: ComponentInfo[] = [
     read: ["Tiene polaridad: el + suele estar marcado y es la pata larga.", "Los activos traen a veces una etiqueta adhesiva que se retira antes de usar."],
     typical: "5 V activo, 12 mm",
     symbolNote: "Semicírculo (bocina) con dos terminales.",
+  },
+  {
+    id: "portapilas",
+    name: "Portapilas AA",
+    short: "Varias pilas en serie",
+    what: "Une 2, 3 o 4 pilas AA en serie: sus voltajes se suman (4 × 1,5 V = 6 V). Cada pila agrega un poco de resistencia interna.",
+    read: ["El cable rojo es el + y el negro el −.", "Pilas en serie: los voltajes se suman y la corriente es la misma.", "Las recargables (NiMH) dan 1,2 V cada una, no 1,5 V."],
+    typical: "2 × AA = 3 V · 4 × AA = 6 V",
+    symbolNote: "Varias celdas seguidas (placa larga + y corta −).",
+  },
+  {
+    id: "ldr",
+    name: "LDR (fotorresistencia)",
+    short: "Resistencia que cambia con la luz",
+    what: "Su resistencia baja cuando recibe luz: ≈ 1 MΩ a oscuras y ≈ 200 Ω al sol. Con otra resistencia forma un divisor que convierte luz en voltaje (luces automáticas).",
+    read: ["No tiene polaridad.", "La pista en zigzag de la cara es el material sensible (sulfuro de cadmio).", "No trae un valor impreso: se mide con el multímetro a oscuras y con luz."],
+    typical: "GL5528: 10–20 kΩ con luz de oficina",
+    symbolNote: "Resistencia dentro de un círculo con dos flechas de luz que entran.",
+  },
+  {
+    id: "termistor",
+    name: "Termistor NTC",
+    short: "Resistencia que cambia con la temperatura",
+    what: "NTC = coeficiente negativo: cuando se calienta su resistencia baja. Se usa en termómetros, cargadores y alarmas de temperatura.",
+    read: ["El número impreso es su valor a 25 °C: 103 = 10 kΩ.", "No tiene polaridad.", "El dato β (por ejemplo 3950) dice qué tan rápido cambia con la temperatura."],
+    typical: "NTC 10 kΩ, β = 3950",
+    symbolNote: "Resistencia cruzada por una línea inclinada con una «t°».",
+  },
+  {
+    id: "zener",
+    name: "Diodo zener",
+    short: "Mantiene un voltaje fijo",
+    what: "En directa conduce como un diodo normal. Conectado al revés, conduce cuando el voltaje supera su valor (por ejemplo 5,1 V) y lo mantiene casi fijo: un regulador sencillo.",
+    read: ["La banda marca el cátodo: en el uso típico va hacia el +.", "El voltaje viene impreso: 1N4733 = 5,1 V; o en el cuerpo «5V1».", "Siempre lleva una resistencia en serie que limite la corriente."],
+    typical: "1N4733 (5,1 V, ½ W), 1N4742 (12 V)",
+    symbolNote: "Como un diodo, pero la barra del cátodo tiene «alas» en forma de Z.",
+  },
+  {
+    id: "ledrgb",
+    name: "LED RGB",
+    short: "Tres LED en uno",
+    what: "Contiene un LED rojo, uno verde y uno azul. Mezclando su brillo se logran casi todos los colores.",
+    read: ["4 patas: la más larga es el común.", "Cátodo común: la larga va al −; ánodo común: va al +.", "Cada color necesita su propia resistencia (rojo ≈ 2 V; verde y azul ≈ 3 V)."],
+    typical: "5 mm, cátodo común, 20 mA por color",
+    symbolNote: "Tres símbolos de LED unidos por el cátodo.",
+  },
+  {
+    id: "motor",
+    name: "Motor DC",
+    short: "Convierte electricidad en giro",
+    what: "Al pasar corriente, un electroimán empuja al eje y lo hace girar. Si inviertes la polaridad gira al revés.",
+    read: ["No tiene polaridad fija: el sentido depende de cómo lo conectes.", "Consume mucha corriente (cientos de mA): se maneja con un transistor o un relé, nunca directo desde un integrado.", "Al arrancar pide aún más corriente (corriente de arranque)."],
+    typical: "Motor 3–6 V, 100–500 mA",
+    symbolNote: "Círculo con una M.",
+  },
+  {
+    id: "rele",
+    name: "Relé",
+    short: "Interruptor movido por un electroimán",
+    what: "Una corriente pequeña por la bobina mueve un contacto que puede encender cargas grandes (un foco, una bomba). Los dos circuitos quedan separados.",
+    read: ["Bobina: 2 patas (el voltaje viene impreso: 5 V, 12 V).", "COM es el común; NO está abierto en reposo; NC está cerrado en reposo.", "El dato «10 A 250 VAC» es lo que aguantan sus contactos.", "Siempre lleva un diodo en paralelo con la bobina."],
+    typical: "SRD-05VDC-SL-C (bobina 5 V, contactos 10 A)",
+    symbolNote: "Un rectángulo (bobina) y un interruptor unido por una línea de trazos.",
+  },
+  {
+    id: "fusible",
+    name: "Fusible",
+    short: "Protege contra sobrecorriente",
+    what: "Un hilo fino que se funde si pasa más corriente de la que aguanta y abre el circuito antes de que algo se queme o se incendie.",
+    read: ["El valor viene grabado en la tapa: 250 mA, 1 A, 5 A.", "«F» significa rápido y «T», retardado (aguanta picos de arranque).", "Si se fundió, el hilo se ve cortado o el vidrio ennegrecido."],
+    typical: "5 × 20 mm, 250 mA a 5 A",
+    symbolNote: "Rectángulo con una línea que lo atraviesa.",
+  },
+  {
+    id: "ic555",
+    name: "Temporizador NE555",
+    short: "Hace pulsos y parpadeos",
+    what: "Integrado de 8 patas que genera señales que cambian solas en el tiempo: hace parpadear LED, produce tonos y temporiza. Su frecuencia la fijan dos resistencias y un capacitor.",
+    read: ["La muesca o el punto marcan la pata 1; se cuenta en sentido antihorario visto desde arriba.", "8 = VCC (+), 1 = GND (−), 3 = salida, 4 = reset (al +).", "Frecuencia en modo astable: f = 1,44 / ((R1 + 2·R2)·C)."],
+    typical: "NE555P (DIP-8), 4,5 a 16 V",
+    symbolNote: "Rectángulo con sus 8 patas numeradas.",
+  },
+  {
+    id: "ic7805",
+    name: "Regulador 7805",
+    short: "Saca 5 V fijos",
+    what: "Recibe de 7 a 35 V y entrega 5 V estables, aunque la batería se descargue. El sobrante se convierte en calor.",
+    read: ["Con las letras hacia ti: IN – GND – OUT (izquierda a derecha).", "La aleta metálica está unida a GND y sirve para atornillar un disipador.", "Se recomiendan capacitores en la entrada (0,33 µF) y en la salida (0,1 µF)."],
+    typical: "LM7805 (TO-220), 1,5 A",
+    symbolNote: "Rectángulo con IN, GND y OUT.",
+  },
+  {
+    id: "logica",
+    name: "Compuertas lógicas 74HC",
+    short: "Toman decisiones con 0 y 1",
+    what: "Un chip de 14 patas con 4 compuertas. La AND (74HC08) da 1 solo si ambas entradas son 1; la OR (74HC32), si alguna lo es; la NAND (74HC00) es la AND invertida.",
+    read: ["Pata 14 = VCC (5 V) y pata 7 = GND.", "Cada compuerta tiene 2 entradas (A, B) y una salida (Y).", "Familia HC: aguanta máximo 6 V. Las entradas nunca se dejan al aire."],
+    typical: "74HC08, 74HC00, 74HC32 (DIP-14)",
+    symbolNote: "AND: forma de «D». OR: forma de escudo. NAND: «D» con un circulito en la salida.",
+  },
+  {
+    id: "lm358",
+    name: "Amplificador LM358",
+    short: "Compara o amplifica voltajes",
+    what: "Contiene dos amplificadores operacionales. Usado como comparador, su salida sube si la entrada + es mayor que la −: sirve para alarmas de luz o temperatura.",
+    read: ["8 = VCC, 4 = GND.", "Amplificador A: 1 = salida, 2 = entrada −, 3 = entrada +. El B usa 5, 6 y 7.", "Funciona con una sola batería (3 a 32 V)."],
+    typical: "LM358N (DIP-8)",
+    symbolNote: "Triángulo con entradas + y − y la salida en la punta.",
   },
   {
     id: "protoboard",

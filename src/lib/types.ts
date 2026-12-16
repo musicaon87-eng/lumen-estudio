@@ -185,6 +185,11 @@ export interface LessonScene {
   els: SceneEl[];
   /** Si es true, borra lo dibujado en escenas anteriores. */
   clear?: boolean;
+  /**
+   * Qué hace cada parte de la fórmula en la gráfica: `part` es el índice de la parte
+   * (en `parts` de la fórmula) y `graph` la explicación. Si falta, se genera sola por color.
+   */
+  links?: { part: number; graph: string }[];
 }
 
 export interface PracticalExample {

@@ -21,7 +21,10 @@ export type IllustrationId =
   | "tipos-graficas"
   | "xt-vt"
   | "olvido"
-  | "pomodoro";
+  | "pomodoro"
+  | "factor-area"
+  | "factor-flujo"
+  | "factor-cuadrados";
 
 export interface GuideSection {
   id: string;

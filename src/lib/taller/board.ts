@@ -45,8 +45,32 @@ export function holeName(c: number, r: number): string {
 }
 
 /* ------------------------------------------------------------------ piezas */
-export type PartType = "bateria" | "resistencia" | "led" | "interruptor" | "pulsador" | "potenciometro" | "zumbador";
+export type PartType =
+  | "bateria"
+  | "portapilas"
+  | "resistencia"
+  | "potenciometro"
+  | "ldr"
+  | "termistor"
+  | "led"
+  | "ledrgb"
+  | "diodo"
+  | "zener"
+  | "transistor"
+  | "interruptor"
+  | "pulsador"
+  | "zumbador"
+  | "motor"
+  | "rele"
+  | "fusible"
+  | "capacitor"
+  | "ceramico"
+  | "ic555"
+  | "ic7805"
+  | "logica"
+  | "lm358";
 export type LedColor = "rojo" | "verde" | "azul";
+export type GateKind = "AND" | "NAND" | "OR";
 
 export interface Part {
   id: string;
@@ -54,13 +78,20 @@ export interface Part {
   c: number;
   r: number;
   rot: 0 | 1 | 2 | 3;
-  /** V para la batería, Ω para resistencia/potenciómetro. */
+  /**
+   * Valor principal: V (batería), celdas (portapilas), Ω (resistencia, potenciómetro, termistor a 25 °C),
+   * µF (electrolítico), nF (cerámico), A (fusible), V (zener).
+   */
   value: number;
   color?: LedColor;
   /** Interruptor cerrado / pulsador presionado. */
   on?: boolean;
-  /** Posición del cursor del potenciómetro (0–1). */
+  /** 0–1: cursor del potenciómetro, luz sobre la LDR, temperatura del termistor (0–100 °C). */
   pos?: number;
+  /** Voltaje máximo de un capacitor. */
+  vmax?: number;
+  /** Tipo de compuerta del integrado lógico. */
+  gate?: GateKind;
   burned?: boolean;
   burnNote?: string;
 }
@@ -77,15 +108,72 @@ export interface Build {
   wires: Wire[];
 }
 
-export const PART_INFO: Record<PartType, { name: string; prefix: string; pins: { dc: number; dr: number; name: string }[]; defaultValue: number }> = {
-  bateria: { name: "Batería", prefix: "B", pins: [{ dc: 0, dr: 0, name: "+" }, { dc: 0, dr: 1, name: "−" }], defaultValue: 9 },
-  resistencia: { name: "Resistencia", prefix: "R", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 4, dr: 0, name: "pata 2" }], defaultValue: 330 },
-  led: { name: "LED", prefix: "D", pins: [{ dc: 0, dr: 0, name: "ánodo (+, pata larga)" }, { dc: 1, dr: 0, name: "cátodo (−, pata corta)" }], defaultValue: 0 },
-  interruptor: { name: "Interruptor", prefix: "S", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 2, dr: 0, name: "pata 2" }], defaultValue: 0 },
-  pulsador: { name: "Pulsador", prefix: "P", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 2, dr: 0, name: "pata 2" }], defaultValue: 0 },
-  potenciometro: { name: "Potenciómetro", prefix: "RV", pins: [{ dc: 0, dr: 0, name: "extremo 1" }, { dc: 1, dr: 0, name: "cursor" }, { dc: 2, dr: 0, name: "extremo 2" }], defaultValue: 10000 },
-  zumbador: { name: "Zumbador", prefix: "BZ", pins: [{ dc: 0, dr: 0, name: "+" }, { dc: 2, dr: 0, name: "−" }], defaultValue: 0 },
+type Pin = { dc: number; dr: number; name: string };
+/** Patas de un integrado DIP: 1..n/2 en la fila de abajo (izq → der), n/2+1..n arriba (der → izq). */
+function dip(names: string[]): Pin[] {
+  const half = names.length / 2;
+  return names.map((name, i) => (i < half ? { dc: i, dr: 0, name: `${i + 1} · ${name}` } : { dc: names.length - 1 - i, dr: -1, name: `${i + 1} · ${name}` }));
+}
+const row = (...names: string[]) => names.map((name, i) => ({ dc: i, dr: 0, name }));
+
+export type PartGroup = "basicos" | "sensores" | "semis" | "salidas" | "integrados";
+export interface PartMeta {
+  name: string;
+  prefix: string;
+  pins: Pin[];
+  defaultValue: number;
+  group: PartGroup;
+  /** Integrado DIP: va a caballo sobre la canaleta central (sin girar). */
+  dip?: boolean;
+  /** Necesita simulación en el tiempo (capacitores, 555). */
+  dynamic?: boolean;
+}
+
+export const PART_INFO: Record<PartType, PartMeta> = {
+  bateria: { name: "Batería", prefix: "B", pins: [{ dc: 0, dr: 0, name: "+" }, { dc: 0, dr: 1, name: "−" }], defaultValue: 9, group: "basicos" },
+  portapilas: { name: "Pilas AA", prefix: "B", pins: [{ dc: 0, dr: 0, name: "+" }, { dc: 0, dr: 1, name: "−" }], defaultValue: 4, group: "basicos" },
+  resistencia: { name: "Resistencia", prefix: "R", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 4, dr: 0, name: "pata 2" }], defaultValue: 330, group: "basicos" },
+  interruptor: { name: "Interruptor", prefix: "S", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 2, dr: 0, name: "pata 2" }], defaultValue: 0, group: "basicos" },
+  pulsador: { name: "Pulsador", prefix: "P", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 2, dr: 0, name: "pata 2" }], defaultValue: 0, group: "basicos" },
+  fusible: { name: "Fusible", prefix: "F", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 3, dr: 0, name: "pata 2" }], defaultValue: 0.25, group: "basicos" },
+  capacitor: { name: "Capacitor electrolítico", prefix: "C", pins: [{ dc: 0, dr: 0, name: "+ (pata larga)" }, { dc: 1, dr: 0, name: "− (franja)" }], defaultValue: 100, group: "basicos", dynamic: true },
+  ceramico: { name: "Capacitor cerámico", prefix: "C", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 1, dr: 0, name: "pata 2" }], defaultValue: 100, group: "basicos", dynamic: true },
+  potenciometro: { name: "Potenciómetro", prefix: "RV", pins: [{ dc: 0, dr: 0, name: "extremo 1" }, { dc: 1, dr: 0, name: "cursor" }, { dc: 2, dr: 0, name: "extremo 2" }], defaultValue: 10000, group: "sensores" },
+  ldr: { name: "LDR (luz)", prefix: "LDR", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 2, dr: 0, name: "pata 2" }], defaultValue: 0, group: "sensores" },
+  termistor: { name: "Termistor NTC", prefix: "TH", pins: [{ dc: 0, dr: 0, name: "pata 1" }, { dc: 2, dr: 0, name: "pata 2" }], defaultValue: 10000, group: "sensores" },
+  led: { name: "LED", prefix: "D", pins: [{ dc: 0, dr: 0, name: "ánodo (+, pata larga)" }, { dc: 1, dr: 0, name: "cátodo (−, pata corta)" }], defaultValue: 0, group: "salidas" },
+  ledrgb: { name: "LED RGB", prefix: "D", pins: row("R (rojo)", "cátodo común (−, la más larga)", "G (verde)", "B (azul)"), defaultValue: 0, group: "salidas" },
+  zumbador: { name: "Zumbador", prefix: "BZ", pins: [{ dc: 0, dr: 0, name: "+" }, { dc: 2, dr: 0, name: "−" }], defaultValue: 0, group: "salidas" },
+  motor: { name: "Motor DC", prefix: "M", pins: [{ dc: 0, dr: 0, name: "terminal 1" }, { dc: 3, dr: 0, name: "terminal 2" }], defaultValue: 0, group: "salidas" },
+  rele: { name: "Relé", prefix: "K", pins: [{ dc: 0, dr: 0, name: "bobina 1" }, { dc: 1, dr: 0, name: "bobina 2" }, { dc: 3, dr: 0, name: "COM (común)" }, { dc: 4, dr: 0, name: "NO (abierto en reposo)" }, { dc: 5, dr: 0, name: "NC (cerrado en reposo)" }], defaultValue: 0, group: "salidas" },
+  diodo: { name: "Diodo 1N4007", prefix: "D", pins: [{ dc: 0, dr: 0, name: "ánodo" }, { dc: 3, dr: 0, name: "cátodo (banda)" }], defaultValue: 0, group: "semis" },
+  zener: { name: "Diodo zener", prefix: "DZ", pins: [{ dc: 0, dr: 0, name: "ánodo" }, { dc: 3, dr: 0, name: "cátodo (banda)" }], defaultValue: 5.1, group: "semis" },
+  transistor: { name: "Transistor NPN", prefix: "Q", pins: row("C (colector)", "B (base)", "E (emisor)"), defaultValue: 0, group: "semis" },
+  ic555: { name: "NE555", prefix: "U", pins: dip(["GND", "TRIG (disparo)", "OUT (salida)", "RESET", "CTRL (control)", "THR (umbral)", "DIS (descarga)", "VCC"]), defaultValue: 0, group: "integrados", dip: true, dynamic: true },
+  ic7805: { name: "Regulador 7805", prefix: "U", pins: row("IN (entrada)", "GND", "OUT (5 V)"), defaultValue: 0, group: "integrados" },
+  logica: { name: "74HC08 (compuertas)", prefix: "U", pins: dip(["1A", "1B", "1Y", "2A", "2B", "2Y", "GND", "3Y", "3A", "3B", "4Y", "4A", "4B", "VCC"]), defaultValue: 0, group: "integrados", dip: true },
+  lm358: { name: "LM358 (amp. op.)", prefix: "U", pins: dip(["OUT A", "IN− A", "IN+ A", "GND", "IN+ B", "IN− B", "OUT B", "VCC"]), defaultValue: 0, group: "integrados", dip: true },
 };
+
+export const GROUPS: { id: PartGroup; name: string }[] = [
+  { id: "basicos", name: "Básicos" },
+  { id: "sensores", name: "Sensores" },
+  { id: "semis", name: "Semiconductores" },
+  { id: "salidas", name: "Salidas" },
+  { id: "integrados", name: "Integrados" },
+];
+
+export const GATE_IC: Record<GateKind, string> = { AND: "74HC08", NAND: "74HC00", OR: "74HC32" };
+export const isSource = (t: PartType) => t === "bateria" || t === "portapilas";
+export const sourceVolts = (p: Pick<Part, "type" | "value">) => (p.type === "portapilas" ? p.value * 1.5 : p.value);
+export const partName = (p: Pick<Part, "type" | "gate">) => (p.type === "logica" ? `${GATE_IC[p.gate ?? "AND"]} (${p.gate ?? "AND"})` : PART_INFO[p.type].name);
+
+/** Resistencia de la LDR según la luz (0 = oscuridad, 1 = sol): de ~1 MΩ a ~200 Ω. */
+export const ldrOhms = (light: number) => Math.pow(10, 6 - 3.7 * Math.max(0, Math.min(1, light)));
+/** Temperatura del termistor en °C (pos 0–1 → 0–100 °C). */
+export const thermoC = (pos: number) => Math.round(pos * 100);
+/** NTC 10 kΩ, β = 3950. */
+export const ntcOhms = (r25: number, tC: number) => r25 * Math.exp(3950 * (1 / (tC + 273.15) - 1 / 298.15));
 
 export const LED_SPEC: Record<LedColor, { vf: number; hex: string; glow: string; name: string }> = {
   rojo: { vf: 2.0, hex: "#e0383a", glow: "#ff5a4f", name: "rojo" },
@@ -119,21 +207,43 @@ export function occupied(build: Build, exceptPart?: string, exceptWire?: string)
 }
 
 export function partLabels(build: Build): Record<string, string> {
-  const count: Partial<Record<PartType, number>> = {};
+  const count: Record<string, number> = {};
   const out: Record<string, string> = {};
   for (const p of build.parts) {
-    count[p.type] = (count[p.type] ?? 0) + 1;
-    out[p.id] = `${PART_INFO[p.type].prefix}${count[p.type]}`;
+    const pre = PART_INFO[p.type].prefix;
+    count[pre] = (count[pre] ?? 0) + 1;
+    out[p.id] = `${pre}${count[pre]}`;
   }
   return out;
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 9);
 
+/** Pieza nueva con sus valores por defecto. Los integrados DIP se ajustan a la canaleta (fila f). */
+export function newPart(type: PartType, c: number, r: number, id = uid()): Part {
+  const meta = PART_INFO[type];
+  return {
+    id,
+    type,
+    c,
+    r: meta.dip ? 7 : r,
+    rot: 0,
+    value: meta.defaultValue,
+    color: type === "led" ? "rojo" : undefined,
+    on: type === "interruptor" ? true : undefined,
+    pos: type === "potenciometro" ? 0.5 : type === "ldr" ? 0.7 : type === "termistor" ? 0.25 : undefined,
+    vmax: type === "capacitor" ? 25 : type === "ceramico" ? 50 : undefined,
+    gate: type === "logica" ? "AND" : undefined,
+  };
+}
+
 /* --------------------------------------------------------------- plantillas */
 const W = (a: [number, number], b: [number, number], color = "#2f6fd6"): Wire => ({ id: uid(), a: hk(...a), b: hk(...b), color });
 const RED = "#d64545";
 const BLACK = "#2b2b2b";
+const P = (type: PartType, c: number, r: number, rot: Part["rot"] = 0, extra: Partial<Part> = {}): Part => ({ ...newPart(type, c, r), r, rot, ...extra });
+/** Une los rieles de arriba con los de abajo (+ con + y − con −). */
+const RAILS = () => [W([3, 0], [3, 12], RED), W([2, 1], [2, 13], BLACK)];
 
 export const TEMPLATES: { id: string; name: string; build: () => Build }[] = [
   {
@@ -170,6 +280,124 @@ export const TEMPLATES: { id: string; name: string; build: () => Build }[] = [
         { id: uid(), type: "led", c: 8, r: 5, rot: 0, value: 0, color: "verde" },
       ],
       wires: [W([3, 0], [4, 2], RED), W([9, 6], [9, 1], BLACK)],
+    }),
+  },
+  {
+    id: "555",
+    name: "555 intermitente",
+    build: () => ({
+      parts: [
+        P("bateria", 0, 0),
+        P("ic555", 10, 7),
+        P("resistencia", 7, 3, 0, { value: 1000 }),
+        P("resistencia", 11, 4, 0, { value: 10000 }),
+        P("capacitor", 5, 9, 0, { value: 47 }),
+        P("resistencia", 12, 9, 0, { value: 470 }),
+        P("led", 16, 10, 0, { color: "rojo" }),
+      ],
+      wires: [
+        ...RAILS(),
+        W([10, 2], [10, 0], RED),
+        W([13, 11], [13, 12], RED),
+        W([10, 11], [10, 13], BLACK),
+        W([7, 2], [7, 0], RED),
+        W([15, 2], [12, 2]),
+        W([12, 5], [11, 8], "#2fa45a"),
+        W([11, 10], [5, 10], "#2fa45a"),
+        W([6, 11], [6, 13], BLACK),
+        W([17, 11], [17, 13], BLACK),
+      ],
+    }),
+  },
+  {
+    id: "7805-and",
+    name: "7805 + compuerta AND",
+    build: () => ({
+      parts: [
+        P("bateria", 0, 0),
+        P("ic7805", 5, 4),
+        P("logica", 14, 7),
+        P("pulsador", 12, 10),
+        P("pulsador", 15, 11, 2),
+        P("resistencia", 14, 13, 3, { value: 10000 }),
+        P("resistencia", 15, 13, 3, { value: 10000 }),
+        P("resistencia", 8, 9, 2, { value: 330 }),
+        P("led", 4, 10, 2, { color: "verde" }),
+      ],
+      wires: [
+        W([2, 1], [2, 13], BLACK),
+        W([5, 2], [5, 0], RED),
+        W([6, 2], [6, 1], BLACK),
+        W([7, 3], [7, 12], "#e8b13a"),
+        W([14, 3], [7, 2], "#e8b13a"),
+        W([12, 11], [12, 12], "#e8b13a"),
+        W([13, 8], [13, 12], "#e8b13a"),
+        W([20, 11], [20, 13], BLACK),
+        W([16, 11], [8, 11], "#2fa45a"),
+        W([3, 11], [3, 13], BLACK),
+      ],
+    }),
+  },
+  {
+    id: "ldr",
+    name: "Luz nocturna (LDR + transistor)",
+    build: () => ({
+      parts: [
+        P("bateria", 0, 0),
+        P("transistor", 12, 8),
+        P("resistencia", 9, 0, 1, { value: 10000 }),
+        P("ldr", 13, 13, 3, { pos: 0.15 }),
+        P("resistencia", 5, 0, 1, { value: 470 }),
+        P("led", 5, 5, 0, { color: "azul" }),
+      ],
+      wires: [...RAILS(), W([14, 11], [14, 13], BLACK), W([9, 5], [13, 9], "#2fa45a"), W([6, 6], [12, 7])],
+    }),
+  },
+  {
+    id: "rele",
+    name: "Relé que enciende un motor",
+    build: () => ({
+      parts: [P("bateria", 0, 0), P("rele", 8, 9), P("pulsador", 8, 12, 3), P("diodo", 9, 8, 2), P("motor", 12, 10)],
+      wires: [...RAILS(), W([9, 11], [9, 13], BLACK), W([6, 7], [8, 7]), W([11, 11], [11, 12], RED), W([15, 11], [15, 13], BLACK)],
+    }),
+  },
+  {
+    id: "lm358",
+    name: "Alarma de calor (LM358)",
+    build: () => ({
+      parts: [
+        P("bateria", 0, 0),
+        P("lm358", 12, 7),
+        P("termistor", 14, 12, 3, { pos: 0.25 }),
+        P("resistencia", 14, 13, 3, { value: 10000 }),
+        P("potenciometro", 4, 9, 0, { pos: 0.42 }),
+        P("resistencia", 12, 9, 2, { value: 470 }),
+        P("led", 8, 10, 0, { color: "rojo" }),
+      ],
+      wires: [...RAILS(), W([12, 2], [12, 0], RED), W([15, 11], [15, 13], BLACK), W([4, 11], [4, 12], RED), W([6, 11], [6, 13], BLACK), W([5, 10], [13, 10], "#2fa45a"), W([9, 11], [9, 13], BLACK)],
+    }),
+  },
+  {
+    id: "fusible",
+    name: "Fusible que protege",
+    build: () => ({
+      parts: [P("bateria", 0, 0), P("fusible", 4, 3, 0, { value: 0.25 }), P("motor", 7, 4)],
+      wires: [W([4, 2], [4, 0], RED), W([10, 2], [10, 1], BLACK)],
+    }),
+  },
+  {
+    id: "capacitor",
+    name: "LED que se apaga lento (capacitor)",
+    build: () => ({
+      parts: [
+        P("bateria", 0, 0),
+        P("pulsador", 4, 3),
+        P("resistencia", 6, 4, 0, { value: 470 }),
+        P("capacitor", 10, 5, 0, { value: 1000 }),
+        P("resistencia", 10, 6, 0, { value: 470 }),
+        P("led", 14, 5, 0, { color: "verde" }),
+      ],
+      wires: [W([4, 2], [4, 0], RED), W([11, 2], [11, 1], BLACK), W([15, 2], [15, 1], BLACK)],
     }),
   },
 ];

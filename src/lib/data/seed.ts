@@ -98,11 +98,7 @@ export function buildDemoData(subjects: SubjectId[]) {
   subjects.forEach((sid, si) => {
     const subject = getSubject(sid);
     if (!subject) return;
-    // Progreso: primer tema completo, segundo a medias (y un poco más en las primeras materias).
-    const [t1, t2, t3] = subject.topics;
-    if (t1) topics[t1.id] = { theoryRead: true, exercises: Object.fromEntries(t1.exercises.map((e) => [e.id, true])), completed: true };
-    if (t2) topics[t2.id] = { theoryRead: true, exercises: t2.exercises[0] ? { [t2.exercises[0].id]: true } : {} };
-    if (t3 && si === 0) topics[t3.id] = { theoryRead: true, exercises: {} };
+    // La demo NO marca temas como vistos ni en progreso: eso solo lo hace el alumno al estudiar.
 
     const text = SUBJECT_NOTES[sid];
     text.postits.forEach((body, i) =>

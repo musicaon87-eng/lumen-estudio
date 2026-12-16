@@ -45,7 +45,7 @@ for d, _, fs in os.walk(dst):
             print("aviso: queda el marcador en", os.path.relpath(p, dst))
         if s != o:
             open(p, "w", encoding="utf-8").write(s)
-BASE_JS = ('<script>(function(){var K=["ajustes","biblioteca","cuaderno","cuestionario","estudio","examenes","inicio",'
+BASE_JS = ('<script>(function(){var K=["ajustes","biblioteca","citas","cuaderno","cuestionario","estudio","examenes","inicio",'
            '"materias","perfil","registro","index.html"];var s=location.pathname.split("/");'
            'var i=-1;for(var j=0;j<s.length;j++){if(K.indexOf(s[j])>=0){i=j;break}}'
            'var b=(i<0?s.slice(0,-1):s.slice(0,i)).join("/");self.__LB=b;'

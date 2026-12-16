@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SubjectIcon } from "@/components/SubjectIcon";
 import { ProgressRing, SectionTitle } from "@/components/ui";
 import { SUBJECTS } from "@/lib/data/subjects";
-import { pct, subjectProgress, topicProgress } from "@/lib/progress";
+import { pct, seenCount, subjectProgress, topicProgress } from "@/lib/progress";
 import { useApp } from "@/lib/store";
 
 export default function Materias() {
@@ -34,7 +34,7 @@ export default function Materias() {
       <div className="grid gap-4 md:grid-cols-2">
         {subjects.map((s, i) => {
           const p = subjectProgress(s, topics);
-          const done = s.topics.filter((t) => topicProgress(t, topics[t.id]) >= 1).length;
+          const done = seenCount(s, topics);
           return (
             <motion.div key={s.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
               <Link
@@ -64,7 +64,7 @@ export default function Materias() {
                   ))}
                 </div>
                 <p className="relative mt-2 text-xs text-parchment-faint">
-                  {done}/{s.topics.length} temas completados
+                  {done}/{s.topics.length} temas vistos
                 </p>
               </Link>
             </motion.div>

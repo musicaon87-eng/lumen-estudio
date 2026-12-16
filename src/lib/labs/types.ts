@@ -58,6 +58,16 @@ export interface TopicLab {
   challenges?: LabChallenge[];
   /** Frase «Lo importante:» que cambia con los valores (si no, se usa insight). */
   key?: (v: V) => string;
+  /** Variables de paso entero que representan una magnitud continua: el dibujo se anima suavemente entre valores. */
+  smooth?: string[];
+  /** Escenarios rápidos con valores interesantes («Caída desde 1 m», «Desde 20 m»…). */
+  presets?: LabPreset[];
+}
+
+/** Escenario rápido: aplica varios valores a la vez. */
+export interface LabPreset {
+  label: string;
+  v: Partial<V>;
 }
 
 /** Guía de comprensión que se agrega a un laboratorio existente. */

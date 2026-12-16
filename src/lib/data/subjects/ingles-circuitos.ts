@@ -1,4 +1,5 @@
 import type { Subject } from "@/lib/types";
+import { INGLES_EXTRA_TOPICS } from "./ingles-extra";
 
 export const ingles: Subject = {
   id: "ingles",
@@ -144,6 +145,7 @@ export const ingles: Subject = {
         },
       ],
     },
+    ...INGLES_EXTRA_TOPICS,
   ],
 };
 

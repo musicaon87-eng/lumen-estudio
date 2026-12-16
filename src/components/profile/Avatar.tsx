@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import type { AnimalId, Avatar as AvatarT } from "@/lib/types";
+import { StyledArt, styleBg, useAvatarStyle, type AvatarStyle } from "./avatarStyles";
 
 export const ANIMALS: { id: AnimalId; name: string; bg: string }[] = [
   { id: "zorro", name: "Zorro", bg: "#F6E1D3" },
@@ -144,14 +145,34 @@ export function UserAvatar({ avatar, size = 40, className, ring }: { avatar: Ava
       <img src={avatar.src} alt="Foto de perfil" style={style} className={clsx("shrink-0 rounded-full object-cover", ring && "ring-2 ring-accent ring-offset-2 ring-offset-ink", className)} />
     );
   }
-  const a = ANIMALS.find((x) => x.id === avatar.id) ?? ANIMALS[0];
+  return <AnimalBadge id={avatar.id} size={size} className={clsx(ring && "ring-2 ring-accent ring-offset-2 ring-offset-ink", className)} />;
+}
+
+/** Personaje dibujado en el estilo elegido (o el indicado), dentro de un círculo. */
+export function AnimalBadge({ id, size = 40, className, style }: { id: AnimalId; size?: number; className?: string; style?: AvatarStyle }) {
+  const chosen = useAvatarStyle();
+  const st = style ?? chosen;
+  const a = ANIMALS.find((x) => x.id === id) ?? ANIMALS[0];
+  const bg = st === "clasico" ? a.bg : styleBg(a.id, st);
   return (
-    <span role="img" aria-label={a.name} style={{ ...style, background: a.bg }} className={clsx("inline-grid shrink-0 place-items-center overflow-hidden rounded-full", ring && "ring-2 ring-accent ring-offset-2 ring-offset-ink", className)}>
+    <span role="img" aria-label={a.name} style={{ width: size, height: size, background: bg }} className={clsx("inline-grid shrink-0 place-items-center overflow-hidden rounded-full", className)}>
       <svg viewBox="0 0 100 100" width={size * 0.92} height={size * 0.92}>
-        <AnimalArt id={a.id} />
+        {st === "clasico" ? <AnimalArt id={a.id} /> : <StyledArt id={a.id} style={st} />}
       </svg>
     </span>
   );
+}
+
+/** Dibujo del personaje (sin círculo) en el estilo elegido; para tarjetas de selección. */
+export function AnimalArtStyled({ id, style }: { id: AnimalId; style?: AvatarStyle }) {
+  const chosen = useAvatarStyle();
+  const st = style ?? chosen;
+  return st === "clasico" ? <AnimalArt id={id} /> : <StyledArt id={id} style={st} />;
+}
+
+export function animalBg(id: AnimalId, st: AvatarStyle): string {
+  const a = ANIMALS.find((x) => x.id === id) ?? ANIMALS[0];
+  return st === "clasico" ? a.bg : styleBg(a.id, st);
 }
 
 /** Reduce una imagen subida a 256×256 (recorte centrado) y la devuelve como data URL JPEG. */

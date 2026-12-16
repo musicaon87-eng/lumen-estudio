@@ -23,7 +23,7 @@ import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
 import { TopicVisual } from "@/components/visuals";
 import { VARK_INFO } from "@/lib/data/quiz";
 import { getSubject } from "@/lib/data/subjects";
-import { topicProgress } from "@/lib/progress";
+import { canConfirmTopic, isTopicComplete, topicProgress, topicRequirements } from "@/lib/progress";
 import { useApp } from "@/lib/store";
 import type { VarkStyle } from "@/lib/types";
 
@@ -237,19 +237,48 @@ export default function TopicPage() {
       </div>
 
       <div className="mt-12 space-y-4 border-t border-line pt-8">
-        <Button
-          full
-          variant={progress >= 1 ? "secondary" : "primary"}
-          onClick={() => {
-            if (!state?.completed) {
-              setBurst((b) => b + 1);
-              playChime("success");
-            }
-            toggleComplete(topic.id);
-          }}
-        >
-          <Check size={18} /> {state?.completed ? "Marcado como completado (deshacer)" : progress >= 1 ? "¡Tema dominado!" : "Marcar tema como completado"}
-        </Button>
+        {/* Un tema solo cuenta como «visto» cuando de verdad se completó: teoría leída + todos los ejercicios bien. */}
+        {(() => {
+          const req = topicRequirements(topic, state);
+          if (isTopicComplete(topic, state))
+            return (
+              <div className="flex items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent-soft p-3 font-semibold text-accent-deep">
+                <Check size={18} /> Tema visto por completo
+                {topic.exercises.length === 0 && (
+                  <button onClick={() => toggleComplete(topic.id)} className="ml-2 text-xs font-normal underline">
+                    deshacer
+                  </button>
+                )}
+              </div>
+            );
+          if (canConfirmTopic(topic, state))
+            return (
+              <Button
+                full
+                onClick={() => {
+                  setBurst((b) => b + 1);
+                  playChime("success");
+                  toggleComplete(topic.id);
+                }}
+              >
+                <Check size={18} /> Marcar como visto
+              </Button>
+            );
+          return (
+            <div className="rounded-xl border border-line bg-surface-2 p-4 text-sm">
+              <p className="font-semibold">Tema en progreso · {Math.round(progress * 100)}%</p>
+              <p className="mt-1 text-parchment-dim">Para marcarlo como visto te falta:</p>
+              <ul className="mt-2 space-y-1">
+                <li className={req.theory ? "text-accent-deep" : ""}>{req.theory ? "✓" : "○"} Leer la teoría</li>
+                {req.total > 0 && (
+                  <li className={req.solved === req.total ? "text-accent-deep" : ""}>
+                    {req.solved === req.total ? "✓" : "○"} Resolver bien los ejercicios ({req.solved}/{req.total})
+                  </li>
+                )}
+              </ul>
+            </div>
+          );
+        })()}
         <div className="grid grid-cols-2 gap-3">
           {prev ? (
             <Link href={`/materias/${subject.id}/${prev.id}`} className="card flex items-center gap-2 p-3 text-sm hover:border-accent/40">

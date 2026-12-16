@@ -13,8 +13,8 @@ import { SubjectIcon } from "@/components/SubjectIcon";
 import { ProgressRing, fadeUp } from "@/components/ui";
 import { getSubject } from "@/lib/data/subjects";
 import { computeStreak, daysBetween, fromKey, shortDate, todayKey } from "@/lib/dates";
-import { buildPlan } from "@/lib/plan";
-import { currentTopicIndex, pct, subjectProgress, topicProgress } from "@/lib/progress";
+import { planTopic, type SavedPlanDay } from "@/lib/plan";
+import { currentTopicIndex, pct, seenCount, subjectProgress } from "@/lib/progress";
 import { useApp } from "@/lib/store";
 import type { JournalEntry, PostIt, ExamNote } from "@/lib/types";
 
@@ -27,6 +27,13 @@ function greeting() {
 }
 
 const pomos = (n: number) => `${n} ${n === 1 ? "pomodoro" : "pomodoros"}`;
+const sessionText = (day: SavedPlanDay) =>
+  day.kind === "review"
+    ? Array.from(new Set(day.items.map((it) => getSubject(it.subjectId)?.name))).join(", ")
+    : day.items
+        .map((it) => planTopic(it)?.title)
+        .filter(Boolean)
+        .join(", ");
 const inDays = (n: number) => (n === 0 ? "hoy" : n === 1 ? "mañana" : `en ${n} días`);
 
 function Card({ title, icon, children, action, className }: { title: string; icon: React.ReactNode; children: React.ReactNode; action?: React.ReactNode; className?: string }) {
@@ -60,7 +67,9 @@ export default function Dashboard() {
   const now = new Date();
   const streak = computeStreak(studyLog);
 
-  const plans = useMemo(() => exams.map((e) => ({ exam: e, plan: buildPlan(e, topics) })), [exams, topics]);
+  // El plan solo existe si el alumno lo pidió en Exámenes → «Plan de estudio».
+  const studyPlan = useApp((s) => s.studyPlan);
+  const planDays = useMemo(() => (studyPlan?.days ?? []).filter((d) => d.kind !== "exam"), [studyPlan]);
   const journal = notes.filter((n): n is JournalEntry => n.kind === "journal");
   const examNotes = notes.filter((n): n is ExamNote => n.kind === "exam");
   const pinned = notes.find((n): n is PostIt => n.kind === "postit" && !!n.pinned);
@@ -70,15 +79,15 @@ export default function Dashboard() {
     const m: Record<string, DayMarks> = {};
     const mark = (k: string, key: keyof DayMarks) => ((m[k] ??= {})[key] = true);
     exams.forEach((e) => mark(e.date, "exam"));
-    plans.forEach(({ plan }) => plan.days.forEach((d) => (d.kind === "study" || d.kind === "review") && mark(d.date, "planned")));
+    planDays.forEach((d) => mark(d.date, "planned"));
     Object.keys(studyLog).forEach((k) => mark(k, "study"));
     journal.forEach((j) => mark(j.date, "journal"));
     return m;
-  }, [exams, plans, studyLog, journal]);
+  }, [exams, planDays, studyLog, journal]);
 
   // Detalle del día seleccionado
   const dayExams = exams.filter((e) => e.date === selected);
-  const daySessions = plans.flatMap(({ exam, plan }) => plan.days.filter((d) => d.date === selected && (d.kind === "study" || d.kind === "review")).map((d) => ({ exam, day: d })));
+  const daySessions = planDays.filter((d) => d.date === selected);
   const dayNotes = examNotes.filter((n) => n.date === selected && !dayExams.some((e) => e.title === n.title));
   const dayJournal = journal.filter((j) => j.date === selected);
   const dayMinutes = studyLog[selected] ?? 0;
@@ -92,7 +101,7 @@ export default function Dashboard() {
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5);
 
-  const todaySessions = plans.flatMap(({ exam, plan }) => plan.days.filter((d) => d.date === today && d.kind !== "rest" && d.kind !== "exam").map((d) => ({ exam, day: d })));
+  const todaySessions = planDays.filter((d) => d.date === today);
 
   return (
     <div className="space-y-6">
@@ -145,7 +154,7 @@ export default function Dashboard() {
           {subjects.map((s, i) => {
             const p = subjectProgress(s, topics);
             const next = s.topics[currentTopicIndex(s, topics)];
-            const done = s.topics.filter((t) => topicProgress(t, topics[t.id]) >= 1).length;
+            const done = seenCount(s, topics);
             return (
               <motion.div key={s.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.05 }}>
                 <Link href={`/materias/${s.id}`} className="card flex h-full flex-col gap-3 p-4 transition hover:border-accent/40">
@@ -158,7 +167,7 @@ export default function Dashboard() {
                   <div>
                     <p className="font-serif text-lg leading-tight">{s.name}</p>
                     <p className="text-xs text-parchment-faint">
-                      {done}/{s.topics.length} temas
+                      {done}/{s.topics.length} temas vistos
                     </p>
                   </div>
                   <p className="mt-auto truncate text-xs text-parchment-dim">Sigue: {next.title}</p>
@@ -184,10 +193,10 @@ export default function Dashboard() {
                   <GraduationCap size={16} className="shrink-0 text-terra-deep" /> {e.title}
                 </li>
               ))}
-              {daySessions.map(({ exam, day }) => (
-                <li key={exam.id + day.date} className="rounded-lg bg-accent/10 px-3 py-2">
-                  <span className="text-accent-deep">{day.kind === "review" ? "Repaso general" : "Sesión del plan"}</span> · {getSubject(exam.subjectId)?.name}
-                  {day.kind === "study" && <span className="block text-parchment-dim">{day.topics.map((t) => t.title).join(", ")} · {pomos(day.pomodoros)}</span>}
+              {daySessions.map((day) => (
+                <li key={day.date + day.kind} className="rounded-lg bg-accent/10 px-3 py-2">
+                  <span className="text-accent-deep">{day.kind === "review" ? "Repaso del plan" : "Sesión del plan"}</span>
+                  <span className="block text-parchment-dim">{sessionText(day)} · {pomos(day.pomodoros)}</span>
                 </li>
               ))}
               {dayNotes.map((n) => (
@@ -209,10 +218,10 @@ export default function Dashboard() {
 
         <div className="space-y-6">
           {/* Próximos */}
-          <Card title="Próximos exámenes y eventos" icon={<GraduationCap size={20} />} action={<Link href="/examenes" className="text-sm text-accent-deep">Planificar</Link>}>
+          <Card title="Próximos exámenes y eventos" icon={<GraduationCap size={20} />} action={<Link href="/examenes" className="text-sm text-accent-deep">Plan de estudio</Link>}>
             {upcoming.length === 0 ? (
               <p className="text-sm text-parchment-dim">
-                Nada en el horizonte. <Link href="/examenes" className="text-accent-deep underline-offset-2 hover:underline">Agrega un examen</Link> y armamos tu plan.
+                Nada en el horizonte. <Link href="/examenes" className="text-accent-deep underline-offset-2 hover:underline">Agrega un examen</Link>. Si quieres, después armas un plan de estudio.
               </p>
             ) : (
               <ul className="space-y-2">
@@ -245,9 +254,10 @@ export default function Dashboard() {
             {todaySessions.length > 0 && (
               <div className="mt-4 rounded-xl border border-accent/25 bg-accent/10 p-3 text-sm">
                 <p className="font-semibold text-accent-deep">Hoy toca</p>
-                {todaySessions.map(({ exam, day }) => (
-                  <p key={exam.id} className="text-parchment/90">
-                    {getSubject(exam.subjectId)?.name}: {day.kind === "review" ? "repaso general" : day.topics.map((t) => t.title).join(", ")} ({pomos(day.pomodoros)})
+                {todaySessions.map((day) => (
+                  <p key={day.date + day.kind} className="text-parchment/90">
+                    {day.kind === "review" ? "Repaso: " : ""}
+                    {sessionText(day)} ({pomos(day.pomodoros)})
                   </p>
                 ))}
               </div>

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { ComponentId } from "@/lib/taller/catalog";
+import * as X from "./ExtraArts";
 
 /* Colores realistas (fijos) para los componentes; el texto usa el tema. */
 const LEAD = "#b9bcc0";
@@ -302,7 +303,8 @@ function BuzzerArt({ labels }: { labels?: boolean }) {
   );
 }
 
-const ARTS: Record<Exclude<ComponentId, "protoboard">, (p: { labels?: boolean }) => ReactNode> = {
+/** Se arma al usarse (evita problemas de orden de carga con ExtraArts). */
+const arts = (): Record<Exclude<ComponentId, "protoboard">, (p: { labels?: boolean }) => ReactNode> => ({
   resistencia: ({ labels }) => <ResistorArt labels={labels} />,
   led: ({ labels }) => <LedArt labels={labels} />,
   bateria: BatteryArt,
@@ -314,10 +316,22 @@ const ARTS: Record<Exclude<ComponentId, "protoboard">, (p: { labels?: boolean })
   diodo: DiodeArt,
   transistor: TransistorArt,
   zumbador: BuzzerArt,
-};
+  portapilas: X.PackArt,
+  ldr: X.LdrArt,
+  termistor: X.ThermistorArt,
+  zener: X.ZenerArt,
+  ledrgb: X.RgbArt,
+  motor: X.MotorArt,
+  rele: X.RelayArt,
+  fusible: X.FuseArt,
+  ic555: X.Ic555Art,
+  ic7805: X.Ic7805Art,
+  logica: X.LogicArt,
+  lm358: X.Lm358Art,
+});
 
 export function RealView({ id, labels }: { id: Exclude<ComponentId, "protoboard">; labels?: boolean }) {
-  const Art = ARTS[id];
+  const Art = arts()[id];
   return (
     <svg viewBox="0 0 260 156" className="h-auto w-full" role="img" aria-label={`Componente real: ${id}`}>
       <Art labels={labels} />

@@ -2,6 +2,8 @@
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { quoteOfTheDay, type Quote } from "@/lib/data/quotes";
 
@@ -23,11 +25,12 @@ export function DailyQuote({ compact }: { compact?: boolean }) {
     .join("");
 
   return (
+    <Link href={`/citas/${q.portrait}`} aria-label={`Conoce la vida de ${q.author}`} className="group block rounded-[1.5rem] focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30">
     <motion.figure
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className={clsx("relative isolate overflow-hidden rounded-[1.5rem] border border-line shadow-soft", compact ? "min-h-[9.5rem]" : "min-h-[12.5rem] md:min-h-[14rem]")}
+      className={clsx("relative isolate overflow-hidden rounded-[1.5rem] border border-line shadow-soft transition group-hover:shadow-glow group-active:scale-[0.99]", compact ? "min-h-[9.5rem]" : "min-h-[12.5rem] md:min-h-[14rem]")}
       style={{ background: "linear-gradient(115deg, rgb(var(--quote-a)) 0%, rgb(var(--quote-b)) 55%, rgb(var(--quote-c)) 100%)" }}
     >
       {/* retrato */}
@@ -65,8 +68,12 @@ export function DailyQuote({ compact }: { compact?: boolean }) {
             <span className="font-serif text-base font-semibold text-parchment md:text-lg">{q.author}</span>
           </span>
           <span className="mt-0.5 block pl-10 text-xs text-parchment-dim">{q.role}</span>
+          <span className="mt-2 inline-flex items-center gap-1 pl-10 text-xs font-medium text-accent-deep transition group-hover:gap-1.5">
+            Conoce su historia <ChevronRight size={14} />
+          </span>
         </figcaption>
       </div>
     </motion.figure>
+    </Link>
   );
 }

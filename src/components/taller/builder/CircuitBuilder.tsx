@@ -4,6 +4,15 @@ import clsx from "clsx";
 import { Cpu, Eye, MousePointer2, RefreshCw, RotateCw, Trash2, Wrench, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  GATE_IC,
+  GROUPS,
+  isSource,
+  newPart,
+  partName,
+  sourceVolts,
+  thermoC,
+  type GateKind,
+  type PartGroup,
   BOARD_H,
   BOARD_W,
   COLS,
@@ -27,13 +36,17 @@ import {
   type PartType,
 } from "@/lib/taller/board";
 import { bandsFor } from "@/lib/taller/codes";
-import { fmtI, fmtR, simulate } from "@/lib/taller/sim";
+import { DT, capFarads, emptyDyn, fmtC, fmtI, fmtR, ohmsOf, simulate, type Dyn, type SimResult } from "@/lib/taller/sim";
 import { AutoSchematic } from "./AutoSchematic";
 import { DiagnosisList } from "../Diagnosis";
+import { ExtraControls } from "./ExtraControls";
 import { FlowDots, PaletteIcon, PartGraphic } from "./PartGraphics";
 
 const STORE = "lumen-taller-build";
-const PALETTE: (PartType | "cable")[] = ["bateria", "resistencia", "led", "interruptor", "pulsador", "potenciometro", "zumbador", "cable"];
+const ALL_TYPES = Object.keys(PART_INFO) as PartType[];
+const paletteOf = (g: PartGroup): (PartType | "cable")[] => [...ALL_TYPES.filter((t) => PART_INFO[t].group === g), "cable"];
+/** Pasos de simulación por cuadro (60 ms de tiempo real ≈ 24 × 2,5 ms). */
+const SUBSTEPS = 24;
 const R_VALUES = [10, 47, 100, 150, 220, 330, 390, 470, 680, 1000, 2200, 4700, 10000];
 const WIRE_COLORS = ["#2f6fd6", "#d64545", "#2b2b2b", "#2fa45a", "#e8b13a"];
 
@@ -62,6 +75,9 @@ export function CircuitBuilder() {
   const [sel, setSel] = useState<string | null>(null);
   const [view, setView] = useState<"board" | "schematic">("board");
   const [hover, setHover] = useState<string | null>(null);
+  const [group, setGroup] = useState<PartGroup>("basicos");
+  const [dyn, setDyn] = useState<Dyn>(emptyDyn);
+  const [paused, setPaused] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -78,7 +94,46 @@ export function CircuitBuilder() {
     }
   }, [build, ready]);
 
-  const sim = useMemo(() => simulate(build), [build]);
+  const dynamic = build.parts.some((p) => PART_INFO[p.type].dynamic && !p.burned);
+  const sim: SimResult = useMemo(() => simulate(build, dyn, 0.0001), [build, dyn]);
+
+  // Tiempo: capacitores y 555 avanzan solos (24 pasos de 2,5 ms cada 60 ms).
+  const buildRef = useRef(build);
+  buildRef.current = build;
+  useEffect(() => {
+    if (!dynamic || paused) return;
+    const t = window.setInterval(() => {
+      setDyn((d0) => {
+        let d = d0;
+        const burned: Record<string, string> = {};
+        for (let k = 0; k < SUBSTEPS; k++) {
+          const r = simulate(buildRef.current, d, DT);
+          Object.assign(burned, r.newlyBurned);
+          d = r.next;
+        }
+        if (Object.keys(burned).length) {
+          const ids = Object.keys(burned);
+          setBuild((b) => ({ ...b, parts: b.parts.map((p) => (ids.includes(p.id) ? { ...p, burned: true, burnNote: burned[p.id] } : p)) }));
+        }
+        return d;
+      });
+    }, 60);
+    return () => window.clearInterval(t);
+  }, [dynamic, paused]);
+
+  // Otras partes de la página pueden pedir cargar una plantilla (por ejemplo, la calculadora del 555).
+  useEffect(() => {
+    const on = (e: Event) => {
+      const t = TEMPLATES.find((x) => x.id === (e as CustomEvent<string>).detail);
+      if (!t) return;
+      setBuild(t.build());
+      setDyn(emptyDyn());
+      setSel(null);
+      setView("board");
+    };
+    window.addEventListener("lumen-taller-template", on);
+    return () => window.removeEventListener("lumen-taller-template", on);
+  }, []);
 
   // Las piezas que se queman quedan quemadas hasta reemplazarlas.
   useEffect(() => {
@@ -122,7 +177,7 @@ export function CircuitBuilder() {
   }, [build]);
 
   const addPart = (type: PartType, c: number, r: number) => {
-    const p: Part = { id: uid(), type, c, r, rot: 0, value: PART_INFO[type].defaultValue, color: type === "led" ? "rojo" : undefined, on: type === "interruptor" ? true : undefined, pos: type === "potenciometro" ? 0.5 : undefined };
+    const p: Part = newPart(type, c, r, uid());
     if (!canPlace(p)) return false;
     setBuild((b) => ({ ...b, parts: [...b.parts, p] }));
     setSel(p.id);
@@ -154,7 +209,7 @@ export function CircuitBuilder() {
       if (L.sel === d.id && part.type === "interruptor") L.update(d.id, { on: !part.on });
       setSel(d.id);
     } else if (h) {
-      const np = { ...part, c: h.c - d.dc, r: h.r - d.dr };
+      const np = { ...part, c: h.c - d.dc, r: PART_INFO[part.type].dip ? 7 : h.r - d.dr };
       if (L.canPlace(np, part.id)) L.update(part.id, { c: np.c, r: np.r });
     }
   };
@@ -190,17 +245,17 @@ export function CircuitBuilder() {
       const h = holeAt(drag.x, drag.y);
       if (!h) return null;
       if (drag.kind === "new") {
-        const p: Part = { id: "ghost", type: drag.type, c: h.c, r: h.r, rot: 0, value: PART_INFO[drag.type].defaultValue, color: "rojo", pos: 0.5 };
+        const p: Part = newPart(drag.type, h.c, h.r, "ghost");
         return { p, ok: canPlace(p) };
       }
       const part = build.parts.find((x) => x.id === drag.id);
       if (!part) return null;
-      const p = { ...part, id: "ghost", c: h.c - drag.dc, r: h.r - drag.dr };
+      const p = { ...part, id: "ghost", c: h.c - drag.dc, r: PART_INFO[part.type].dip ? 7 : h.r - drag.dr };
       return { p, ok: canPlace(p, part.id) };
     }
     if (mode.kind === "place" && hover) {
       const { c, r } = parseHole(hover);
-      const p: Part = { id: "ghost", type: mode.type, c, r, rot: 0, value: PART_INFO[mode.type].defaultValue, color: "rojo", pos: 0.5 };
+      const p: Part = newPart(mode.type, c, r, "ghost");
       return { p, ok: canPlace(p) };
     }
     return null;
@@ -249,6 +304,7 @@ export function CircuitBuilder() {
             key={t.id}
             onClick={() => {
               setBuild(t.build());
+              setDyn(emptyDyn());
               setSel(null);
               setMode({ kind: "idle" });
             }}
@@ -291,13 +347,26 @@ export function CircuitBuilder() {
             ? mode.first
               ? `Cable desde ${holeName(parseHole(mode.first).c, parseHole(mode.first).r)}: toca el agujero de llegada.`
               : "Cable: toca el primer agujero y luego el segundo."
-            : "Arrastra piezas desde abajo a la protoboard. Toca una pieza para ver sus valores; arrástrala para moverla."}
+            : "Arrastra piezas desde abajo a la protoboard. Toca una pieza para ver sus valores; arrástrala para moverla. Los integrados se colocan solos sobre la canaleta central."}
         {mode.kind !== "idle" && (
           <button onClick={() => setMode({ kind: "idle" })} className="ml-auto shrink-0 rounded-full p-1 hover:bg-parchment/10" aria-label="Cancelar">
             <X size={14} />
           </button>
         )}
       </p>
+
+      {dynamic && (
+        <div className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-sky-soft px-3 py-1.5 text-xs text-sky-deep">
+          <span className="font-mono font-semibold">t = {dyn.t.toLocaleString("es", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s</span>
+          <span>Hay capacitores o un 555: el circuito cambia con el tiempo.</span>
+          <button onClick={() => setPaused((x) => !x)} className="ml-auto rounded-full border border-sky/40 px-2.5 py-0.5 font-semibold">
+            {paused ? "▶ Seguir" : "❚❚ Pausar"}
+          </button>
+          <button onClick={() => setDyn(emptyDyn())} className="rounded-full border border-sky/40 px-2.5 py-0.5 font-semibold">
+            ↺ Descargar todo
+          </button>
+        </div>
+      )}
 
       {/* escenario */}
       <div className="m-3 rounded-2xl bg-ink p-1.5">
@@ -412,8 +481,15 @@ export function CircuitBuilder() {
       </div>
 
       {/* paleta */}
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pb-2" role="tablist" aria-label="Grupos de piezas">
+        {GROUPS.map((g) => (
+          <button key={g.id} role="tab" aria-selected={group === g.id} onClick={() => setGroup(g.id)} className={clsx("shrink-0 rounded-full px-3 py-1 text-xs font-semibold", group === g.id ? "bg-accent-soft text-accent-deep" : "text-parchment-dim hover:text-parchment")}>
+            {g.name}
+          </button>
+        ))}
+      </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3" aria-label="Piezas para arrastrar">
-        {PALETTE.map((t) => {
+        {paletteOf(group).map((t) => {
           const active = (mode.kind === "place" && mode.type === t) || (t === "cable" && mode.kind === "wire");
           return (
             <button
@@ -428,10 +504,10 @@ export function CircuitBuilder() {
                 if (t === "cable") setMode(mode.kind === "wire" ? { kind: "idle" } : { kind: "wire" });
                 if (view !== "board") setView("board");
               }}
-              className={clsx("flex w-[4.6rem] shrink-0 touch-none flex-col items-center gap-0.5 rounded-xl border px-1 py-1.5 text-[0.7rem] transition", active ? "border-accent bg-accent-soft text-accent-deep" : "border-line bg-surface text-parchment-dim hover:border-accent/60")}
+              className={clsx("flex w-[4.8rem] shrink-0 touch-none flex-col items-center gap-0.5 rounded-xl border px-1 py-1.5 text-[0.66rem] transition", active ? "border-accent bg-accent-soft text-accent-deep" : "border-line bg-surface text-parchment-dim hover:border-accent/60")}
             >
               <PaletteIcon type={t} />
-              {t === "cable" ? "Cable" : PART_INFO[t].name}
+              <span className="line-clamp-2 text-center leading-tight">{t === "cable" ? "Cable" : PART_INFO[t].name.replace(" (compuertas)", "").replace(" (amp. op.)", "")}</span>
             </button>
           );
         })}
@@ -454,18 +530,20 @@ export function CircuitBuilder() {
             <div className="space-y-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="mr-auto font-serif text-lg">
-                  {sim.labels[selPart.id]} · {PART_INFO[selPart.type].name}
+                  {sim.labels[selPart.id]} · {partName(selPart)}
                   {selPart.burned && <span className="ml-2 rounded-full bg-terra-soft px-2 py-0.5 text-xs font-semibold text-terra-deep">quemado</span>}
                 </p>
-                <button
-                  onClick={() => {
-                    const np = { ...selPart, rot: ((selPart.rot + 1) % 4) as Part["rot"] };
-                    if (canPlace(np, selPart.id)) update(selPart.id, { rot: np.rot });
-                  }}
-                  className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5"
-                >
-                  <RotateCw size={14} /> Girar
-                </button>
+                {!PART_INFO[selPart.type].dip && (
+                  <button
+                    onClick={() => {
+                      const np = { ...selPart, rot: ((selPart.rot + 1) % 4) as Part["rot"] };
+                      if (canPlace(np, selPart.id)) update(selPart.id, { rot: np.rot });
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5"
+                  >
+                    <RotateCw size={14} /> Girar
+                  </button>
+                )}
                 <button onClick={() => remove(selPart.id)} className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-terra-deep">
                   <Trash2 size={14} /> Quitar
                 </button>
@@ -509,6 +587,7 @@ export function CircuitBuilder() {
                   )}
                 </div>
               )}
+              <ExtraControls part={selPart} rd={rdSel} sim={sim} build={build} dyn={dyn} update={(patch) => update(selPart.id, patch)} />
               {selPart.type === "led" && (
                 <div className="flex flex-wrap gap-1.5">
                   {(Object.keys(LED_SPEC) as LedColor[]).map((c) => (
@@ -534,7 +613,7 @@ export function CircuitBuilder() {
                 </button>
               )}
 
-              {rdSel && selPart.type !== "interruptor" && selPart.type !== "pulsador" && (
+              {rdSel && selPart.type !== "interruptor" && selPart.type !== "pulsador" && !PART_INFO[selPart.type].dip && selPart.type !== "ic7805" && (
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {[
                     { k: "Voltaje", v: `${Math.abs(rdSel.v).toLocaleString("es", { maximumFractionDigits: 2 })} V` },
@@ -586,11 +665,29 @@ export function CircuitBuilder() {
             <tbody className="font-mono">
               {build.parts.map((p) => {
                 const r = sim.readings[p.id];
-                const st = p.burned ? "quemado" : p.type === "interruptor" || p.type === "pulsador" ? (p.on ? "cerrado" : "abierto") : r?.on ? (p.type === "led" ? "encendido" : p.type === "zumbador" ? "suena" : "conduce") : "sin corriente";
+                const st = p.burned
+                  ? p.type === "fusible"
+                    ? "fundido"
+                    : "quemado"
+                  : p.type === "interruptor" || p.type === "pulsador"
+                    ? p.on
+                      ? "cerrado"
+                      : "abierto"
+                    : PART_INFO[p.type].group === "integrados"
+                      ? r?.on
+                        ? p.type === "ic555"
+                          ? r.extra?.q
+                            ? "salida alta"
+                            : "salida baja"
+                          : "alimentado"
+                        : "sin alimentación"
+                      : r?.on
+                        ? ({ led: "encendido", ledrgb: "encendido", zumbador: "suena", motor: "gira", rele: "activado", transistor: r.extra?.mode === 2 ? "saturado" : "activa", capacitor: "cargado", ceramico: "cargado" } as Record<string, string>)[p.type] ?? "conduce"
+                        : "sin corriente";
                 return (
                   <tr key={p.id} className={clsx("border-t border-line", sel === p.id && "bg-accent-soft")} onClick={() => setSel(p.id)}>
                     <td className="py-1 pr-2 font-sans">
-                      {sim.labels[p.id]} <span className="text-parchment-dim">{PART_INFO[p.type].name}</span>
+                      {sim.labels[p.id]} <span className="text-parchment-dim">{partName(p)}</span>
                     </td>
                     <td className="py-1 pr-2">{r ? Math.abs(r.v).toLocaleString("es", { maximumFractionDigits: 2 }) : "—"}</td>
                     <td className="py-1 pr-2">{r ? fmtI(Math.abs(r.i)) : "—"}</td>

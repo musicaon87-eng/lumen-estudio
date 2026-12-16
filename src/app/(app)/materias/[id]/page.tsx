@@ -1,16 +1,15 @@
 "use client";
 
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, Check, ChevronRight, Flame, History, PenTool, Zap, Library, Cpu } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { useState } from "react";
 import { SubjectIcon } from "@/components/SubjectIcon";
-import { Button, Chip, Difficulty, LinkButton, ProgressBar, ProgressRing } from "@/components/ui";
+import { Chip, Difficulty, LinkButton, ProgressBar, ProgressRing } from "@/components/ui";
 import { getSubject } from "@/lib/data/subjects";
 import { OPEN_BOOKS } from "@/lib/data/books";
-import { currentTopicIndex, pct, subjectProgress, topicProgress } from "@/lib/progress";
+import { currentTopicIndex, pct, STATUS_LABEL, subjectProgress, topicProgress, topicStatus } from "@/lib/progress";
 import { useApp } from "@/lib/store";
 
 export default function MateriaPage() {
@@ -18,7 +17,6 @@ export default function MateriaPage() {
   const subject = getSubject(id);
   const topics = useApp((s) => s.topics);
   const active = useApp((s) => s.subjects);
-  const [warmupDismissed, setWarmupDismissed] = useState(false);
 
   if (!subject) notFound();
   const isActive = active.includes(subject.id);
@@ -55,8 +53,7 @@ export default function MateriaPage() {
       )}
 
       {/* Repasos Flash: opcional */}
-      <AnimatePresence>
-        {!warmupDismissed && (
+      {/* Sin «Ahora no»: si no presiona «Hacer repaso», no pasa nada y la tarjeta se queda. */}
           <motion.section
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -81,17 +78,12 @@ export default function MateriaPage() {
                 </p>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="ghost" onClick={() => setWarmupDismissed(true)}>
-                Ahora no
-              </Button>
-              <LinkButton href={`/materias/${subject.id}/flash`} className="whitespace-nowrap !px-3">
+            <div className="mt-4 flex">
+              <LinkButton href={`/materias/${subject.id}/flash`} className="whitespace-nowrap !px-5">
                 <Zap size={16} /> Hacer repaso
               </LinkButton>
             </div>
           </motion.section>
-        )}
-      </AnimatePresence>
 
       {(subject.id === "dibujo" || subject.id === "circuitos") && (
         <Link
@@ -129,7 +121,8 @@ export default function MateriaPage() {
       <ol className="relative space-y-3">
         {subject.topics.map((t, i) => {
           const p = topicProgress(t, topics[t.id]);
-          const done = p >= 1;
+          const status = topicStatus(t, topics[t.id]);
+          const done = status === "visto";
           const isCurrent = i === current && !done;
           return (
             <motion.li key={t.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
@@ -157,6 +150,9 @@ export default function MateriaPage() {
                       </Chip>
                     )}
                     {isCurrent && <Chip color="rgb(var(--accent-deep))">Siguiente</Chip>}
+                    {status !== "nuevo" && (
+                      <Chip color={done ? "rgb(var(--accent-deep))" : "rgb(var(--sky-deep))"}>{STATUS_LABEL[status]}</Chip>
+                    )}
                   </div>
                   <p className="mt-0.5 line-clamp-2 text-sm text-parchment-dim">{t.summary}</p>
                   <div className="mt-2 flex items-center gap-3 text-xs text-parchment-faint">

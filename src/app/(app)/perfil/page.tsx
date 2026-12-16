@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { Camera, Check, Pencil, Settings, Sprout, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ANIMALS, AnimalArt, UserAvatar, resizeImage } from "@/components/profile/Avatar";
+import { ANIMALS, AnimalArtStyled, AnimalBadge, UserAvatar, animalBg, resizeImage } from "@/components/profile/Avatar";
+import { AVATAR_STYLES, setAvatarStyle, useAvatarStyle } from "@/components/profile/avatarStyles";
 import { VarkChart } from "@/components/profile/VarkChart";
 import { Button, ProgressBar, SectionTitle } from "@/components/ui";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
@@ -25,6 +26,8 @@ export default function Perfil() {
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState(user.name);
   const [error, setError] = useState<string | null>(null);
+  const avatarStyle = useAvatarStyle();
+  const previewId = s.avatar.kind === "animal" ? s.avatar.id : "zorro";
 
   const onFile = async (f?: File) => {
     if (!f) return;
@@ -105,9 +108,9 @@ export default function Perfil() {
                 aria-pressed={on}
                 className={clsx("group flex flex-col items-center gap-1 rounded-2xl border-2 p-1.5 transition", on ? "border-accent" : "border-transparent hover:border-line")}
               >
-                <span className="grid aspect-square w-full place-items-center rounded-xl transition group-hover:scale-105" style={{ background: a.bg }}>
+                <span className="grid aspect-square w-full place-items-center rounded-xl transition group-hover:scale-105" style={{ background: animalBg(a.id, avatarStyle) }}>
                   <svg viewBox="0 0 100 100" className="h-[88%] w-[88%]">
-                    <AnimalArt id={a.id} />
+                    <AnimalArtStyled id={a.id} />
                   </svg>
                 </span>
                 <span className={clsx("text-xs", on ? "font-semibold text-accent-deep" : "text-parchment-dim")}>{a.name}</span>
@@ -125,6 +128,31 @@ export default function Perfil() {
           )}
         </div>
         {error && <p className="mt-2 rounded-lg bg-terra-soft px-3 py-2 text-sm text-terra-deep">{error}</p>}
+
+        <div className="mt-6" id="estilo-personaje">
+          <p className="mb-2 font-medium">Estilo del personaje</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {AVATAR_STYLES.map((st) => {
+              const on = avatarStyle === st.id;
+              return (
+                <button
+                  key={st.id}
+                  onClick={() => setAvatarStyle(st.id)}
+                  aria-pressed={on}
+                  className={clsx("flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition", on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent/50")}
+                >
+                  <span className="flex -space-x-2">
+                    <AnimalBadge id={previewId} style={st.id} size={46} className="ring-2 ring-surface" />
+                    <AnimalBadge id={previewId === "gato" ? "perro" : "gato"} style={st.id} size={46} className="ring-2 ring-surface" />
+                  </span>
+                  <span className={clsx("text-sm", on ? "font-semibold text-accent-deep" : "font-medium")}>{st.name}</span>
+                  <span className="text-xs leading-snug text-parchment-dim">{st.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-xs text-parchment-faint">Se guarda en este navegador y cambia todos tus personajes.</p>
+        </div>
       </section>
 
       {/* Estadísticas */}
