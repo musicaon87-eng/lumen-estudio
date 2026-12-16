@@ -35,7 +35,7 @@ export function DailyQuote({ compact }: { compact?: boolean }) {
         {imgOk ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/autores/${q.portrait}.jpg`}
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/autores/${q.portrait}.jpg`}
             alt=""
             onError={() => setImgOk(false)}
             className="h-full w-full object-cover object-top mix-blend-multiply dark:opacity-90 dark:mix-blend-normal"
