@@ -1,7 +1,7 @@
 """Prepara la exportación estática de Lumen para publicarla como página web en claude.ai.
 
 Uso (desde la carpeta del proyecto):
-  NEXT_EXPORT=1 LUMEN_BASE_PATH=/_f/v1 NEXT_DIST_DIR=.next-export npx next build
+  NEXT_EXPORT=1 LUMEN_BASE_PATH=/zzlbase NEXT_DIST_DIR=.next-export npx next build
   python3 scripts/prepare_web.py .next-export <carpeta_destino>
 
 El servidor de páginas no admite rutas con partes que empiecen por "_", así que
@@ -22,13 +22,42 @@ for d in os.listdir(static):
         if os.path.exists(q):
             os.remove(q)
 os.rename(os.path.join(dst, "_next"), os.path.join(dst, "nx"))
+# La ruta base real del visor no se conoce al compilar: se compila con el marcador /zzlbase
+# y aquí se convierte en una ruta calculada al cargar la página (self.__LB + <base href>).
+import re
+MARK = "/zzlbase"
+JS_LIT = re.compile(r'"/zzlbase([^"]*)"')
 for d, _, fs in os.walk(dst):
     for f in fs:
-        if f.endswith((".html", ".txt", ".js", ".css", ".mjs")):
+        if not f.endswith((".html", ".txt", ".js", ".css", ".mjs")):
+            continue
+        p = os.path.join(d, f)
+        s = open(p, encoding="utf-8").read()
+        o = s
+        if f.endswith((".js", ".mjs")):
+            s = JS_LIT.sub(lambda m: '(self.__LB+"' + m.group(1) + '")', s)
+        elif f.endswith(".css"):
+            s = s.replace(MARK + "/_next/static/media/", "../media/")
+        else:
+            s = s.replace(MARK + "/", "").replace('"' + MARK + '"', '"./"').replace('\\"' + MARK + '\\"', '\\"./\\"')
+        s = s.replace("/_next/", "/nx/").replace("/_next/static", "/nx/static").replace('"_next/static', '"nx/static').replace('\\"_next/static', '\\"nx/static').replace("_next/static/", "nx/static/")
+        if MARK in s:
+            print("aviso: queda el marcador en", os.path.relpath(p, dst))
+        if s != o:
+            open(p, "w", encoding="utf-8").write(s)
+BASE_JS = ('<script>(function(){var K=["ajustes","biblioteca","cuaderno","cuestionario","estudio","examenes","inicio",'
+           '"materias","perfil","registro","index.html"];var s=location.pathname.split("/");'
+           'var i=-1;for(var j=0;j<s.length;j++){if(K.indexOf(s[j])>=0){i=j;break}}'
+           'var b=(i<0?s.slice(0,-1):s.slice(0,i)).join("/");self.__LB=b;'
+           'document.write(\'<base href="\'+b+\'/">\')})()</script>')
+for d, _, fs in os.walk(dst):
+    for f in fs:
+        if f.endswith(".html"):
             p = os.path.join(d, f)
             s = open(p, encoding="utf-8").read()
-            if "/_next/" in s:
-                open(p, "w", encoding="utf-8").write(s.replace("/_next/", "/nx/"))
+            if "self.__LB=b" not in s:
+                s = s.replace("<head>", "<head>" + BASE_JS, 1)
+                open(p, "w", encoding="utf-8").write(s)
 idx = os.path.join(dst, "index.html")
 s = open(idx, encoding="utf-8").read()
 meta = ('<meta name="claude:search" content="Lumen, app de estudio para estudiantes de ingeniería: materias con lecciones '
