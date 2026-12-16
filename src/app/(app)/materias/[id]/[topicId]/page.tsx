@@ -168,8 +168,8 @@ export default function TopicPage() {
       <Section id="videos" icon={<PlayCircle size={20} />} title="Videos">
         <p className="mb-3 text-sm text-parchment-dim">Videos de demostración y explicación de otros canales. Abre el resumen para saber qué vas a ver antes de entrar; cada uno abre una búsqueda en YouTube.</p>
         <div className="grid gap-3 md:grid-cols-2">
-          {videosFor(topic, subject.name).map((v) => (
-            <VideoCard key={v.title} video={v} accent={subject.accent} />
+          {videosFor(topic, subject.name).map((v, i) => (
+            <VideoCard key={v.title} video={v} accent={subject.accent} thumb={videoThumb(topic.id, i)} />
           ))}
         </div>
       </Section>
@@ -301,4 +301,26 @@ export default function TopicPage() {
       <Confetti fire={burst} />
     </div>
   );
+}
+
+/** Miniatura de un video: el laboratorio del tema en otro momento y con otro encuadre en cada tarjeta. */
+function videoThumb(topicId: string, i: number) {
+  const lab = TOPIC_LABS[topicId];
+  if (!lab) return undefined;
+  const v = Object.fromEntries(lab.vars.map((x) => [x.key, x.value]));
+  const frames = [
+    { t: 0.3, box: "0 0 320 180" },
+    { t: 0.65, box: "30 15 250 141" },
+    { t: 0.95, box: "60 25 200 113" },
+  ];
+  const f = frames[i % frames.length];
+  try {
+    return (
+      <svg viewBox={f.box} preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+        {lab.render(v as never, f.t)}
+      </svg>
+    );
+  } catch {
+    return undefined;
+  }
 }

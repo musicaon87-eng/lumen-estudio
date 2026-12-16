@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, Cpu, CircuitBoard, Hammer, Microscope, Network, Palette, Puzzle, Zap } from "lucide-react";
+import { Activity, ArrowLeft, Cpu, CircuitBoard, Hammer, Microscope, Network, Palette, Puzzle, Zap } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Catalog } from "@/components/taller/Catalog";
 import { CircuitLab } from "@/components/taller/Circuits";
 import { CircuitBuilder } from "@/components/taller/builder/CircuitBuilder";
 import { DiagramGuide } from "@/components/taller/DiagramGuide";
+import { Osciloscopio } from "@/components/taller/osciloscopio";
 import { CapacitorQuiz, CeramicBuilder, ElectrolyticGuide, UnitLadder } from "@/components/taller/CapacitorLearn";
 import { Calc555, GatePlayground, IcReader, PartNumberDecoder } from "@/components/taller/Integrados";
 import { LedQuiz, ResistorCalculator } from "@/components/taller/Readers";
@@ -45,6 +46,7 @@ export default function TallerPage() {
             ["leer", "LED"],
             ["circuitos", "Circuitos"],
             ["diagrama", "Leer un diagrama"],
+            ["osciloscopio", "Osciloscopio"],
           ].map(([id, label]) => (
             <a key={id} href={`#${id}`} className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-parchment-dim hover:text-parchment">
               {label}
@@ -101,6 +103,10 @@ export default function TallerPage() {
 
       <Section id="diagrama" icon={<Network size={22} />} title="Cómo leer un diagrama" subtitle="Lee circuitos reales paso a paso, conoce más de 40 símbolos (IEC y ANSI) y las reglas para entender cualquier plano.">
         <DiagramGuide />
+      </Section>
+
+      <Section id="osciloscopio" icon={<Activity size={22} />} title="El osciloscopio" subtitle="El instrumento que dibuja la electricidad en el tiempo: pruébalo con un generador de funciones, conoce cada perilla, mira cómo funciona por dentro, sus tipos y practica leer la pantalla.">
+        <Osciloscopio />
       </Section>
     </div>
   );

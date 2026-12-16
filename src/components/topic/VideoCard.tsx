@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { ChevronDown, ExternalLink, Eye, Play, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { VideoRef } from "@/lib/types";
 import { youtubeSearchUrl, type DemoVideo } from "@/lib/data/videos";
 
@@ -10,7 +10,8 @@ import { youtubeSearchUrl, type DemoVideo } from "@/lib/data/videos";
  * Tarjeta de video con su resumen. Abre una BÚSQUEDA de YouTube con el canal y el tema
  * (desde la app no se puede garantizar que un video concreto siga publicado).
  */
-export function VideoCard({ video, accent }: { video: VideoRef | DemoVideo; accent: string }) {
+/** `thumb`: miniatura dibujada con el propio tema (por ejemplo, su laboratorio en un momento de la animación). */
+export function VideoCard({ video, accent, thumb }: { video: VideoRef | DemoVideo; accent: string; thumb?: ReactNode }) {
   const v = video as DemoVideo;
   const [open, setOpen] = useState(false);
   const hasSummary = Boolean(v.about);
@@ -21,11 +22,17 @@ export function VideoCard({ video, accent }: { video: VideoRef | DemoVideo; acce
           className="relative grid aspect-video w-32 shrink-0 place-items-center overflow-hidden rounded-lg"
           style={{ background: `radial-gradient(circle at 30% 30%, color-mix(in srgb, ${accent} 67%, transparent), rgb(var(--ink-2)) 75%)` }}
         >
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#2C2A28] transition group-hover:scale-110">
+          {thumb && (
+            <span className="absolute inset-0 bg-ink transition duration-500 group-hover:scale-105" aria-hidden>
+              {thumb}
+              <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
+            </span>
+          )}
+          <span className="relative grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#2C2A28] shadow-md transition group-hover:scale-110">
             <Play size={16} fill="currentColor" />
           </span>
-          <span className="absolute bottom-1 right-1 rounded bg-white/85 px-1 text-[0.65rem] text-[#2C2A28]">{video.duration}</span>
-          {v.kind && <span className="absolute left-1 top-1 rounded bg-black/55 px-1.5 py-0.5 text-[0.6rem] font-semibold text-white">{v.kind}</span>}
+          <span className="absolute bottom-1 right-1 z-[1] rounded bg-white/85 px-1 text-[0.65rem] text-[#2C2A28]">{video.duration}</span>
+          {v.kind && <span className="absolute left-1 top-1 z-[1] rounded bg-black/55 px-1.5 py-0.5 text-[0.6rem] font-semibold text-white">{v.kind}</span>}
         </div>
         <div className="min-w-0 py-0.5">
           <p className="line-clamp-2 text-sm font-medium leading-snug">{video.title}</p>

@@ -1,16 +1,17 @@
 import type { SceneEl, TopicExtras } from "@/lib/types";
-import { F, arrow, box, txt } from "./helpers";
+import { F, arrow, box, txt, fx } from "./helpers";
+import { withMotion } from "./motion";
 
 /** Línea de tiempo simple: eje con «past» y «now». */
 const timeline = (y = 120): SceneEl[] => [
   { t: "line", x1: 20, y1: y, x2: 300, y2: y, c: "dim", arrow: true },
   txt(40, y + 18, "past", "dim", 11),
-  { t: "circle", cx: 230, cy: y, r: 5, c: "terra", fill: true },
+  { t: "circle", cx: 230, cy: y, r: 5, c: "terra" },
   txt(230, y + 18, "now", "terra", 11),
 ];
 
 /** Ejemplos prácticos + lecciones animadas de los temas nuevos de Inglés. */
-export const INGLES_EXTRA: Record<string, TopicExtras> = {
+export const INGLES_EXTRA: Record<string, TopicExtras> = withMotion({
   "ing-past-perfect": {
     example: {
       title: "Reporte de avance para el cliente",
@@ -78,7 +79,7 @@ export const INGLES_EXTRA: Record<string, TopicExtras> = {
     lesson: [
       { title: "Condición → resultado", keywords: ["if clause", "main clause"], say: "Un condicional tiene dos partes: la condición, que empieza con if, y el resultado.", clear: true, els: [box(15, 75, 140, 50, "If the voltage drops…", "sky"), arrow(158, 100, 170, 100, "dim"), box(172, 75, 135, 50, "…the system will stop", "accent")] },
       { title: "Tres niveles de realidad", keywords: ["0 siempre", "1 probable", "2 imaginario"], say: "Tipo cero: siempre pasa. Tipo uno: puede pasar de verdad. Tipo dos: es imaginario o muy improbable.", clear: true, els: [box(12, 60, 96, 70, "0 · present + present", "accent"), box(112, 60, 96, 70, "1 · present + will", "sky"), box(212, 60, 96, 70, "2 · past + would", "lavender"), txt(160, 152, "cuanto más «pasado» el verbo, más imaginario", "dim", 11)] },
-      { title: "Sin will en el if", keywords: ["If it rains", "no: If it will rain"], say: "Un error muy común: nunca pongas will en la parte del if. Se dice if it rains, no if it will rain.", clear: true, els: [F(["If", "text"], " ", ["it rains", "sky", "present"], ", we ", ["will cancel", "accent", "will + verbo"])] },
+      { title: "Sin will en el if", keywords: ["If it rains", "no: If it will rain"], say: "Un error muy común: nunca pongas will en la parte del if. Se dice if it rains, no if it will rain.", clear: true, els: [box(14, 40, 122, 34, "If it rains,", "sky"), fx(arrow(140, 57, 160, 57, "dim"), { growX: true, dur: 0.4, delay: 0.8 }), fx(box(162, 40, 144, 34, "we will cancel", "accent"), { growX: true, dur: 0.6, delay: 1 }), ...[40, 64, 88].map((x, i) => fx({ t: "circle" as const, cx: x, cy: 20, r: 2.5, c: "sky" as const }, { dy: 14, dur: 0.8, ease: "linear" as const, loop: true, delay: i * 0.25 })), box(14, 112, 150, 34, "If it will rain…", "terra"), fx({ t: "line", x1: 20, y1: 129, x2: 158, y2: 129, c: "terra", w: 2.5 }, { growX: true, dur: 0.6, delay: 1.8 }), txt(238, 134, "✗ nunca will tras if", "terra", 10), F(["If", "text"], " ", ["it rains", "sky", "present"], ", we ", ["will cancel", "accent", "will + verbo"])] },
     ],
   },
 
@@ -119,4 +120,4 @@ export const INGLES_EXTRA: Record<string, TopicExtras> = {
       { title: "Cortesía indirecta", keywords: ["Could you…?", "I would appreciate…"], say: "En inglés profesional se pide con cortesía: could you please, en lugar de una orden directa.", clear: true, els: [box(20, 75, 130, 50, "Send me the file ✗", "terra"), arrow(155, 100, 170, 100, "dim"), box(172, 75, 135, 50, "Could you please send…? ✓", "accent")] },
     ],
   },
-};
+});

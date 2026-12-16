@@ -16,9 +16,8 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return cached;
 }
 
-export function canSpeak() {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
-}
+export { hasSpeech as canSpeak } from "@/lib/speech";
+import { hasSpeech as canSpeak } from "@/lib/speech";
 
 export function speakEn(text: string, rate = 0.9) {
   if (!canSpeak()) return;

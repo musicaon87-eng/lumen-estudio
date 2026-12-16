@@ -2,6 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+/** Hay motor de voz utilizable (algunos navegadores integrados lo declaran pero vacío). */
+export function hasSpeech(): boolean {
+  try {
+    return typeof window !== "undefined" && !!window.speechSynthesis && typeof window.speechSynthesis.getVoices === "function" && typeof SpeechSynthesisUtterance !== "undefined";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Voz de las lecciones: elige la voz en español más natural del dispositivo, habla con
  * entonación animada (tono algo más alto, preguntas que suben, énfasis en palabras clave),
@@ -30,7 +39,7 @@ export function rankVoice(v: SpeechSynthesisVoice): number {
 }
 
 export function spanishVoices(): SpeechSynthesisVoice[] {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
+  if (!hasSpeech()) return [];
   return window.speechSynthesis
     .getVoices()
     .filter((v) => v.lang.toLowerCase().startsWith("es"))
@@ -39,7 +48,7 @@ export function spanishVoices(): SpeechSynthesisVoice[] {
 
 /** Lista de voces en español (mejor primero) y la voz elegida, recordada en localStorage. */
 export function useSpanishVoice() {
-  const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+  const supported = hasSpeech();
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [uri, setUri] = useState<string | null>(null);
 
@@ -176,7 +185,7 @@ function prosodyParts(text: string, keywords: string[]): Part[] {
 
 /** Lee el texto frase por frase con entonación viva de profe entusiasta. Devuelve una función para detenerlo. */
 export function speakNatural(text: string, { voice, slow, keywords = [], intro, onWord, onEnd }: SpeakOptions): () => void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+  if (!hasSpeech()) {
     onEnd?.();
     return () => {};
   }

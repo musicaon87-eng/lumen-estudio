@@ -742,7 +742,7 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
             <motion.circle key={`b1-${groupStart}`} r={110} fill={`url(#blob-${tint})`} initial={{ cx: 40, cy: 30, opacity: 0 }} animate={{ cx: [40, 70, 40], cy: [30, 50, 30], opacity: 1 }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", opacity: { duration: 0.8 } }} />
             <motion.circle key={`b2-${groupStart}`} r={90} fill={`url(#blob-${tint})`} initial={{ cx: 290, cy: 160, opacity: 0 }} animate={{ cx: [290, 260, 290], cy: [160, 140, 160], opacity: 0.8 }} transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", opacity: { duration: 0.8 } }} />
             <rect width="320" height="180" fill="url(#lesson-grid)" />
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="wait">
               <motion.g
                 key={groupStart}
                 initial={{ opacity: 0, x: 36, scale: 0.96 }}

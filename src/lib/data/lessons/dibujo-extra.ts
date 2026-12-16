@@ -1,8 +1,9 @@
 import type { TopicExtras } from "@/lib/types";
-import { F, arrow, box, txt } from "./helpers";
+import { F, arrow, box, txt, fx } from "./helpers";
+import { withMotion } from "./motion";
 
 /** Ejemplos prácticos + lecciones animadas de los temas nuevos de Dibujo Técnico. */
-export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
+export const DIBUJO_EXTRA: Record<string, TopicExtras> = withMotion({
   "dib-escalas": {
     example: {
       title: "El plano de una mesa de taller",
@@ -86,7 +87,8 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
           { t: "path", d: "M 135.9 54 A 80 80 0 0 1 135.9 166", c: "sky", dash: true },
           { t: "path", d: "M 184.1 54 A 80 80 0 0 0 184.1 166", c: "terra", dash: true },
           { t: "line", x1: 160, y1: 40, x2: 160, y2: 176, c: "accent", w: 2.4 },
-          txt(168, 104, "M", "accent", 12, "start"),
+          fx(txt(168, 104, "M", "accent", 12, "start"), { pulse: true, delay: 1.6 }),
+          { t: "circle", cx: 160, cy: 42, r: 3.5, c: "accent", fx: { dy: 128, dur: 2.2, ease: "linear", loop: true, delay: 1 } },
         ],
       },
       {
@@ -96,6 +98,9 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
         els: [
           { t: "line", x1: 100, y1: 110, x2: 160, y2: 57, c: "sky" },
           { t: "line", x1: 220, y1: 110, x2: 160, y2: 57, c: "terra" },
+          { t: "circle", cx: 100, cy: 110, r: 4, c: "sky", fx: { dx: 58, dy: -51, dur: 1.8, ease: "linear", loop: true, delay: 0.6 } },
+          { t: "circle", cx: 220, cy: 110, r: 4, c: "terra", fx: { dx: -58, dy: -51, dur: 1.8, ease: "linear", loop: true, delay: 0.6 } },
+          txt(160, 48, "P", "text", 11),
           F(["PA", "sky", "radio desde A"], " = ", ["PB", "terra", "radio desde B"]),
         ],
         links: [
@@ -111,7 +116,7 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
         els: [
           { t: "line", x1: 50, y1: 150, x2: 270, y2: 150, c: "text", w: 2.4 },
           { t: "line", x1: 50, y1: 150, x2: 230, y2: 46, c: "dim", dash: true },
-          ...[1, 2, 3, 4, 5].map((k) => ({ t: "circle" as const, cx: 50 + 31.2 * k, cy: 150 - 18 * k, r: 3, c: "accent" as const, fill: true })),
+          ...[1, 2, 3, 4, 5].map((k) => ({ t: "circle" as const, cx: 50 + 31.2 * k, cy: 150 - 18 * k, r: 3, c: "accent" as const })),
           { t: "line", x1: 206, y1: 60, x2: 270, y2: 150, c: "terra" },
           ...[1, 2, 3, 4].map((k) => ({ t: "line" as const, x1: 50 + 31.2 * k, y1: 150 - 18 * k, x2: 50 + 44 * k, y2: 150, c: "sky" as const, dash: true })),
           txt(160, 172, "5 partes iguales", "sky", 11),
@@ -155,7 +160,7 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
           { t: "circle", cx: 110, cy: 100, r: 45, c: "sky", fill: true },
           { t: "circle", cx: 185, cy: 100, r: 30, c: "terra", fill: true },
           { t: "line", x1: 110, y1: 100, x2: 185, y2: 100, c: "dim", dash: true },
-          { t: "circle", cx: 155, cy: 100, r: 3.5, c: "accent", fill: true },
+          { t: "circle", cx: 155, cy: 100, r: 3.5, c: "accent" },
           F(["d", "dim", "distancia entre centros"], " = ", ["R₁", "sky", "radio grande"], " + ", ["R₂", "terra", "radio pequeño"]),
         ],
         links: [
@@ -171,7 +176,7 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
         els: [
           { t: "line", x1: 60, y1: 150, x2: 230, y2: 150, c: "text", w: 2.4 },
           { t: "line", x1: 230, y1: 150, x2: 230, y2: 30, c: "text", w: 2.4 },
-          { t: "circle", cx: 190, cy: 110, r: 3, c: "terra", fill: true },
+          { t: "circle", cx: 190, cy: 110, r: 3, c: "terra" },
           { t: "line", x1: 60, y1: 110, x2: 250, y2: 110, c: "dim", dash: true },
           { t: "line", x1: 190, y1: 30, x2: 190, y2: 170, c: "dim", dash: true },
           { t: "path", d: "M 190 150 A 40 40 0 0 0 230 110", c: "accent", w: 3 },
@@ -206,7 +211,9 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
           { t: "path", d: "M 160 32 L 217.1 73.5 L 195.3 140.5 L 124.7 140.5 L 102.9 73.5 Z", c: "accent", fill: true },
           { t: "line", x1: 160, y1: 92, x2: 160, y2: 32, c: "terra" },
           { t: "line", x1: 160, y1: 92, x2: 217.1, y2: 73.5, c: "terra" },
-          txt(176, 74, "72°", "terra", 12, "middle"),
+          fx(txt(176, 74, "72°", "terra", 12, "middle"), { pulse: true, delay: 1.2 }),
+          { t: "circle", cx: 160, cy: 92, r: 3, c: "terra", fx: { dy: -58, dur: 1.4, ease: "linear", loop: true, delay: 0.6 } },
+          { t: "circle", cx: 160, cy: 92, r: 3, c: "terra", fx: { dx: 55, dy: -18, dur: 1.4, ease: "linear", loop: true, delay: 0.6 } },
           F(["ángulo central", "terra", "en el centro"], " = 360° / ", ["n", "accent", "número de lados"]),
         ],
         links: [
@@ -223,12 +230,13 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
           { t: "line", x1: 90, y1: 110, x2: 230, y2: 110, c: "dim", dash: true },
           { t: "line", x1: 160, y1: 40, x2: 160, y2: 175, c: "dim", dash: true },
           { t: "circle", cx: 160, cy: 110, r: 60, c: "sky", hollow: true },
-          { t: "circle", cx: 190, cy: 110, r: 3, c: "terra", fill: true },
+          { t: "circle", cx: 190, cy: 110, r: 3, c: "terra" },
           txt(194, 124, "M", "terra", 11, "start"),
           { t: "path", d: "M 160 50 A 67.1 67.1 0 0 0 122.9 110", c: "terra", dash: true },
           { t: "line", x1: 160, y1: 50, x2: 122.9, y2: 110, c: "accent", w: 3 },
           txt(116, 124, "N", "accent", 11),
           txt(166, 46, "C", "accent", 11, "start"),
+          { t: "circle", cx: 160, cy: 50, r: 3.5, c: "accent", fx: { dx: -36, dy: 58, dur: 1.6, ease: "linear", loop: true, delay: 1 } },
         ],
       },
       {
@@ -241,6 +249,7 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
           { t: "path", d: "M 180.7 40 A 70.7 70.7 0 0 1 110 110.7", c: "sky", dash: true },
           { t: "path", d: "M 139.3 40 L 180.7 40 L 210 69.3 L 210 110.7 L 180.7 140 L 139.3 140 L 110 110.7 L 110 69.3 Z", c: "accent", fill: true },
           txt(160, 160, "lado = 100 · (√2 − 1) ≈ 41,4", "accent", 11),
+          ...[[139.3, 40], [180.7, 40], [210, 69.3], [210, 110.7], [180.7, 140], [139.3, 140], [110, 110.7], [110, 69.3]].map(([cx, cy], i) => ({ t: "circle" as const, cx, cy, r: 3.2, c: "terra" as const, fx: { pulse: true, delay: 0.8 + i * 0.2 } })),
         ],
       },
     ],
@@ -265,8 +274,8 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
         say: "En la perspectiva caballera la cara frontal se dibuja con sus medidas reales. Un círculo del frente sigue siendo un círculo.",
         clear: true,
         els: [
-          { t: "rect", x: 90, y: 70, w: 100, h: 80, c: "accent", fill: true, r: 0 },
-          { t: "circle", cx: 140, cy: 110, r: 18, c: "text", hollow: true },
+          { t: "rect", x: 90, y: 70, w: 100, h: 80, c: "accent", fill: true, r: 0, fx: { growX: true, dur: 0.9 } },
+          { t: "circle", cx: 140, cy: 110, r: 18, c: "text", hollow: true, fx: { pulse: true, delay: 1.2 } },
           txt(140, 166, "frente en verdadera magnitud", "accent", 11),
         ],
       },
@@ -277,6 +286,9 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
         els: [
           { t: "path", d: "M 90 70 L 115 45 L 215 45 L 190 70 Z", c: "sky", fill: true },
           { t: "path", d: "M 190 70 L 215 45 L 215 125 L 190 150 Z", c: "terra", fill: true },
+          { t: "circle", cx: 190, cy: 150, r: 3.5, c: "terra", fx: { dx: 25, dy: -25, dur: 1.2, ease: "linear", loop: true, delay: 0.6 } },
+          { t: "circle", cx: 90, cy: 70, r: 3.5, c: "sky", fx: { dx: 25, dy: -25, dur: 1.2, ease: "linear", loop: true, delay: 0.9 } },
+          txt(240, 100, "45°, × 0,5", "terra", 10, "start"),
           F(["d dibujada", "terra", "lo que trazas a 45°"], " = ", ["d real", "text", "fondo de la pieza"], " × ", ["0,5", "sky", "coeficiente"]),
         ],
         links: [
@@ -298,4 +310,4 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = {
       },
     ],
   },
-};
+});
