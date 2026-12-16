@@ -79,7 +79,7 @@ def night_sky(far_pts, stage, SX, SY, rain=False):
     if stage == 2: avoid.append((720, 140, 230, 140))
     def ok(x, y): return all(abs(x - ax) > aw or abs(y - ay) > ah for ax, ay, aw, ah in avoid)
     stars = []; n = 0
-    while n < (0 if rain else 190):
+    while n < (70 if rain else 190):
         if rs.random() < 0.35:   # más densas en la vía láctea
             t = rs.random(); x = -20 + t * 920; y = 60 + t * 190 + rs.gauss(0, 18)
         else:
@@ -93,7 +93,7 @@ def night_sky(far_pts, stage, SX, SY, rain=False):
     out += ''.join(stars)
     # algunas estrellas brillantes con destello en cruz
     k = 0
-    while k < (0 if rain else 9):
+    while k < (3 if rain else 9):
         x = rs.uniform(20, 840); y = rs.uniform(10, 200)
         if not ok(x, y): continue
         k += 1; L = rs.uniform(4, 7)
@@ -101,7 +101,7 @@ def night_sky(far_pts, stage, SX, SY, rain=False):
                 f'<path d="M{r1(x - L)} {r1(y)} L{r1(x + L)} {r1(y)} M{r1(x)} {r1(y - L)} L{r1(x)} {r1(y + L)}" stroke="#FFFFFF" stroke-width="0.6" stroke-linecap="round" opacity="0.85"></path>'
                 f'<circle cx="{r1(x)}" cy="{r1(y)}" r="1.3" fill="#FFFFFF"></circle></g>')
     # luna: resplandor en capas, cuerpo con relieve suave, mares, cráteres y borde iluminado
-    out += f'<g opacity="{0.45 if rain else 1}">'
+    out += f'<g opacity="{0.9 if rain else 1}">'
     out += f'<circle cx="{SX}" cy="{SY}" r="190" fill="url(#moonglow)"></circle><circle cx="{SX}" cy="{SY}" r="40" fill="#EEE8FF" opacity="0.22" filter="url(#sb4)"></circle>'
     out += f'<circle cx="{SX}" cy="{SY}" r="24" fill="url(#moonbody)"></circle>'
     rm = random.Random(31)
@@ -121,10 +121,10 @@ RAIN = {"amanecer": ("#6C6890", "#8E88AE", "#D8D2EA"), "mediodia2": ("#687890", 
 def rain_overlay(tod, C):
     tint, cloud, drop = RAIN[tod]
     rr = random.Random(77)
-    s = f'<rect x="0" y="0" width="860" height="430" fill="#7C8290" opacity="0.32" style="mix-blend-mode: saturation"></rect>'
-    s += f'<rect x="0" y="0" width="860" height="430" fill="{tint}" opacity="0.38" style="mix-blend-mode: multiply"></rect>'
+    s = f'<rect x="0" y="0" width="860" height="430" fill="#7C8290" opacity="0.07" style="mix-blend-mode: saturation"></rect>'
+    s += f'<rect x="0" y="0" width="860" height="430" fill="{tint}" opacity="0.1" style="mix-blend-mode: multiply"></rect>'
     # neblina de lluvia sobre el valle
-    s += f'<defs><linearGradient id="rainhaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cloud}" stop-opacity="0"></stop><stop offset="0.6" stop-color="{cloud}" stop-opacity="0.28"></stop><stop offset="1" stop-color="{cloud}" stop-opacity="0.1"></stop></linearGradient></defs><rect x="0" y="150" width="860" height="200" fill="url(#rainhaze)"></rect>'
+    s += f'<defs><linearGradient id="rainhaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cloud}" stop-opacity="0"></stop><stop offset="0.6" stop-color="{cloud}" stop-opacity="0.14"></stop><stop offset="1" stop-color="{cloud}" stop-opacity="0.05"></stop></linearGradient></defs><rect x="0" y="150" width="860" height="200" fill="url(#rainhaze)"></rect>'
     # ondas de las gotas en el lago y el río
     rp = []
     for i in range(16):
@@ -139,14 +139,20 @@ def rain_overlay(tod, C):
 def rain_clouds(tod):
     tint, cloud, drop = RAIN[tod]
     rr = random.Random(55)
-    # techo de nubes de lluvia: detrás de montañas y árbol
-    s = f'<rect x="0" y="0" width="860" height="260" fill="{cloud}" opacity="0.35"></rect>'
-    s += '<g class="drift" style="animation-duration: 120s" filter="url(#sb4)">' + ''.join(f'<ellipse cx="{r1(rr.uniform(-60, 920))}" cy="{r1(rr.uniform(-10, 90) + (0 if i < 12 else 70))}" rx="{r1(rr.uniform(80, 170))}" ry="{r1(rr.uniform(18, 36))}" fill="{cloud if i % 3 else tint}" opacity="{r1(rr.uniform(0.6, 0.9))}"></ellipse>' for i in range(22)) + '</g>'
+    # algunos bancos de nubes de lluvia arriba; el cielo sigue viéndose
+    s = '<g class="drift" style="animation-duration: 120s" filter="url(#sb4)">' + ''.join(f'<ellipse cx="{r1(rr.uniform(-60, 920))}" cy="{r1(rr.uniform(-20, 40))}" rx="{r1(rr.uniform(70, 140))}" ry="{r1(rr.uniform(14, 26))}" fill="{cloud if i % 3 else tint}" opacity="{r1(rr.uniform(0.3, 0.5))}"></ellipse>' for i in range(11)) + '</g>'
     return s
 
-def rain_drops(tod):
+def rain_drops(tod, lights=()):
     drop = RAIN[tod][2]
     rr = random.Random(99); out = ''
+    for lx, ly, rad, col in lights:
+        lines = []
+        for i in range(int(rad / 2.2)):
+            a = rr.uniform(0, 6.283); d = rad * rr.random() ** 0.7
+            x, y = lx + d * math.cos(a), ly + d * math.sin(a) * 0.9; L = rr.uniform(6, 12)
+            lines.append(f'M{r1(x)} {r1(y)} l{r1(-L * 0.14)} {r1(L)}')
+        out += f'<g class="tw"><path d="{" ".join(lines)}" stroke="{col}" stroke-width="0.9" stroke-linecap="round" opacity="0.85" fill="none"></path></g>'
     for cls, n, L, w, op in (("rainC", 90, 7, 0.5, 0.28), ("rainB", 110, 11, 0.7, 0.38), ("rainA", 80, 17, 0.9, 0.5)):
         lines = []
         for i in range(n):
@@ -283,7 +289,9 @@ def scene(stage=2, tod="mediodia", rain=False):
             dl = -rf.uniform(0, 6); dur = rf.uniform(5, 8)
             s += f'<g class="ff" style="animation-duration: {dur:.1f}s; animation-delay: {dl:.1f}s"><circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="url(#lucie)"></circle><circle cx="{x:.1f}" cy="{y:.1f}" r="0.9" fill="#FFFDE8"></circle></g>'
     if rain:
-        s += rain_drops(tod)
+        lights = [(SX, SY, 110, "#FFFFFF" if not P.get("night") else "#E6E8FF")]
+        if stage == 2: lights += [(x, y + l + 8, 34, "#FFE0A0" if P.get("night") else "#FFF4D8") for x, y, l in [(612, 214, 18), (842, 214, 16), (800, 236, 22)]]
+        s += rain_drops(tod, lights)
     s += watercolor() + grain()
     for a, b in P.get('swap', {}).items(): s = s.replace(a, b)
     return s.replace('<filter id="blur2">', '<filter id="blur05"><feGaussianBlur stdDeviation="0.6"></feGaussianBlur></filter><filter id="cloudsoft" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap><feGaussianBlur in="d" stdDeviation="1.1"></feGaussianBlur></filter><filter id="blur2">', 1)
