@@ -1,0 +1,82 @@
+{
+  "nombre": "Cumbre · Mirador · mediodía (guardado)",
+  "paleta_ui": {
+    "Cielo alto": "#2C5A9C",
+    "Azul claro": "#86A6D8",
+    "Azul cálido": "#BCC6DC",
+    "Arena clara": "#EAD6C2",
+    "Cumbre rosada": "#EBC9C2",
+    "Brasa": "#C97A2E"
+  },
+  "tipografia": {
+    "titulos": "Playfair Display 800",
+    "texto": "Source Sans 3"
+  },
+  "escena": {
+    "sun": [
+      520,
+      104
+    ],
+    "sky": [
+      "#2C5A9C",
+      "#86A6D8",
+      "#BCC6DC",
+      "#EAD6C2"
+    ],
+    "glow": "#FFEBC8",
+    "halo": "#FFE4BC",
+    "far": [
+      "#EBC9C2",
+      "#6E6A92"
+    ],
+    "snow": "#FCE6D8",
+    "mid": [
+      "#7F9A8E",
+      "#3C5361"
+    ],
+    "haze": "#F3D6CC",
+    "lake": [
+      "#C3A3AE",
+      "#7D98A9"
+    ],
+    "hill": [
+      "#3C5A55",
+      "#C9B08E"
+    ],
+    "rows": [
+      [
+        "#4F6A66",
+        "#B9A58E"
+      ],
+      [
+        "#3C5752",
+        "#A99778"
+      ],
+      [
+        "#2B4440",
+        "#94825F"
+      ]
+    ],
+    "cloud": {
+      "#FFFFFF": "#FFFBF4",
+      "#F6F9FB": "#F6EEE8",
+      "#DCE6EE": "#D7D3E0",
+      "#C2D2E0": "#A8AAC6",
+      "#E4ECF2": "#ECE4E4",
+      "#A9BDD2": "#9C9CC0",
+      "#9DB3CB": "#8E8EB6",
+      "#B9CADB": "#A6A6C6"
+    },
+    "grade": true,
+    "swap": {
+      "fill=\"#FFE3C8\"": "fill=\"#FFF8EE\"",
+      "stroke=\"#FFD6C0\"": "stroke=\"#FFFFFF\"",
+      "#FFE2A8": "#FFF2D0",
+      "fill=\"#FFD9A0\" opacity=\"0.35\"": "fill=\"#FFF0CC\" opacity=\"0.3\"",
+      "stop-color=\"#FFB77A\" stop-opacity=\"0.4\"": "stop-color=\"#FFD9A8\" stop-opacity=\"0.28\"",
+      "#FFB77A": "#FFD9A8",
+      "stop-color=\"#7072AE\" stop-opacity=\"0.3\"": "stop-color=\"#7A86B8\" stop-opacity=\"0.2\"",
+      "stop-color=\"#4E4F86\" stop-opacity=\"0.5\"": "stop-color=\"#5A6496\" stop-opacity=\"0.36\""
+    }
+  }
+}
