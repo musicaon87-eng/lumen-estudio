@@ -23,7 +23,9 @@ import { ExerciseCard } from "@/components/topic/ExerciseCard";
 import { VideoCard } from "@/components/topic/VideoCard";
 import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
 import { TopicVisual } from "@/components/visuals";
-import { VARK_INFO } from "@/lib/data/quiz";
+import { Bruno } from "@/components/Bruno";
+import { MethodBlocks } from "@/components/topic/StudyExtras";
+import { methodFor } from "@/lib/studyMethod";
 import { videosFor } from "@/lib/data/videos";
 import { getSubject } from "@/lib/data/subjects";
 import { canConfirmTopic, isTopicComplete, topicProgress, topicRequirements } from "@/lib/progress";
@@ -34,7 +36,7 @@ type SectionKey = "leccion" | "lab" | "teoria" | "ejemplo" | "visual" | "videos"
 
 /** Orden de secciones según el estilo dominante del estudiante. */
 const ORDER_BY_STYLE: Record<VarkStyle, SectionKey[]> = {
-  V: ["leccion", "lab", "visual", "teoria", "ejemplo", "videos", "ejercicios"],
+  V: ["lab", "visual", "leccion", "ejemplo", "teoria", "videos", "ejercicios"],
   A: ["leccion", "lab", "videos", "teoria", "ejemplo", "visual", "ejercicios"],
   R: ["teoria", "ejemplo", "leccion", "lab", "visual", "ejercicios", "videos"],
   K: ["lab", "ejemplo", "ejercicios", "leccion", "visual", "teoria", "videos"],
@@ -57,6 +59,7 @@ export default function TopicPage() {
   const topic = subject?.topics.find((t) => t.id === topicId);
   const state = useApp((s) => s.topics[topicId]);
   const profile = useApp((s) => s.profile)!;
+  const method = methodFor(profile);
   const deepByDefault = useApp((s) => s.deepByDefault);
   const markTheory = useApp((s) => s.markTheory);
   const recordExercise = useApp((s) => s.recordExercise);
@@ -232,13 +235,23 @@ export default function TopicPage() {
           </Link>
         </div>
       </div>
-      <p className="-mt-5 mb-8 text-xs text-parchment-faint">Ordenado para tu estilo {VARK_INFO[profile.dominant].name.toLowerCase()}.</p>
+      <div className="-mt-4 mb-8 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/60 px-4 py-3 text-sm">
+        <Bruno expr="feliz" size={38} />
+        <span className="min-w-0 flex-1 text-parchment-dim">
+          Clase armada para ti: <b className="text-parchment">{method.reasons.join(" · ")}</b>.
+        </span>
+        <Link href="/ajustes#estilo" className="shrink-0 text-xs font-semibold text-accent-deep">
+          Cambiar en Ajustes
+        </Link>
+      </div>
 
       <div className="space-y-12">
+        <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} />
         {facil && simple && <SimpleExplain key={topic.id} data={simple} />}
         {order.map((k) => (
           <div key={k}>{sections[k]}</div>
         ))}
+        <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} />
       </div>
 
       <div className="mt-12 space-y-4 border-t border-line pt-8">

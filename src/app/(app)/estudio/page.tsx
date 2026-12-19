@@ -5,6 +5,8 @@ import { FocusToggle } from "@/components/FocusToggle";
 import { StreakBadge } from "@/components/StreakBadge";
 import { PomodoroTimer } from "@/components/study/PomodoroTimer";
 import { AmbientPlayer } from "@/components/study/AmbientPlayer";
+import Link from "next/link";
+import { Bruno } from "@/components/Bruno";
 import { todayKey } from "@/lib/dates";
 import { useApp } from "@/lib/store";
 
@@ -32,6 +34,13 @@ export default function Estudio() {
         <div className="card p-4 text-sm text-parchment-dim">Cada minuto de enfoque cuenta para tu racha diaria.</div>
       </div>
       <StreakBadge />
+      <Link href="/exposicion" className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
+        <Bruno expr="explicando" size={64} />
+        <div>
+          <p className="font-serif text-xl">¿Tienes una <em>exposición</em>?</p>
+          <p className="text-sm text-parchment-dim">Ordénala, mide el tiempo, ensaya con Bruno y calma los nervios.</p>
+        </div>
+      </Link>
         </>
       )}
     </div>

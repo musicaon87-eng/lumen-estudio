@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { BookOpen, CalendarDays, Home, Library, NotebookPen, Settings, Timer, X } from "lucide-react";
+import { BookOpen, CalendarDays, Home, Library, NotebookPen, Presentation, Settings, Timer, X } from "lucide-react";
 import { ReminderToaster } from "./ExamReminders";
 import { SceneSky } from "@/components/scene/SceneHero";
 import { PageSky } from "./scene/PageSky";
@@ -19,7 +19,7 @@ const NAV = [
   { href: "/estudio", label: "Estudiar", icon: Timer },
   { href: "/examenes", label: "Exámenes", icon: CalendarDays },
 ];
-const DESKTOP_NAV = [...NAV.slice(0, 3), { href: "/biblioteca", label: "Biblioteca", icon: Library }, ...NAV.slice(3), { href: "/ajustes", label: "Ajustes", icon: Settings }];
+const DESKTOP_NAV = [...NAV.slice(0, 3), { href: "/biblioteca", label: "Biblioteca", icon: Library }, ...NAV.slice(3), { href: "/exposicion", label: "Exposición", icon: Presentation }, { href: "/ajustes", label: "Ajustes", icon: Settings }];
 
 export function LumenMark() {
   return (

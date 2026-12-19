@@ -80,14 +80,18 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 **Lecciones con voz** (`src/lib/speech.ts`, `src/components/lesson/LessonPlayer.tsx`): «Pausar» pausa la voz en el punto donde va (`speechSynthesis.pause`) y «Reproducir» la retoma.
 
+**Bruno, la mascota** (`src/components/Bruno.tsx`): castor kawaii con 7 expresiones (feliz, explicando, pensando, celebrando, dormido, animo, sorprendido), cada una con su movimiento. Se genera desde el lienzo de diseño (`Bruno.dc.html`).
+
+**Método de estudio adaptado** (`src/lib/studyMethod.ts`, `src/components/topic/StudyExtras.tsx`)
+- El estilo principal (V, A, R, K), el secundario y las fortalezas del test deciden qué bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñale a Bruno, reto, reflexión).
+- Si se cambia el estilo en Ajustes, las clases cambian. Mantener presionado un estilo o una fortaleza abre «Así serían tus clases».
+
+**Exposición** (`src/app/(app)/exposicion/page.tsx`): estructura (inicio, desarrollo, cierre), tiempo a 130 palabras por minuto con qué cortar, ensayo con Bruno (grabación, cronómetro por parte, aviso de ritmo e ideas saltadas) y nervios (respiración de 1 minuto y consejos). Se guarda en `localStorage` con la clave `lumen-expo`.
+
 ## Pendiente o ideas acordadas
 
-- Elegir la tipografía. Las opciones propuestas:
-  - Fraunces + Inter;
-  - Plus Jakarta Sans;
-  - Recoleta + Nunito;
-  - Atkinson Hyperlegible + Lora;
-  - reforzar la tipografía actual.
+- Tipografía elegida: Fraunces suave + Nunito (ya aplicada).
+- Falta la bienvenida con burbujas de Bruno para quien entra por primera vez (hay un boceto en el lienzo de diseño).
 
 - Animación de entrada del **Taller de circuitos**: se propusieron ideas y falta elegir una:
   - interruptor que enciende el taller;

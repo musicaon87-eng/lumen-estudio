@@ -31,6 +31,9 @@ interface AppState {
   studyLog: Record<string, number>; // yyyy-mm-dd → minutos
   exams: Exam[];
   deepByDefault: boolean;
+  /** Temas marcados para repasar (por ejemplo, tras una reflexión con poca seguridad). */
+  toReview: string[];
+  setReview: (topicId: string, on: boolean) => void;
   pomodoro: { focus: number; rest: number };
   notes: Note[];
   demoSeeded: boolean;
@@ -105,6 +108,7 @@ const initial = {
   studyLog: {} as Record<string, number>,
   exams: [] as Exam[],
   deepByDefault: true,
+  toReview: [] as string[],
   pomodoro: { focus: 25, rest: 5 },
   notes: [] as Note[],
   demoSeeded: false,
@@ -194,6 +198,7 @@ export const useApp = create<AppState>()(
       markReminderShown: (key) => set((s) => ({ remindersShown: { ...s.remindersShown, [key]: todayKey() } })),
       addPlant: () => set((s) => ({ garden: { ...s.garden, [todayKey()]: (s.garden[todayKey()] ?? 0) + 1 } })),
       addNote: (n) => set((s) => ({ notes: [n, ...s.notes] })),
+      setReview: (topicId, on) => set((s) => ({ toReview: on ? [...new Set([...(s.toReview ?? []), topicId])] : (s.toReview ?? []).filter((t) => t !== topicId) })),
       updateNote: (id, patch) => set((s) => ({ notes: s.notes.map((n) => (n.id === id ? ({ ...n, ...patch } as Note) : n)) })),
       removeNote: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
       seedDemo: (subjects) =>

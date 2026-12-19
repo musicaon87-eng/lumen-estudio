@@ -4,10 +4,13 @@ import clsx from "clsx";
 import { BellRing, Check, Ear, Eye, Hand, LogOut, NotebookText, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { playChime } from "@/components/Celebrate";
 import { AmbientPlayer } from "@/components/study/AmbientPlayer";
 import { Button, ProgressBar, Switch } from "@/components/ui";
+import { Bruno } from "@/components/Bruno";
+import { Sheet } from "@/components/Sheet";
+import { STRENGTH_METHOD, STYLE_METHOD } from "@/lib/studyMethod";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
 import { useApp } from "@/lib/store";
 import { SCENES, SCENE_ORDER, sceneSrc } from "@/lib/scene";
@@ -49,6 +52,25 @@ export default function Ajustes() {
   }, []);
 
   // ---- Estilo de estudio manual ----
+  const [info, setInfo] = useState<{ kind: "style" | "strength"; key: string } | null>(null);
+  const pressTimer = useRef<number>(0);
+  const longDone = useRef(false);
+  /** Toque corto: elige. Mantener presionado (medio segundo): explica qué cambia. */
+  const hold = (onLong: () => void, onTap: () => void) => ({
+    onPointerDown: () => {
+      longDone.current = false;
+      pressTimer.current = window.setTimeout(() => {
+        longDone.current = true;
+        onLong();
+      }, 500);
+    },
+    onPointerUp: () => window.clearTimeout(pressTimer.current),
+    onPointerLeave: () => window.clearTimeout(pressTimer.current),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClick: () => {
+      if (!longDone.current) onTap();
+    },
+  });
   const setStyle = (dominant: VarkStyle, secondary?: VarkStyle) => {
     const vark: Record<VarkStyle, number> = { V: 1, A: 1, R: 1, K: 1 };
     vark[dominant] = 5;
@@ -150,9 +172,10 @@ export default function Ajustes() {
       </Section>
 
       {/* ---------------- Estilo de estudio ---------------- */}
-      <Section id="estilo" title="Estilo de estudio" subtitle="Ajusta tú mismo cómo aprendes. Esto cambia el orden de las secciones en cada tema (por ejemplo, Visual empieza por el diagrama).">
+      <Section id="estilo" title="Estilo de estudio" subtitle="Viene de tu test y puedes cambiarlo cuando quieras: cambia el orden de cada tema y las herramientas de las clases (diálogo con voces, glosario, mapa de ideas, enséñale a Bruno…).">
         <div>
-          <p className="mb-2 font-medium">Estilo principal</p>
+          <p className="mb-1 font-medium">Estilo principal</p>
+          <p className="mb-2 text-xs text-parchment-faint">Mantén presionado un estilo o una fortaleza para ver cómo serían tus clases.</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {(Object.keys(VARK_INFO) as VarkStyle[]).map((k) => {
               const Icon = VARK_ICONS[k];
@@ -160,9 +183,9 @@ export default function Ajustes() {
               return (
                 <button
                   key={k}
-                  onClick={() => setStyle(k, profile.secondary)}
+                  {...hold(() => setInfo({ kind: "style", key: k }), () => setStyle(k, profile.secondary))}
                   aria-pressed={on}
-                  className={clsx("flex items-start gap-3 rounded-2xl border p-3 text-left transition", on ? "border-accent bg-accent-soft" : "border-line hover:border-accent/60")}
+                  className={clsx("flex select-none items-start gap-3 rounded-2xl border p-3 text-left transition [-webkit-touch-callout:none]", on ? "border-accent bg-accent-soft" : "border-line hover:border-accent/60")}
                 >
                   <span className={clsx("grid h-10 w-10 shrink-0 place-items-center rounded-xl", on ? "bg-accent text-on-accent" : "bg-parchment/10 text-parchment-dim")}>
                     <Icon size={18} />
@@ -202,8 +225,8 @@ export default function Ajustes() {
               return (
                 <button
                   key={g}
-                  onClick={() => toggleStrength(g)}
-                  className={clsx("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition", on ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim")}
+                  {...hold(() => setInfo({ kind: "strength", key: g }), () => toggleStrength(g))}
+                  className={clsx("inline-flex select-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition [-webkit-touch-callout:none]", on ? "border-accent bg-accent-soft text-accent-deep" : "border-line text-parchment-dim")}
                 >
                   {on && <Check size={14} />} {GARDNER_INFO[g].name}
                 </button>
@@ -211,6 +234,32 @@ export default function Ajustes() {
             })}
           </div>
         </div>
+        <Sheet open={!!info} onClose={() => setInfo(null)} title={info ? `Así serían tus clases · ${info.kind === "style" ? STYLE_METHOD[info.key as VarkStyle].title : STRENGTH_METHOD[info.key as Intelligence].title}` : ""}>
+          {info && (
+            <div className="space-y-4">
+              <div className="flex justify-center">
+                <Bruno expr="explicando" size={120} />
+              </div>
+              <ul className="space-y-2">
+                {(info.kind === "style" ? STYLE_METHOD[info.key as VarkStyle] : STRENGTH_METHOD[info.key as Intelligence]).clases.map((c) => (
+                  <li key={c} className="flex gap-2 rounded-xl bg-surface-2 p-3 text-sm">
+                    <Check size={16} className="mt-0.5 shrink-0 text-accent-deep" /> {c}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                full
+                onClick={() => {
+                  if (info.kind === "style") setStyle(info.key as VarkStyle, profile.secondary === info.key ? undefined : profile.secondary);
+                  else if (!profile.strengths.includes(info.key as Intelligence)) toggleStrength(info.key as Intelligence);
+                  setInfo(null);
+                }}
+              >
+                {info.kind === "style" ? (profile.dominant === info.key ? "Es tu estilo actual" : "Usar este estilo") : profile.strengths.includes(info.key as Intelligence) ? "Ya es una de tus fortalezas" : "Agregar como fortaleza"}
+              </Button>
+            </div>
+          )}
+        </Sheet>
         <Row title="Explicación profunda por defecto" desc="Se abre sola en los temas difíciles.">
           <Switch checked={s.deepByDefault} onChange={s.setDeepByDefault} label="Explicación profunda por defecto" />
         </Row>
