@@ -7,6 +7,7 @@ import { Button } from "@/components/ui";
 import { todayKey } from "@/lib/dates";
 import { hasSpeech, spanishVoices } from "@/lib/speech";
 import { useApp } from "@/lib/store";
+import { getTopicMethod } from "@/lib/data/metodo";
 import { glossary, keywords, sentences, type Extra } from "@/lib/studyMethod";
 import type { Subject, Topic } from "@/lib/types";
 
@@ -58,8 +59,9 @@ type Line = { who: "alumno" | "profe"; text: string };
 function dialogueFor(topic: Topic): Line[] {
   const kw = keywords(topic, 4);
   const lines: Line[] = [{ who: "alumno", text: `¡Profe! Hoy toca ${topic.title}. ¿De qué se trata?` }, { who: "profe", text: topic.summary }];
+  const qs = getTopicMethod(topic.id)?.questions;
   topic.theory.slice(0, 4).forEach((p, i) => {
-    const q = i === 0 ? `¿Y qué es eso de ${kw[0] ?? "esto"}?` : i === 1 ? "¿Y eso para qué me sirve?" : i === 2 ? `Espera, ¿cómo se relaciona con ${kw[1] ?? "lo anterior"}?` : "¿Algo más que deba recordar?";
+    const q = qs?.[i] ? qs[i] : i === 0 ? `¿Y qué es eso de ${kw[0] ?? "esto"}?` : i === 1 ? "¿Y eso para qué me sirve?" : i === 2 ? `Espera, ¿cómo se relaciona con ${kw[1] ?? "lo anterior"}?` : "¿Algo más que deba recordar?";
     lines.push({ who: "alumno", text: q }, { who: "profe", text: sentences(p).slice(0, 2).join(" ") });
   });
   if (topic.keyFormula) lines.push({ who: "alumno", text: "¿Y la fórmula clave?" }, { who: "profe", text: `Esta: ${topic.keyFormula}.` });
@@ -227,7 +229,7 @@ function Glossary({ topic }: { topic: Topic }) {
       <dl className="space-y-2">
         {items.map((g) => (
           <div key={g.term} className="rounded-xl bg-surface-2 p-3 text-sm">
-            <dt className="font-semibold capitalize text-accent-deep">{g.term}</dt>
+            <dt className="font-semibold text-accent-deep">{g.term}</dt>
             <dd className="mt-0.5 text-parchment-dim">{g.def}</dd>
           </div>
         ))}
@@ -339,8 +341,10 @@ function MoveBreaks() {
 // ------------------------------------------------------------------ lógica
 
 function WhyItWorks({ topic }: { topic: Topic }) {
-  const steps = topic.deep
-    ? [`¿De dónde sale? ${topic.deep.origin}`, `¿Por qué funciona? ${topic.deep.why}`, ...(topic.deep.formula ? [`La fórmula: ${topic.deep.formula}`] : []), `¿Para qué sirve? ${topic.deep.useFor}`]
+  const deep = topic.deep ?? getTopicMethod(topic.id)?.why;
+  const formula = topic.deep?.formula ?? topic.keyFormula;
+  const steps = deep
+    ? [`¿De dónde sale? ${deep.origin}`, `¿Por qué funciona? ${deep.why}`, ...(formula ? [`La fórmula: ${formula}`] : []), `¿Para qué sirve? ${deep.useFor}`]
     : topic.theory.slice(0, 4);
   const [n, setN] = useState(1);
   return (
@@ -371,6 +375,32 @@ function ProblemFirst({ topic }: { topic: Topic }) {
       <a href="#ejercicios" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-deep">
         <Lightbulb size={16} /> Resolverlo en Ejercicios
       </a>
+    </Block>
+  );
+}
+
+/** Práctica: una actividad corta con el cuerpo o con objetos a mano. */
+function HandsOn({ topic }: { topic: Topic }) {
+  const m = getTopicMethod(topic.id);
+  const [done, setDone] = useState(false);
+  if (!m) return null;
+  return (
+    <Block title={<>Hazlo con las <em>manos</em></>} note="Un minuto o dos, con lo que tengas cerca.">
+      <p className="rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{m.move}</p>
+      <Button variant={done ? "secondary" : "primary"} className="mt-3" onClick={() => setDone(true)}>
+        <Check size={16} /> {done ? "¡Hecho!" : "Ya lo hice"}
+      </Button>
+    </Block>
+  );
+}
+
+/** Visual: dibujar el esquema o leer la gráfica. */
+function DrawIt({ topic }: { topic: Topic }) {
+  const m = getTopicMethod(topic.id);
+  if (!m) return null;
+  return (
+    <Block title={<>Dibúja<em>lo</em></>} note="Con lápiz y papel: ver la idea ayuda a recordarla.">
+      <p className="rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{m.draw}</p>
     </Block>
   );
 }
@@ -408,8 +438,11 @@ function TeachFriend({ topic }: { topic: Topic }) {
 }
 
 function ShareChallenge({ topic }: { topic: Topic }) {
-  const ex = topic.exercises[topic.exercises.length - 1];
+  const m = getTopicMethod(topic.id);
+  const last = topic.exercises[topic.exercises.length - 1];
+  const ex = m ? { prompt: m.challenge } : last;
   const [done, setDone] = useState(false);
+  const [show, setShow] = useState(false);
   if (!ex) return null;
   const text = `Reto de Lumen · ${topic.title}: ${ex.prompt} ¿Quién lo resuelve primero?`;
   const share = async () => {
@@ -424,6 +457,12 @@ function ShareChallenge({ topic }: { topic: Topic }) {
   return (
     <Block title={<>Reto para tus <em>compañeros</em></>}>
       <p className="rounded-xl bg-surface-2 p-3 text-sm">{ex.prompt}</p>
+      {m && (
+        <button type="button" onClick={() => setShow(!show)} className="mt-2 text-xs font-semibold text-accent-deep">
+          {show ? `Respuesta: ${m.challengeAnswer}` : "Ver la respuesta (para ti)"}
+        </button>
+      )}
+      <br />
       <Button variant="secondary" className="mt-3" onClick={share}>
         {done ? <Check size={16} /> : typeof navigator !== "undefined" && "share" in navigator ? <Share2 size={16} /> : <Copy size={16} />} {done ? "Listo para compartir" : "Compartir el reto"}
       </Button>
@@ -473,10 +512,12 @@ export function MethodBlocks({ where, extras, topic, subject }: { where: "top" |
     ["problemaPrimero", <ProblemFirst key="p" topic={topic} />],
     ["dialogo", <Dialogue key="d" topic={topic} />],
     ["pausas", <MoveBreaks key="m" />],
+    ["cuerpo", <HandsOn key="h" topic={topic} />],
     ["mapa", <ConceptMap key="c" topic={topic} />],
     ["glosario", <Glossary key="g" topic={topic} />],
   ];
   const bottom: [Extra, ReactNode][] = [
+    ["dibuja", <DrawIt key="di" topic={topic} />],
     ["porque", <WhyItWorks key="w" topic={topic} />],
     ["completa", <Cloze key="z" topic={topic} />],
     ["tusPalabras", <InYourWords key="t" topic={topic} subject={subject} />],

@@ -1,3 +1,4 @@
+import { getTopicMethod } from "./data/metodo";
 import type { Intelligence, LearningProfile, Topic, VarkStyle } from "./types";
 
 /*
@@ -14,6 +15,8 @@ export type Extra =
   | "completa" // lectura: resumen para completar
   | "tusPalabras" // lectura: «escríbelo con tus palabras» (se guarda en el Cuaderno)
   | "pausas" // práctica: pausas para moverte
+  | "cuerpo" // práctica: actividad con el cuerpo u objetos a mano
+  | "dibuja" // visual: dibuja el esquema o lee la gráfica
   | "porque" // lógica: la fórmula paso a paso, «¿por qué funciona?»
   | "problemaPrimero" // lógica: el problema antes de la teoría
   | "ensena" // interpersonal: enséñaselo a un compañero
@@ -35,7 +38,7 @@ export const STYLE_METHOD: Record<VarkStyle, MethodInfo> = {
       "El texto va al final, con un mapa de ideas de colores: un color por idea.",
       "Los ejercicios te piden dibujar o leer gráficas.",
     ],
-    extras: ["mapa"],
+    extras: ["mapa", "dibuja"],
   },
   A: {
     title: "Auditivo",
@@ -60,21 +63,22 @@ export const STYLE_METHOD: Record<VarkStyle, MethodInfo> = {
     clases: [
       "Empiezas tocando: el laboratorio, la Mesa de dibujo o el Taller.",
       "La teoría llega después, para explicar lo que viste; se suma la pieza de la vida real.",
+      "Cada tema trae una actividad para hacer con las manos o con objetos que tienes cerca.",
       "Sesiones cortas, con avisos para pararte y moverte.",
     ],
-    extras: ["pausas"],
+    extras: ["cuerpo", "pausas"],
   },
 };
 
 export const STRENGTH_METHOD: Record<Intelligence, MethodInfo> = {
-  espacial: { title: "Visual-espacial", clases: ["Cada tema suma un mapa de ideas con colores y el esquema va antes que el texto."], extras: ["mapa"] },
+  espacial: { title: "Visual-espacial", clases: ["Cada tema suma un mapa de ideas con colores y el esquema va antes que el texto.", "Un ejercicio para dibujar el esquema o leer la gráfica."], extras: ["mapa", "dibuja"] },
   logica: {
     title: "Lógico-matemática",
     clases: ["La fórmula se construye paso a paso con «¿Por qué funciona?».", "A veces el problema va primero y la teoría después, para que descubras la regla."],
     extras: ["porque", "problemaPrimero"],
   },
   linguistica: { title: "Lingüística", clases: ["Glosario de definiciones y la caja «Escríbelo con tus palabras» en cada tema."], extras: ["glosario", "tusPalabras"] },
-  corporal: { title: "Corporal-kinestésica", clases: ["Más práctica con las manos y pausas para moverte entre bloques."], extras: ["pausas"] },
+  corporal: { title: "Corporal-kinestésica", clases: ["Una actividad con las manos en cada tema y pausas para moverte entre bloques."], extras: ["cuerpo", "pausas"] },
   interpersonal: {
     title: "Interpersonal",
     clases: ["«Enséñaselo a un compañero»: tú explicas el tema y te hace preguntas sobre lo que te faltó.", "Retos para compartir con tus compañeros."],
@@ -112,6 +116,8 @@ const STOP = new Set(
 
 /** Palabras clave del tema: las palabras largas que más se repiten en la teoría y el resumen. */
 export function keywords(topic: Topic, n = 6): string[] {
+  const m = getTopicMethod(topic.id);
+  if (m?.keys.length) return m.keys.slice(0, n);
   const text = [topic.summary, ...topic.theory].join(" ").toLowerCase();
   const count = new Map<string, number>();
   for (const w of text.match(/[a-záéíóúñü]{6,}/g) ?? []) if (!STOP.has(w)) count.set(w, (count.get(w) ?? 0) + 1);
@@ -125,6 +131,8 @@ export const sentences = (t: string) => t.match(/[^.!?]+[.!?]+/g)?.map((s) => s.
 
 /** Definiciones del tema: frases con «X es…», «se llama…», «se define…». */
 export function glossary(topic: Topic): { term: string; def: string }[] {
+  const m = getTopicMethod(topic.id);
+  if (m?.terms.length) return m.terms;
   const out: { term: string; def: string }[] = [];
   for (const p of topic.theory)
     for (const s of sentences(p)) {

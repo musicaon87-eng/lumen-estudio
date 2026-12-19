@@ -82,6 +82,7 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 **Método de estudio adaptado** (`src/lib/studyMethod.ts`, `src/components/topic/StudyExtras.tsx`)
 - El estilo principal (V, A, R, K), el secundario y las fortalezas del test deciden qué bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñaselo a un compañero, reto, reflexión).
+- El contenido de cada bloque está escrito a mano para los 50 temas en `src/lib/data/metodo/{materia}.ts` (tipo `TopicMethod`: definiciones, conceptos clave, preguntas del diálogo, ¿por qué funciona?, reto con respuesta, actividad con las manos y ejercicio para dibujar). Los conceptos clave deben aparecer tal cual en el resumen o los dos primeros párrafos de la teoría.
 - Si se cambia el estilo en Ajustes, las clases cambian. Mantener presionado un estilo o una fortaleza abre «Así serían tus clases».
 
 **Exposición** (`src/app/(app)/exposicion/page.tsx`): estructura (inicio, desarrollo, cierre), tiempo a 130 palabras por minuto con qué cortar, ensayo (grabación, cronómetro por parte, aviso de ritmo e ideas saltadas) y nervios (respiración de 1 minuto y consejos). Se guarda en `localStorage` con la clave `lumen-expo`.
