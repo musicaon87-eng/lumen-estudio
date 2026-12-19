@@ -1,6 +1,6 @@
 "use client";
 
-import { PageTurn } from "@/components/scene/EntryAnims";
+import { PageTurn } from "@/components/scene/Openers";
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";

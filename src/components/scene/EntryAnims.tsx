@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { seeded } from "@/lib/scene";
+import { SCENES, seeded } from "@/lib/scene";
 import { useApp } from "@/lib/store";
 import type { SceneName } from "@/lib/types";
 
@@ -112,121 +112,13 @@ export function SeedDrop({ size = 84 }: { size?: number }) {
   );
 }
 
-/* ------------------------------------------------------------------ Cuaderno: hoja que pasa */
-
-/** La libreta se abre: pasa la tapa y luego una hoja rayada, como papel real. */
-export function PageTurn() {
-  const on = useOnce(2300);
-  const lines = Array.from({ length: 22 }, (_, i) => i);
-  const leaf = (delay: number, cover: boolean) => (
-    <motion.div
-      className="absolute inset-0 rounded-r-2xl"
-      style={{ transformOrigin: "left center", transformStyle: "preserve-3d", backfaceVisibility: "hidden" }}
-      initial={{ rotateY: 0 }}
-      animate={{ rotateY: -178 }}
-      transition={{ delay, duration: 1.05, ease: [0.45, 0.05, 0.3, 1] }}
-    >
-      {cover ? (
-        <div className="absolute inset-0 rounded-r-2xl bg-[linear-gradient(135deg,rgb(var(--accent-deep)),rgb(var(--terra)))] shadow-2xl">
-          <div className="absolute inset-y-0 left-0 w-5 bg-black/20" />
-          <div className="absolute left-1/2 top-[28%] -translate-x-1/2 rounded-md border border-white/40 px-6 py-3 font-serif text-2xl text-white/90">Cuaderno</div>
-        </div>
-      ) : (
-        <div className="absolute inset-0 overflow-hidden rounded-r-2xl bg-[#FBF6EA] shadow-2xl">
-          <div className="absolute inset-y-0 left-10 w-px bg-[#E39A8E]" />
-          {lines.map((i) => (
-            <div key={i} className="absolute inset-x-0 h-px bg-[#B9CBE0]" style={{ top: 48 + i * 30 }} />
-          ))}
-          {/* sombra que crece mientras se curva */}
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-l from-black/25 to-transparent"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.8, 0] }}
-            transition={{ delay, duration: 1.05 }}
-          />
-        </div>
-      )}
-    </motion.div>
-  );
-  return (
-    <AnimatePresence>
-      {on && (
-        <motion.div
-          key="turn"
-          className="pointer-events-none fixed inset-x-0 bottom-0 top-0 z-40 md:top-14"
-          style={{ perspective: 1600 }}
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.3 } }}
-          aria-hidden
-        >
-          {leaf(0.75, false)}
-          {leaf(0.1, true)}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-/* ------------------------------------------------------------------ Biblioteca: puertas y estantes */
-
-const WOOD: Record<SceneName, { a: string; b: string; light: string }> = {
-  amanecer: { a: "#8A5A3C", b: "#6E4530", light: "#FFD9A8" },
-  mediodia: { a: "#8C6040", b: "#6C4830", light: "#FFF1C9" },
-  atardecer: { a: "#83502F", b: "#5E3822", light: "#FFC27A" },
-  noche: { a: "#4A3628", b: "#33261C", light: "#F3D58A" },
-};
-
-/** Dos puertas de madera se abren hacia los lados y muestran la biblioteca. */
-export function WoodDoors() {
-  const on = useOnce(2400);
-  const w = WOOD[useScene()];
-  const door = (side: "l" | "r") => (
-    <motion.div
-      className="absolute inset-y-0 w-1/2"
-      style={{
-        [side === "l" ? "left" : "right"]: 0,
-        transformOrigin: side === "l" ? "left center" : "right center",
-        background: `repeating-linear-gradient(${side === "l" ? 92 : 88}deg, ${w.a} 0 14px, ${w.b} 14px 17px, ${w.a} 17px 40px)`,
-        boxShadow: "inset 0 0 60px rgba(0,0,0,.35)",
-      }}
-      initial={{ rotateY: 0 }}
-      animate={{ rotateY: side === "l" ? -100 : 100 }}
-      transition={{ delay: 0.45, duration: 1.35, ease: [0.5, 0, 0.25, 1] }}
-    >
-      {/* paneles */}
-      <div className="absolute inset-[8%] rounded-md border-4" style={{ borderColor: w.b }}>
-        <div className="absolute inset-x-[10%] top-[6%] h-[38%] rounded border-2" style={{ borderColor: w.b }} />
-        <div className="absolute inset-x-[10%] bottom-[6%] h-[38%] rounded border-2" style={{ borderColor: w.b }} />
-      </div>
-      {/* tirador */}
-      <div className={`absolute top-1/2 h-10 w-3 -translate-y-1/2 rounded-full bg-[#D8B26A] shadow ${side === "l" ? "right-5" : "left-5"}`} />
-    </motion.div>
-  );
-  return (
-    <AnimatePresence>
-      {on && (
-        <motion.div key="doors" className="pointer-events-none fixed inset-0 z-40" style={{ perspective: 1400 }} exit={{ opacity: 0, transition: { duration: 0.35 } }} aria-hidden>
-          {/* luz cálida que entra al abrir */}
-          <motion.div
-            className="absolute inset-0"
-            style={{ background: `radial-gradient(ellipse at center, ${w.light}cc, transparent 60%)` }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.9, 0] }}
-            transition={{ delay: 0.4, duration: 1.8 }}
-          />
-          {door("l")}
-          {door("r")}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
+/* ------------------------------------------------------------------ Biblioteca: estantes en los bordes */
 
 const SHELF: Record<SceneName, { wood: string; woodDark: string; back: string; books: string[]; band: string; op: number; night?: boolean }> = {
-  amanecer: { wood: "#A47654", woodDark: "#6E4A36", back: "#4E3A36", books: ["#C97F6A", "#D9A55E", "#7FA08A", "#8C7FB0", "#E0C38E", "#6F8FAF", "#B85F5F"], band: "#E8C77A", op: 0.5 },
-  mediodia: { wood: "#A87C56", woodDark: "#6C4A32", back: "#4A3A30", books: ["#5F8FB8", "#C9A54E", "#7FA86F", "#C97F6A", "#E3D3A8", "#8C6FA0", "#3E6E6A"], band: "#F0D488", op: 0.48 },
-  atardecer: { wood: "#94603C", woodDark: "#5E3822", back: "#40281E", books: ["#C9703E", "#E0A35E", "#8A4E5E", "#A6B86D", "#D9C08E", "#6F7FA0", "#B0503E"], band: "#F2C070", op: 0.52 },
-  noche: { wood: "#4E3E50", woodDark: "#2C2234", back: "#1A1626", books: ["#4E5E8E", "#7A6AA6", "#3E6A70", "#9A8A5E", "#5E4E7A", "#6E86A6", "#8A5A6A"], band: "#D8C27A", op: 0.6, night: true },
+  amanecer: { wood: "#A47654", woodDark: "#6E4A36", back: "#4E3A36", books: ["#C97F6A", "#D9A55E", "#7FA08A", "#8C7FB0", "#E0C38E", "#6F8FAF", "#B85F5F"], band: "#E8C77A", op: 0.34 },
+  mediodia: { wood: "#A87C56", woodDark: "#6C4A32", back: "#4A3A30", books: ["#5F8FB8", "#C9A54E", "#7FA86F", "#C97F6A", "#E3D3A8", "#8C6FA0", "#3E6E6A"], band: "#F0D488", op: 0.32 },
+  atardecer: { wood: "#94603C", woodDark: "#5E3822", back: "#40281E", books: ["#C9703E", "#E0A35E", "#8A4E5E", "#A6B86D", "#D9C08E", "#6F7FA0", "#B0503E"], band: "#F2C070", op: 0.36 },
+  noche: { wood: "#4E3E50", woodDark: "#2C2234", back: "#1A1626", books: ["#4E5E8E", "#7A6AA6", "#3E6A70", "#9A8A5E", "#5E4E7A", "#6E86A6", "#8A5A6A"], band: "#D8C27A", op: 0.42, night: true },
 };
 
 type Item =
@@ -297,6 +189,10 @@ function ShelfStrip({ side, scene }: { side: "l" | "r"; scene: SceneName }) {
           <stop offset="0" stopColor="#FFD27A" stopOpacity="0.7" />
           <stop offset="1" stopColor="#FFB24E" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`${id}-depth`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={SCENES[scene].swatches[2]} stopOpacity="0" />
+          <stop offset="1" stopColor={SCENES[scene].swatches[2]} stopOpacity="0.35" />
+        </linearGradient>
         <linearGradient id={`${id}-sun`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFF6DA" stopOpacity="0.28" />
           <stop offset="0.5" stopColor="#FFF6DA" stopOpacity="0" />
@@ -391,6 +287,9 @@ function ShelfStrip({ side, scene }: { side: "l" | "r"; scene: SceneName }) {
       <rect x={SW - 12} y={0} width={2} height={ROWS * ROW} fill="#fff" opacity={0.2} />
       {/* luz: de día entra por una ventana; de noche manda la vela */}
       {!c.night && <rect width={SW} height={ROWS * ROW} fill={`url(#${id}-sun)`} />}
+      {/* la luz ambiente de la escena tiñe el mueble para que sea parte del lugar */}
+      <rect width={SW} height={ROWS * ROW} fill={SCENES[scene].swatches[1]} opacity={c.night ? 0.22 : 0.3} style={{ mixBlendMode: "color" }} />
+      <rect width={SW} height={ROWS * ROW} fill={`url(#${id}-depth)`} />
     </svg>
   );
 }
@@ -400,9 +299,10 @@ export function ShelfEdges() {
   const scene = useScene();
   const op = SHELF[scene].op;
   const mask = (dir: string) => ({
-    WebkitMaskImage: `linear-gradient(${dir}, #000 55%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent)`,
+    filter: "saturate(0.85) blur(0.4px)",
+    WebkitMaskImage: `linear-gradient(${dir}, #000 20%, rgba(0,0,0,.55) 60%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent)`,
     WebkitMaskComposite: "source-in",
-    maskImage: `linear-gradient(${dir}, #000 55%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent)`,
+    maskImage: `linear-gradient(${dir}, #000 20%, rgba(0,0,0,.55) 60%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent)`,
     maskComposite: "intersect",
   });
   const strip = (side: "l" | "r") => (

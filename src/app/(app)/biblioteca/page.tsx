@@ -1,6 +1,7 @@
 "use client";
 
-import { ShelfEdges, WoodDoors } from "@/components/scene/EntryAnims";
+import { ShelfEdges } from "@/components/scene/EntryAnims";
+import { WoodDoors } from "@/components/scene/Openers";
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";

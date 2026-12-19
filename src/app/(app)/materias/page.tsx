@@ -2,7 +2,7 @@
 
 import { Library, Settings2 } from "lucide-react";
 import Link from "next/link";
-import { LevelMap } from "@/components/scene/LevelMap";
+import { TrailWalk } from "@/components/scene/TrailWalk";
 import { SectionTitle } from "@/components/ui";
 import { SUBJECTS } from "@/lib/data/subjects";
 import { useApp } from "@/lib/store";
@@ -28,7 +28,7 @@ export default function Materias() {
           </span>
         }
       />
-      <LevelMap subjects={subjects} />
+      <TrailWalk subjects={subjects} />
 
       {inactive.length > 0 && (
         <p className="mt-8 text-sm text-parchment-faint">
