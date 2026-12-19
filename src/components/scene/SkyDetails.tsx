@@ -117,7 +117,6 @@ export function SkyDetails({ scene, rain }: { scene: SceneName; rain: boolean })
             animationDuration: `${k.dur}s`,
             animationDelay: `${k.delay}s`,
             background: puff(rain ? c.shade : c.color, c.shade),
-            filter: `blur(${k.blur}px)`,
           }}
         />
       ))}

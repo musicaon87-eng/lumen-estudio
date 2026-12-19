@@ -21,23 +21,24 @@ const W = 624;
 const H = 432;
 const PIVOT = { x: 312, y: 250 };
 
-const PAL: Record<SceneName, { sky: [string, string, string]; far: string; far2: string; ground: [string, string]; grassMid: string; flowers: string[]; light: { x: number; y: number; c: string; r: number }; moon?: boolean }> = {
-  amanecer: { sky: ["#8E90C8", "#F0B4A6", "#FBE0C6"], far: "#B7A3C6", far2: "#9C8FB8", ground: ["#93B27A", "#5E8A5A"], grassMid: "#7AA068", flowers: ["#F2A6A0", "#FFE08A", "#E7C3F0", "#FFFFFF"], light: { x: 92, y: 176, c: "#FFD7A6", r: 150 } },
-  mediodia: { sky: ["#4C84C6", "#9DC3E8", "#E8F0F2"], far: "#B9C7DB", far2: "#97AECB", ground: ["#93BE72", "#5C8A4C"], grassMid: "#76A85C", flowers: ["#F28B8B", "#FFE07A", "#FFFFFF", "#C9A6F0"], light: { x: 506, y: 68, c: "#FFF7DA", r: 140 } },
-  atardecer: { sky: ["#5C5898", "#E58C78", "#F9C88E"], far: "#B67C88", far2: "#8C5E78", ground: ["#9E9C60", "#6A6844"], grassMid: "#868454", flowers: ["#F28B6A", "#FFD27A", "#F0B6C6", "#FFF0D0"], light: { x: 112, y: 196, c: "#FFB46E", r: 170 } },
-  noche: { sky: ["#0C1234", "#222C66", "#3A3F7C"], far: "#232A5A", far2: "#1A2048", ground: ["#24384A", "#16222E"], grassMid: "#1E3040", flowers: ["#9AA6E6", "#E8D98A", "#C6B6F0", "#DDE2FF"], light: { x: 500, y: 72, c: "#E6EAFF", r: 120 }, moon: true },
+const PAL: Record<SceneName, { sky: [string, string, string]; far: string; far2: string; ground: [string, string]; grassMid: string; flowers: string[]; leaf: string; leaf2: string; light: { x: number; y: number; c: string; r: number }; moon?: boolean }> = {
+  amanecer: { sky: ["#8E90C8", "#F0B4A6", "#FBE0C6"], far: "#B7A3C6", far2: "#9C8FB8", ground: ["#93B27A", "#5E8A5A"], leaf: "#7E9E5E", leaf2: "#9CBE74", grassMid: "#7AA068", flowers: ["#F2A6A0", "#FFE08A", "#E7C3F0", "#FFFFFF"], light: { x: 92, y: 176, c: "#FFD7A6", r: 150 } },
+  mediodia: { sky: ["#4C84C6", "#9DC3E8", "#E8F0F2"], far: "#B9C7DB", far2: "#97AECB", ground: ["#93BE72", "#5C8A4C"], leaf: "#6E9E54", leaf2: "#8CBE6A", grassMid: "#76A85C", flowers: ["#F28B8B", "#FFE07A", "#FFFFFF", "#C9A6F0"], light: { x: 506, y: 68, c: "#FFF7DA", r: 140 } },
+  atardecer: { sky: ["#5C5898", "#E58C78", "#F9C88E"], far: "#B67C88", far2: "#8C5E78", ground: ["#9E9C60", "#6A6844"], leaf: "#86884E", leaf2: "#A6A060", grassMid: "#868454", flowers: ["#F28B6A", "#FFD27A", "#F0B6C6", "#FFF0D0"], light: { x: 112, y: 196, c: "#FFB46E", r: 170 } },
+  noche: { sky: ["#0C1234", "#222C66", "#3A3F7C"], far: "#232A5A", far2: "#1A2048", ground: ["#24384A", "#16222E"], leaf: "#3A5A62", leaf2: "#4E7078", grassMid: "#1E3040", flowers: ["#9AA6E6", "#E8D98A", "#C6B6F0", "#DDE2FF"], light: { x: 500, y: 72, c: "#E6EAFF", r: 120 }, moon: true },
 };
 
 /** Dónde cuelga cada examen: punto de la rama (x, y) y largo del hilo. */
-const HOOKS: [number, number, number][] = [
-  [168, 236, 22],
-  [462, 232, 22],
-  [404, 262, 44],
-  [212, 258, 50],
-  [128, 206, 16],
-  [500, 202, 14],
-  [262, 246, 70],
-  [356, 236, 66],
+/** Dónde cuelga cada examen: punto (x, y) entre las hojas de la parte baja de la copa. */
+const HOOKS: [number, number][] = [
+  [150, 214],
+  [466, 204],
+  [246, 248],
+  [380, 242],
+  [524, 168],
+  [310, 200],
+  [418, 150],
+  [232, 176],
 ];
 
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -145,14 +146,33 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
         const x = r() * W;
         return { x, y: y0 + r() * (y1 - y0), h: hMin + r() * (hMax - hMin), lean: -4 + r() * 8, tone: r() };
       }).sort((a, b) => a.y - b.y);
-    const back = layer(160, 384, 404, 3, 7);
-    const mid = layer(200, 398, 420, 6, 12);
-    const front = layer(150, 418, 436, 12, 26);
+    const back = layer(220, 384, 404, 3, 7);
+    const mid = layer(280, 398, 420, 6, 12);
+    const front = layer(200, 418, 436, 12, 26);
     const flowers = Array.from({ length: 34 }, () => ({ x: r() * W, y: 392 + r() * 38, s: 0.7 + r() * 0.8, c: Math.floor(r() * 4) }));
     const pines = Array.from({ length: 46 }, (_, i) => ({ x: (i / 46) * W + r() * 10, h: 10 + r() * 14 }));
     const patches = Array.from({ length: 10 }, () => ({ x: r() * W, y: 392 + r() * 30, rx: 30 + r() * 60, ry: 4 + r() * 5, light: r() < 0.5 }));
     return { stars, ff, back, mid, front, flowers, pines, patches };
   }, [scene, p.moon]);
+
+  const grass = useMemo(() => {
+    const byTone = <T,>(arr: T[], n: number, tone: (t: T) => number, draw: (t: T) => string) => {
+      const out = Array.from({ length: n }, () => "");
+      arr.forEach((b) => (out[Math.min(n - 1, Math.floor(tone(b) * n))] += draw(b)));
+      return out;
+    };
+    const circ = (x: number, y: number, r: number) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+    const flowers = Array.from({ length: 4 }, () => "");
+    deco.flowers.forEach((f) => (flowers[f.c] += circ(f.x, f.y - 7 * f.s, 2.1 * f.s)));
+    return {
+      back: byTone(deco.back, 2, (b) => b.tone, (b) => `M${b.x.toFixed(1)} ${b.y.toFixed(1)}q${(b.lean * 0.3).toFixed(1)} ${(-b.h / 2).toFixed(1)} ${(b.lean * 0.6).toFixed(1)} ${(-b.h).toFixed(1)}`),
+      mid: byTone(deco.mid, 3, (b) => b.tone, (b) => `M${b.x.toFixed(1)} ${b.y.toFixed(1)}q${(b.lean * 0.5).toFixed(1)} ${(-b.h / 2).toFixed(1)} ${b.lean.toFixed(1)} ${(-b.h).toFixed(1)}`),
+      front: byTone(deco.front, 3, (b) => b.tone, (b) => `M${(b.x - 1.4).toFixed(1)} ${b.y.toFixed(1)}Q${(b.x + b.lean * 0.4).toFixed(1)} ${(b.y - b.h * 0.6).toFixed(1)} ${(b.x + b.lean * 1.4).toFixed(1)} ${(b.y - b.h).toFixed(1)}Q${(b.x + b.lean * 0.5).toFixed(1)} ${(b.y - b.h * 0.5).toFixed(1)} ${(b.x + 1.4).toFixed(1)} ${b.y.toFixed(1)}Z`),
+      stems: deco.flowers.map((f) => `M${f.x.toFixed(1)} ${f.y.toFixed(1)}v${(-7 * f.s).toFixed(1)}`).join(""),
+      flowers,
+      centers: deco.flowers.map((f) => circ(f.x, f.y - 7 * f.s, 0.8 * f.s)).join(""),
+    };
+  }, [deco]);
 
   return (
     <div className="card relative overflow-hidden !p-0">
@@ -176,6 +196,22 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
             <stop offset="0" stopColor={p.sky[2]} stopOpacity="0" />
             <stop offset="1" stopColor={p.sky[2]} stopOpacity="0.55" />
           </linearGradient>
+          <radialGradient id="et-cloud">
+            <stop offset="0.35" stopColor={p.moon ? "#6E74AE" : "#FFFFFF"} stopOpacity="1" />
+            <stop offset="1" stopColor={p.moon ? "#6E74AE" : "#FFFFFF"} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="et-blob">
+            <stop offset="0" stopColor={p.light.c} stopOpacity="0.6" />
+            <stop offset="1" stopColor={p.light.c} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="et-lite">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.12" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="et-dark">
+            <stop offset="0" stopColor="#000" stopOpacity="0.12" />
+            <stop offset="1" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
           <filter id="et-soft" x="-20%" y="-50%" width="140%" height="200%">
             <feGaussianBlur stdDeviation="5" />
           </filter>
@@ -201,7 +237,7 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
             [430, 118, 54],
             [560, 40, 40],
           ].map(([x, y, s], i) => (
-            <g key={i} filter="url(#et-soft)" fill={p.moon ? "#6E74AE" : "#FFFFFF"}>
+            <g key={i} fill="url(#et-cloud)">
               <ellipse cx={x} cy={y} rx={s} ry={s * 0.32} />
               <ellipse cx={x - s * 0.3} cy={y - s * 0.16} rx={s * 0.42} ry={s * 0.3} />
               <ellipse cx={x + s * 0.22} cy={y - s * 0.22} rx={s * 0.36} ry={s * 0.32} />
@@ -223,13 +259,13 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
         <rect x={0} y={330} width={W} height={30} fill="url(#et-haze)" opacity={0.6} />
         {/* colina donde está el árbol, con luz del sol y manchas de pasto */}
         <path d="M0 400 Q160 370 312 382 Q470 370 624 396 V432 H0 Z" fill="url(#et-ground)" />
-        <ellipse cx={p.light.x < 312 ? 180 : 440} cy={392} rx={180} ry={16} fill={p.light.c} opacity={p.moon ? 0.08 : 0.22} filter="url(#et-soft)" />
+        <ellipse cx={p.light.x < 312 ? 180 : 440} cy={392} rx={180} ry={16} fill="url(#et-blob)" opacity={p.moon ? 0.25 : 0.6} />
         {deco.patches.map((m, i) => (
-          <ellipse key={i} cx={m.x} cy={m.y} rx={m.rx} ry={m.ry} fill={m.light ? "#ffffff" : "#000000"} opacity={0.06} filter="url(#et-soft)" />
+          <ellipse key={i} cx={m.x} cy={m.y} rx={m.rx} ry={m.ry} fill={m.light ? "url(#et-lite)" : "url(#et-dark)"} />
         ))}
         <g className="sc-grass" style={{ transformOrigin: `312px 404px`, animationDelay: "-1.4s" }}>
-          {deco.back.map((b, i) => (
-            <path key={i} d={`M${b.x} ${b.y} q${b.lean * 0.3} ${-b.h / 2} ${b.lean * 0.6} ${-b.h}`} stroke={b.tone < 0.5 ? p.ground[0] : p.ground[1]} strokeWidth={1} fill="none" strokeLinecap="round" opacity={0.8} />
+          {grass.back.map((d, i) => (
+            <path key={i} d={d} stroke={[p.ground[0], p.ground[1]][i]} strokeWidth={1} fill="none" strokeLinecap="round" opacity={0.8} />
           ))}
         </g>
 
@@ -239,7 +275,8 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
           <g className="sc-sway" style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
             <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={0} y={0} width={W} height={H} />
             {hung.map((e, i) => {
-              const [x, y, len] = HOOKS[i];
+              const [x, y] = HOOKS[i];
+              const len = 0;
               const d = fromKey(e.date);
               const near = i === 0;
               const active = e.date === viewKey;
@@ -252,8 +289,7 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: CAL_DONE + i * 0.16, type: "spring", stiffness: 140, damping: 9 }}
                 >
-                  <g className="ex-swing" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${-i * 0.7}s` }}>
-                    <line x1={x} y1={y} x2={x} y2={y + len} stroke="#6E4A34" strokeWidth={1.2} />
+                  <g className="ex-swing" style={{ transformOrigin: `${x}px ${y - 4}px`, animationDelay: `${-i * 0.7}s` }}>
                     <g
                       role="button"
                       tabIndex={0}
@@ -264,11 +300,17 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                     >
                       <title>{`${s?.name ?? e.title} · ${d.getDate()} ${MONTHS[d.getMonth()]} · ${days === 0 ? "hoy" : `faltan ${days} días`}`}</title>
                       <g transform={`translate(${x} ${y + len}) scale(1.4) translate(${-x} ${-(y + len)})`}>
-                      {active && <rect x={x - 24} y={y + len - 4} width={48} height={50} rx={9} fill={p.light.c} opacity={0.55} filter="url(#et-soft)" />}
+                      {active && <rect x={x - 24} y={y + len - 4} width={48} height={50} rx={9} fill="url(#et-blob)" />}
                       <rect x={x - 18} y={y + len} width={36} height={40} rx={5} fill="#FBF6EA" stroke="rgba(0,0,0,.25)" />
                       <rect x={x - 18} y={y + len} width={36} height={11} rx={5} fill={near ? "#C8553D" : "#8E7A6A"} />
                       <rect x={x - 18} y={y + len + 6} width={36} height={5} fill={near ? "#C8553D" : "#8E7A6A"} />
                       <circle cx={x} cy={y + len + 2} r={1.6} fill="#6E4A34" />
+                      {/* las hojas de las que cuelga */}
+                      <g fill={p.leaf} stroke="rgba(0,0,0,.18)" strokeWidth={0.4}>
+                        <ellipse cx={x - 6} cy={y + len - 1} rx={7} ry={3.2} transform={`rotate(-28 ${x - 6} ${y + len - 1})`} />
+                        <ellipse cx={x + 6} cy={y + len - 2} rx={7} ry={3.2} transform={`rotate(24 ${x + 6} ${y + len - 2})`} />
+                        <ellipse cx={x} cy={y + len - 5} rx={5.5} ry={2.8} fill={p.leaf2} />
+                      </g>
                       <text x={x} y={y + len + 9} textAnchor="middle" fontSize={6.5} fontWeight={700} fill="#fff" letterSpacing={0.5}>
                         {MONTHS[d.getMonth()].toUpperCase()}
                       </text>
@@ -289,25 +331,18 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
 
         {/* pasto del frente con viento: dos capas que se mecen a destiempo, con flores */}
         <g className="sc-grass" style={{ transformOrigin: `312px 420px`, animationDelay: "-0.7s" }}>
-          {deco.mid.map((b, i) => (
-            <path key={i} d={`M${b.x} ${b.y} q${b.lean * 0.5} ${-b.h / 2} ${b.lean} ${-b.h}`} stroke={b.tone < 0.35 ? p.ground[0] : b.tone < 0.7 ? p.grassMid : p.ground[1]} strokeWidth={1.3} fill="none" strokeLinecap="round" />
+          {grass.mid.map((d, i) => (
+            <path key={i} d={d} stroke={[p.ground[0], p.grassMid, p.ground[1]][i]} strokeWidth={1.3} fill="none" strokeLinecap="round" />
           ))}
-          {deco.flowers.map((f, i) => (
-            <g key={i}>
-              <path d={`M${f.x} ${f.y} v${-7 * f.s}`} stroke={p.ground[1]} strokeWidth={0.9} />
-              <circle cx={f.x} cy={f.y - 7 * f.s} r={2.1 * f.s} fill={p.flowers[f.c]} />
-              <circle cx={f.x} cy={f.y - 7 * f.s} r={0.8 * f.s} fill="#FFF3B0" />
-            </g>
+          <path d={grass.stems} stroke={p.ground[1]} strokeWidth={0.9} fill="none" />
+          {grass.flowers.map((d, i) => (
+            <path key={i} d={d} fill={p.flowers[i]} />
           ))}
+          <path d={grass.centers} fill="#FFF3B0" />
         </g>
         <g className="sc-grass" style={{ transformOrigin: `312px ${H}px` }}>
-          {deco.front.map((b, i) => (
-            <path
-              key={i}
-              d={`M${b.x - 1.2} ${b.y} Q${b.x + b.lean * 0.4} ${b.y - b.h * 0.6} ${b.x + b.lean * 1.4} ${b.y - b.h} Q${b.x + b.lean * 0.5} ${b.y - b.h * 0.5} ${b.x + 1.2} ${b.y} Z`}
-              fill={b.tone < 0.4 ? p.ground[1] : b.tone < 0.75 ? p.grassMid : p.ground[0]}
-              opacity={0.95}
-            />
+          {grass.front.map((d, i) => (
+            <path key={i} d={d} fill={[p.ground[1], p.grassMid, p.ground[0]][i]} />
           ))}
         </g>
         {deco.ff.map((f, i) => (

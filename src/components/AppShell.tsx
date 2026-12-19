@@ -65,9 +65,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={clsx("relative min-h-dvh md:pb-10", focusMode ? "pb-10 pt-10" : "pb-28")}>
       {/* La escena, translúcida y solo arriba (el inicio tiene la suya; ajustes y perfil quedan limpios) */}
-      {!["/inicio", "/ajustes", "/perfil"].some((p) => pathname.startsWith(p)) && <PageSky />}
+      {!["/inicio", "/ajustes", "/perfil"].some((p) => pathname.startsWith(p)) && pathname !== "/materias" && <PageSky />}
       {/* el cielo (nubes y estrellas según la escena) sigue detrás de todas las páginas */}
-      <SceneSky soft={!pathname.startsWith("/inicio")} />
+      {pathname !== "/materias" && <SceneSky soft={!pathname.startsWith("/inicio")} />}
       {focusMode && (
         <button
           onClick={() => setFocusMode(false)}

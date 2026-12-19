@@ -299,7 +299,6 @@ export function ShelfEdges() {
   const scene = useScene();
   const op = SHELF[scene].op;
   const mask = (dir: string) => ({
-    filter: "saturate(0.85) blur(0.4px)",
     WebkitMaskImage: `linear-gradient(${dir}, #000 20%, rgba(0,0,0,.55) 60%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent)`,
     WebkitMaskComposite: "source-in",
     maskImage: `linear-gradient(${dir}, #000 20%, rgba(0,0,0,.55) 60%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent)`,
