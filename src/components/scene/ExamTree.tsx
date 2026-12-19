@@ -211,6 +211,11 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
             <stop offset="0.35" stopColor={p.moon ? "#6E74AE" : "#FFFFFF"} stopOpacity="1" />
             <stop offset="1" stopColor={p.moon ? "#6E74AE" : "#FFFFFF"} stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="et-lamp">
+            <stop offset="0" stopColor="#FFD27A" stopOpacity={p.moon ? 0.7 : 0.35} />
+            <stop offset="0.45" stopColor="#FFB24E" stopOpacity={p.moon ? 0.22 : 0.1} />
+            <stop offset="1" stopColor="#FFB24E" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id="et-blob">
             <stop offset="0" stopColor={p.light.c} stopOpacity="0.6" />
             <stop offset="1" stopColor={p.light.c} stopOpacity="0" />
@@ -310,8 +315,13 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                   transition={{ delay: CAL_DONE + i * 0.16, type: "spring", stiffness: 140, damping: 9 }}
                 >
                   {/* mientras más cerca la fecha, más se inclina y tambalea, como si fuera a caerse */}
+                  {/* el día del examen la fecha se desprende y cae al pasto */}
                   <g
-                    className="ex-hang"
+                    className={days === 0 && anim ? "ex-fall" : undefined}
+                    style={{ transformOrigin: `${x}px ${y + 28}px`, "--fx": `${(i % 2 ? -1 : 1) * 26}px`, "--fy": `${388 - y - 40}px`, animationDelay: `${CAL_DONE + 1.1}s` } as React.CSSProperties}
+                  >
+                  <g
+                    className={days === 0 ? undefined : "ex-hang"}
                     style={
                       {
                         transformOrigin: `${x + (i % 2 ? 18 : -18) * 1.4 * Math.min(1, Math.max(0, (14 - days) / 14))}px ${y}px`,
@@ -349,9 +359,24 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                       </g>
                     </g>
                   </g>
+                  </g>
                 </motion.g>
               );
             })}
+            {/* faroles del árbol, encendidos (de noche brillan más) */}
+            {[
+              [172, 214, 18],
+              [402, 214, 16],
+              [360, 236, 22],
+            ].map(([lx, ly, l]) => (
+              <g key={lx}>
+                <circle cx={lx} cy={ly + l + 8} r={p.moon ? 30 : 16} fill="url(#et-lamp)" />
+                <line x1={lx} y1={ly} x2={lx} y2={ly + l} stroke="#5A4436" strokeWidth={1.2} />
+                <rect x={lx - 6} y={ly + l} width={12} height={16} rx={4} fill={p.moon ? "#FFDF8E" : "#F8DFA0"} stroke="#7A5A3C" strokeWidth={1.4} />
+                <rect x={lx - 3} y={ly + l + 4} width={6} height={8} rx={2} fill="#FFF6D6" opacity={p.moon ? 0.95 : 0.7} />
+                <rect x={lx - 7} y={ly + l - 2} width={14} height={3} rx={1} fill="#7A5A3C" />
+              </g>
+            ))}
           </g>
         </g>
 

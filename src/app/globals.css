@@ -179,6 +179,15 @@ html.scene-switching *, html.scene-switching *::before, html.scene-switching *::
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
 .ex-swing { transform-box: view-box; animation: ex-swing 3.4s ease-in-out infinite alternate; }
 @keyframes ex-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(4deg); } }
+/* el día del examen la fecha se suelta, cae girando y queda en el pasto */
+.ex-fall { transform-box: view-box; animation: ex-fall 1.7s cubic-bezier(0.5, 0, 0.75, 0.6) both; }
+@keyframes ex-fall {
+  0% { transform: translate(0, 0) rotate(0); }
+  12% { transform: translate(0, -3px) rotate(-8deg); }
+  70% { transform: translate(calc(var(--fx) * 0.8), calc(var(--fy) * 0.95)) rotate(300deg); }
+  84% { transform: translate(var(--fx), calc(var(--fy) - 10px)) rotate(352deg); }
+  100% { transform: translate(var(--fx), var(--fy)) rotate(368deg); }
+}
 /* fechas del árbol: inclinadas y tambaleando según lo cerca que estén */
 .ex-hang { transform-box: view-box; animation: ex-hang 3s ease-in-out infinite alternate; }
 @keyframes ex-hang { from { transform: translateY(var(--drop, 0px)) rotate(calc(var(--tilt, 0deg) - var(--amp, 1deg))); } to { transform: translateY(var(--drop, 0px)) rotate(calc(var(--tilt, 0deg) + var(--amp, 1deg))); } }
@@ -309,11 +318,15 @@ html.no-anim *::after {
     repeating-linear-gradient(transparent 0 33px, rgba(120, 150, 190, 0.32) 33px 34px); }
 }
 html.dark .notebook-paper {
-  background-color: #1c2146;
+  /* de noche la hoja sigue siendo clara: un azul muy pálido que se lee como papel blanco bajo luz de luna */
+  --text: 34 40 72; --text-dim: 72 80 118; --text-faint: 108 116 152;
+  --surface: 248 250 255; --surface-2: 236 241 252; --surface-3: 222 230 248; --line: 196 206 232;
+  --accent-deep: 168 112 28; --accent-soft: 250 236 204;
+  background-color: #eef3fc;
   background-image:
-    radial-gradient(circle at 14px 17px, rgba(0, 0, 0, 0.35) 0 4.5px, transparent 5.5px),
-    linear-gradient(90deg, transparent 0 var(--margin), rgba(232, 120, 120, 0.38) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
-    repeating-linear-gradient(transparent 0 33px, rgba(140, 160, 230, 0.16) 33px 34px);
-  color: inherit;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    radial-gradient(circle at 14px 17px, rgba(40, 50, 90, 0.2) 0 4.5px, transparent 5.5px),
+    linear-gradient(90deg, transparent 0 var(--margin), rgba(214, 110, 110, 0.5) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
+    repeating-linear-gradient(transparent 0 33px, rgba(110, 140, 200, 0.32) 33px 34px);
+  color: rgb(var(--text));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), 0 0 40px rgba(170, 190, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
