@@ -103,7 +103,7 @@ export const METODO_CIRCUITOS: Record<string, TopicMethod> = {
     ],
     challenge: "R = 1 kΩ y C = 1000 µF. ¿Cuánto vale τ y en cuánto tiempo se considera cargado el capacitor?",
     challengeAnswer: "τ = 1000 Ω · 0,001 F = 1 s. Se considera cargado en 5τ = 5 s.",
-    move: "Llena un vaso con agua usando un embudo o un vaso con un hoyito: al principio sube rápido y luego más lento si lo inclinas. Cuenta en voz alta los segundos hasta que llegue a dos tercios del vaso: ese sería tu τ.",
+    move: "Pon un vaso con un hoyito en el fondo bajo un chorro suave y constante: el nivel sube rápido al principio y cada vez más lento, porque mientras más agua hay, más sale por el hoyo, hasta que se estabiliza. Cuenta en voz alta los segundos hasta que llegue a unos dos tercios de su nivel final: ese sería tu τ.",
     draw: "Grafica V(t) para la carga con V₀ = 10 V. Marca en el eje t los valores τ, 2τ, 3τ, 5τ y en el eje V los puntos 6,3 V, 8,6 V, 9,5 V y 9,9 V; une con una curva suave.",
   },
 };

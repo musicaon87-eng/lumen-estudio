@@ -11,7 +11,7 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
     theory: [
       "Past simple = acción terminada en un momento concreto del pasado: «We tested the prototype yesterday».",
       "Present perfect (have/has + participio) = acción pasada que importa AHORA, sin decir cuándo: «We have tested the prototype» (ya está probado).",
-      "Palabras que piden past simple: yesterday, last week, in 2020, ago. Palabras que piden present perfect: already, yet, ever, never, since, for, just.",
+      "Palabras que piden past simple: yesterday, last week, in 2020, ago. Palabras que suelen ir con present perfect: already, yet, ever, never, since, just y for cuando la acción sigue hasta hoy («for two years» también sirve en past simple si ya terminó: «I worked there for two years»).",
       "En informes de avance (progress reports) se usa mucho present perfect: «The team has completed 80 % of the tasks».",
     ],
     deep: {
@@ -36,7 +36,7 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
         type: "choice",
         prompt: "Tu jefe pregunta si ya enviaste el informe. Respondes: «Yes, I ___ it.»",
         options: [
-          { text: "sent", why: "Sin decir cuándo, y con el resultado importando ahora, suena más natural el present perfect." },
+          { text: "sent", why: "En inglés americano se oye, pero sin fecha y con el resultado importando ahora, lo estándar (sobre todo en textos formales) es present perfect." },
           { text: "have already sent", correct: true, why: "«already» + resultado que importa ahora → present perfect." },
           { text: "have sent yesterday", why: "Nunca combines present perfect con una fecha (yesterday)." },
         ],

@@ -51,7 +51,7 @@ export const fisica: Subject = {
       theory: [
         "MRU: velocidad constante, x = x₀ + vt. La gráfica x–t es una recta.",
         "MRUV: aceleración constante. v = v₀ + at y x = x₀ + v₀t + ½at². La gráfica x–t es una parábola.",
-        "La caída libre es un MRUV con a = −g ≈ −9.8 m/s².",
+        "La caída libre es un MRUV con a = −g ≈ −9.8 m/s² (tomando hacia arriba como positivo).",
       ],
       videos: [{ title: "MRUV con ejemplos de examen", channel: "Profesor Sergio Llanos", duration: "16:44", query: "sergio llanos mruv ejercicios" }],
       exercises: [
@@ -199,7 +199,7 @@ export const fisica: Subject = {
           prompt: "Mientras el agua hierve a 100 °C y sigues calentando, su temperatura…",
           options: [
             { text: "Sigue subiendo", why: "No: la energía se usa en el cambio de fase (calor latente)." },
-            { text: "Se mantiene en 100 °C", correct: true, why: "Toda la energía convierte líquido en vapor; la temperatura no cambia hasta que se evapora." },
+            { text: "Se mantiene en 100 °C", correct: true, why: "Toda la energía convierte líquido en vapor; la temperatura no cambia hasta que se evapora toda el agua." },
             { text: "Baja", why: "Al recibir energía no puede bajar." },
           ],
         },

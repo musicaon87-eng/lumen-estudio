@@ -134,7 +134,7 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
       { term: "Lista", def: "Colección ordenada de valores en una variable. Ej.: notas = [5.5, 6.0, 4.8]." },
       { term: "Índice", def: "Posición de un elemento en la lista; empieza en 0. notas[0] es el primero." },
       { term: "len()", def: "Función que devuelve la cantidad de elementos de la lista. El último índice válido es len − 1." },
-      { term: "Índice negativo", def: "Cuenta desde el final: notas[−1] es el último elemento y notas[−2] el penúltimo." },
+      { term: "Índice negativo", def: "Cuenta desde el final: notas[-1] es el último elemento y notas[-2] el penúltimo." },
       { term: "append / pop", def: "append agrega un elemento al final; pop quita un elemento (por defecto el último) y lo devuelve." },
       { term: "Slicing", def: "lista[a:b] extrae los elementos desde el índice a hasta b − 1. Ej.: [10, 20, 30][0:2] da [10, 20]." },
     ],
@@ -152,7 +152,7 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     },
     challenge: "a = [10, 20, 30, 40, 50]\n¿Qué dan a[1:3], a[-2] y len(a)?",
     challengeAnswer: "a[1:3] = [20, 30], a[-2] = 40 y len(a) = 5.",
-    move: "Pon 5 objetos en fila sobre la mesa y numéralos con papelitos desde 0. Señala el elemento [−1], luego haz «append» poniendo uno al final y «pop» quitándolo. Por último, separa con las manos el slicing [1:3].",
+    move: "Pon 5 objetos en fila sobre la mesa y numéralos con papelitos desde 0. Señala el elemento [-1], luego haz «append» poniendo uno al final y «pop» quitándolo. Por último, separa con las manos el slicing [1:3].",
     draw: "Dibuja una fila de 5 casillas con los valores 10, 20, 30, 40, 50. Escribe arriba los índices 0 a 4 y abajo los negativos −5 a −1. Encierra en un rectángulo el tramo [1:3].",
   },
 };

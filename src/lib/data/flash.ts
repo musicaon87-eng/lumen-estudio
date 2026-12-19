@@ -51,7 +51,7 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     c("ff-t1", "fis-termo", "Fórmula del calor para calentar algo", ["Q = m·c·ΔT", "Q = m·g·h", "Q = F·d"], 0, "Masa × calor específico × cambio de temperatura."),
     c("ff-t2", "fis-termo", "¿A qué temperatura hierve el agua a nivel del mar?", ["90 °C", "100 °C", "120 °C"], 1, "100 °C a 1 atm."),
     c("ff-t3", "fis-termo", "Mientras hierve, la temperatura del agua…", ["Sube", "Se mantiene", "Baja"], 1, "La energía se usa en el cambio de fase."),
-    i("ff-t4", "fis-termo", "20 °C a kelvin", "293", "20 + 273 = 293 K."),
+    i("ff-t4", "fis-termo", "20 °C a kelvin", "293", "20 + 273,15 ≈ 293 K.", ["293.15", "293 K", "293.15 K"]),
   ],
   quimica: [
     c("fq-a1", "qui-atomo", "El número atómico Z cuenta…", ["Neutrones", "Protones", "Protones + neutrones"], 1, "Z = número de protones."),
@@ -85,7 +85,7 @@ export const FLASH_BANK: Record<SubjectId, FlashQuestion[]> = {
     i("fp-r2", "pro-recursion", "fact(3) =", "6", "3·2·1 = 6."),
     c("fp-a1", "pro-arreglos", "El primer índice de una lista es…", ["0", "1", "−1"], 0, "Python cuenta desde 0."),
     i("fp-a2", "pro-arreglos", "len([4, 8, 15, 16])", "4", "Tiene 4 elementos."),
-    c("fp-a3", "pro-arreglos", "lista[−1] devuelve…", ["El primero", "El último", "Un error"], 1, "Índices negativos cuentan desde el final."),
+    c("fp-a3", "pro-arreglos", "lista[-1] devuelve…", ["El primero", "El último", "Un error"], 1, "Índices negativos cuentan desde el final."),
     c("fp-a4", "pro-arreglos", "Para agregar al final se usa…", ["append", "insert(0, x)", "pop"], 0, "append agrega al final."),
   ],
   dibujo: [

@@ -93,7 +93,7 @@ export const DRAWINGS: Record<DrawingId, Drawing> = {
         why: "El eje sale 3 mm fuera de la pieza para que no se confunda con una arista; más de 5 mm ensucia la lámina.",
         tool: "Portaminas 0.3",
         tools: ["regla", "escuadra"],
-        elements: [L(150, 45, 150, 215, "axis"), T(158, 250, "Eje: trazo y punto", { anchor: "middle", color: "accent" })],
+        elements: [L(150, 57, 150, 203, "axis"), T(158, 250, "Eje: trazo y punto", { anchor: "middle", color: "accent" })],
       },
       {
         title: "Línea fina de cota",
@@ -168,7 +168,7 @@ export const DRAWINGS: Record<DrawingId, Drawing> = {
       {
         title: "Acota el lado",
         explanation: "Líneas auxiliares finas desde los vértices superiores y una línea de cota con flechas. La cifra va centrada encima: 50 (en mm, sin escribir la unidad).",
-        measure: "Cota 50 a 12 mm del lado",
+        measure: "Cota 50 a unos 14 mm del lado",
         why: "Se acota el lado y no el diámetro porque es la medida que se fabrica (y la que comprobaste).",
         tool: "Portaminas 0.3",
         tools: ["regla", "escuadra"],
@@ -311,16 +311,16 @@ export const DRAWINGS: Record<DrawingId, Drawing> = {
       },
       {
         title: "Líneas auxiliares de cota",
-        explanation: "Prolonga con línea fina los bordes y el eje: salen 2 mm separadas de la pieza y sobrepasan 2 mm la línea de cota.",
+        explanation: "Prolonga con línea fina los bordes y los dos ejes del agujero: salen 2 mm separadas de la pieza y sobrepasan 2 mm la línea de cota.",
         measure: "Separación 2 mm · exceso 2 mm",
         why: "El hueco de 2 mm evita que la auxiliar parezca parte del contorno; el exceso de 2 mm marca dónde termina la cota.",
         tools: ["regla", "escuadra"],
-        elements: [L(50, 76, 50, 48, "construction"), L(250, 76, 250, 48, "construction"), L(254, 80, 285, 80, "construction"), L(254, 205, 285, 205, "construction"), L(125, 209, 125, 240, "construction"), L(50, 209, 50, 240, "construction")],
+        elements: [L(50, 76, 50, 48, "construction"), L(250, 76, 250, 48, "construction"), L(254, 80, 285, 80, "construction"), L(254, 205, 285, 205, "construction"), L(125, 209, 125, 240, "construction"), L(50, 209, 50, 240, "construction"), L(46, 142.5, 18, 142.5, "construction"), L(46, 205, 18, 205, "construction")],
       },
       {
         title: "Líneas de cota y cifras",
-        explanation: "Traza las líneas de cota paralelas a la medida, con flechas en los extremos. La cifra va centrada y encima de la línea; en cotas verticales se lee desde la derecha.",
-        measure: "80 · 50 · 30 · líneas de cota a 10 mm",
+        explanation: "Traza las líneas de cota paralelas a la medida, con flechas en los extremos. La cifra va centrada y encima de la línea; en cotas verticales se lee desde la derecha. El agujero necesita dos cotas de posición: 30 desde el borde izquierdo y 25 desde el inferior.",
+        measure: "80 · 50 · 30 · 25 · líneas de cota a 10 mm",
         why: "Las cotas se colocan a 10 mm de la pieza y entre sí, siempre fuera del dibujo cuando hay espacio.",
         tools: ["regla", "escuadra"],
         elements: [
@@ -330,6 +330,8 @@ export const DRAWINGS: Record<DrawingId, Drawing> = {
           T(290, 146, "50", { anchor: "middle", color: "lavender" }),
           L(50, 233, 125, 233, "dim", true),
           T(88, 228, "30", { anchor: "middle", color: "lavender" }),
+          L(22, 142.5, 22, 205, "dim", true),
+          T(12, 177, "25", { anchor: "middle", color: "lavender" }),
         ],
       },
       {
@@ -426,8 +428,9 @@ const pv = [-90, -18, 54, 126, 198].map((a) => ({ x: +(150 + 100 * Math.cos((a *
 const MT = Math.hypot(50, 100); // 111,8 u
 const N = { x: +(200 - MT).toFixed(1), y: 150 };
 
-// Isométrico: P(x,y,z) en mm → unidades (2 u/mm), origen (150,240)
-const iso = (x: number, y: number, z: number) => ({ x: +(150 + (x - y) * 0.866 * 2).toFixed(1), y: +(240 - (x + y) * 0.5 * 2 - z * 2).toFixed(1) });
+// Isométrico: P(x,y,z) en mm → unidades (2 u/mm), origen (150,240).
+// Vista desde delante-derecha-arriba: x (ancho, medido desde el borde DERECHO de la pieza) va hacia la izquierda; y (profundidad) hacia la derecha.
+const iso = (x: number, y: number, z: number) => ({ x: +(150 - (x - y) * 0.866 * 2).toFixed(1), y: +(240 - (x + y) * 0.5 * 2 - z * 2).toFixed(1) });
 const isoPath = (pts: [number, number, number][], close = true) =>
   pts.map(([x, y, z], i) => `${i ? "L" : "M"} ${iso(x, y, z).x} ${iso(x, y, z).y}`).join(" ") + (close ? " Z" : "");
 
@@ -451,8 +454,8 @@ export const RETOS: Record<DrawingId, Drawing> = {
       {
         title: "Eje del agujero",
         explanation: "El agujero está centrado en altura: traza su eje horizontal a 25 mm del borde inferior, con trazo y punto, saliendo 3 mm por la izquierda.",
-        measure: "Eje a 25 mm de la base · 36 mm de largo",
-        why: "25 = 50 / 2, centrado. El eje llega 6 mm más allá del fondo del agujero (30 + 6) para mostrar dónde termina.",
+        measure: "Eje a 25 mm de la base · 42 mm de largo",
+        why: "25 = 50 / 2, centrado. El eje va de 3 mm fuera del bloque hasta 39 mm de profundidad: cubre los 30 del agujero, los 6 de la punta de la broca y sobresale 3 mm más.",
         tools: ["regla", "escuadra"],
         elements: [L(44, 100, 128, 100, "axis")],
       },
@@ -482,7 +485,7 @@ export const RETOS: Record<DrawingId, Drawing> = {
           L(50, 46, 50, 22, "construction"), L(250, 46, 250, 22, "construction"), L(50, 28, 250, 28, "dim", true), T(150, 22, "100", { anchor: "middle", color: "lavender" }),
           L(254, 50, 282, 50, "construction"), L(254, 150, 282, 150, "construction"), L(276, 50, 276, 150, "dim", true), T(288, 104, "50", { anchor: "middle", color: "lavender" }),
           L(50, 154, 50, 186, "construction"), L(110, 124, 110, 186, "construction"), L(50, 180, 110, 180, "dim", true), T(80, 174, "30", { anchor: "middle", color: "lavender" }),
-          L(150, 100, 185, 72, "dim"), L(185, 72, 212, 72, "dim"), T(198, 67, "Ø20", { anchor: "middle", color: "lavender" }),
+          L(46, 80, 16, 80, "construction"), L(46, 120, 16, 120, "construction"), L(20, 80, 20, 120, "dim", true), T(12, 104, "Ø20", { anchor: "middle", color: "lavender", size: 9 }),
         ],
       },
     ],
@@ -625,7 +628,8 @@ export const RETOS: Record<DrawingId, Drawing> = {
         tools: ["regla", "escuadra"],
         elements: [
           L(40, 34, 40, 18, "construction"), L(160, 76, 160, 18, "construction"), L(40, 22, 160, 22, "dim", true), T(100, 17, "60", { anchor: "middle", color: "lavender", size: 11 }),
-          L(22, 40, 22, 120, "dim", true), T(14, 84, "40", { anchor: "middle", color: "lavender", size: 11 }),
+          L(36, 40, 18, 40, "construction"), L(36, 120, 18, 120, "construction"), L(22, 40, 22, 120, "dim", true), T(14, 84, "40", { anchor: "middle", color: "lavender", size: 11 }),
+          L(200, 36, 200, 18, "construction"), L(280, 36, 280, 18, "construction"), L(200, 22, 280, 22, "dim", true), T(240, 17, "40", { anchor: "middle", color: "lavender", size: 11 }),
           L(40, 244, 40, 272, "construction"), L(130, 222, 130, 272, "construction"), L(40, 266, 130, 266, "dim", true), T(85, 261, "45", { anchor: "middle", color: "lavender", size: 11 }),
           L(141.3, 188.7, 170, 170, "dim"), L(170, 170, 192, 170, "dim"), T(182, 165, "Ø16", { anchor: "middle", color: "lavender", size: 11 }),
         ],
@@ -669,8 +673,8 @@ export const RETOS: Record<DrawingId, Drawing> = {
       },
       {
         title: "Cotas en paralelo",
-        explanation: "Todas las cotas horizontales parten del borde izquierdo (la referencia): 20, 80 y 100, una encima de otra a 8 mm de distancia.",
-        measure: "Líneas de cota a 8 mm entre sí",
+        explanation: "Todas las cotas horizontales parten del borde izquierdo (la referencia): 20, 80 y 100, escalonadas de la más corta (cerca de la pieza) a la más larga, a la misma distancia entre sí.",
+        measure: "Líneas de cota a 4 mm entre sí (en una lámina real, 7–8 mm)",
         why: "En paralelo los errores no se acumulan: cada medida se toma desde la misma referencia.",
         tools: ["regla", "escuadra"],
         elements: [
@@ -707,15 +711,15 @@ export const RETOS: Record<DrawingId, Drawing> = {
     steps: [
       {
         title: "Ejes isométricos",
-        explanation: "Desde O: un eje vertical y dos a 30° (ancho hacia la derecha, profundidad hacia la izquierda).",
+        explanation: "Desde O (la esquina delantera derecha de la base): un eje vertical y dos a 30° (ancho hacia la izquierda, profundidad hacia la derecha).",
         measure: "30° · 30° · vertical",
         why: "Los mismos ejes del cubo: el cartabón apoyado en la regla da los 30°.",
         tools: ["cartabon", "regla"],
-        elements: [L(150, 240, 150, 50, "construction"), L(150, 240, 270, 170.7, "construction"), L(150, 240, 40, 176.5, "construction"), T(156, 256, "O", { color: "accent" })],
+        elements: [L(150, 240, 150, 50, "construction"), L(150, 240, 30, 170.7, "construction"), L(150, 240, 260, 176.5, "construction"), T(156, 256, "O", { color: "accent" })],
       },
       {
         title: "Prisma envolvente 60 × 40 × 40",
-        explanation: "Dibuja con línea fina la caja que contiene la pieza: 60 en el eje derecho, 40 en el izquierdo y 40 de alto.",
+        explanation: "Dibuja con línea fina la caja que contiene la pieza: 60 en el eje izquierdo (ancho), 40 en el derecho (profundidad) y 40 de alto.",
         measure: "60 · 40 · 40 mm",
         why: "Encajar en un prisma asegura que las proporciones son correctas antes de dibujar detalles.",
         tools: ["regla", "cartabon"],
@@ -727,7 +731,7 @@ export const RETOS: Record<DrawingId, Drawing> = {
       },
       {
         title: "Marca el escalón",
-        explanation: "La parte delantera (los primeros 30 mm del ancho) es baja: 20 mm. Marca 30 sobre el eje de ancho y 20 de altura, y traza el corte con paralelas a los ejes.",
+        explanation: "Como en el alzado, la mitad derecha de la pieza (los 30 mm del ancho que arrancan en O) es la parte baja: 20 mm. Marca 30 sobre el eje de ancho y 20 de altura, y traza el corte con paralelas a los ejes.",
         measure: "30 mm de ancho · 20 mm de alto",
         why: "Son las medidas del escalón en el alzado (30 × 20): en isométrico se llevan igual sobre los ejes.",
         tools: ["regla", "escuadra"],
@@ -738,7 +742,7 @@ export const RETOS: Record<DrawingId, Drawing> = {
       },
       {
         title: "Contorno visible",
-        explanation: "Repasa con línea gruesa solo lo que se ve: cara izquierda baja, frente en L, techo bajo, el escalón y el techo alto.",
+        explanation: "Repasa con línea gruesa solo lo que se ve: cara derecha baja, frente en L, techo bajo, el escalón y el techo alto. Las aristas de la cara izquierda y de la base que quedan detrás no se repasan.",
         measure: "Solo aristas visibles",
         why: "En isométrico no se dibujan ocultas: la caja fina de construcción queda debajo y luego se borra.",
         tools: ["regla"],
@@ -746,7 +750,7 @@ export const RETOS: Record<DrawingId, Drawing> = {
           P(isoPath([[0, 0, 0], [60, 0, 0], [60, 0, 40], [30, 0, 40], [30, 0, 20], [0, 0, 20]]), "visible"),
           P(isoPath([[0, 0, 0], [0, 40, 0], [0, 40, 20], [0, 0, 20]]), "visible"),
           P(isoPath([[0, 40, 20], [30, 40, 20], [30, 40, 40], [60, 40, 40], [60, 0, 40]], false), "visible"),
-          P(`M ${iso(30, 0, 20).x} ${iso(30, 0, 20).y} L ${iso(30, 40, 20).x} ${iso(30, 40, 20).y} M ${iso(30, 0, 40).x} ${iso(30, 0, 40).y} L ${iso(30, 40, 40).x} ${iso(30, 40, 40).y} M ${iso(60, 0, 0).x} ${iso(60, 0, 0).y} L ${iso(60, 40, 0).x} ${iso(60, 40, 0).y} L ${iso(60, 40, 40).x} ${iso(60, 40, 40).y}`, "visible"),
+          P(`M ${iso(30, 0, 20).x} ${iso(30, 0, 20).y} L ${iso(30, 40, 20).x} ${iso(30, 40, 20).y} M ${iso(30, 0, 40).x} ${iso(30, 0, 40).y} L ${iso(30, 40, 40).x} ${iso(30, 40, 40).y}`, "visible"),
         ],
       },
       {
@@ -759,11 +763,11 @@ export const RETOS: Record<DrawingId, Drawing> = {
           P(`M ${iso(0, -8, 0).x} ${iso(0, -8, 0).y} L ${iso(60, -8, 0).x} ${iso(60, -8, 0).y}`, "dim"),
           T(iso(30, -12, 0).x, iso(30, -12, 0).y + 6, "60", { anchor: "middle", color: "lavender", size: 11 }),
           P(`M ${iso(-8, 0, 0).x} ${iso(-8, 0, 0).y} L ${iso(-8, 40, 0).x} ${iso(-8, 40, 0).y}`, "dim"),
-          T(iso(-12, 20, 0).x - 4, iso(-12, 20, 0).y + 8, "40", { anchor: "middle", color: "lavender", size: 11 }),
+          T(iso(-12, 20, 0).x + 4, iso(-12, 20, 0).y + 8, "40", { anchor: "middle", color: "lavender", size: 11 }),
           P(`M ${iso(68, 0, 0).x} ${iso(68, 0, 0).y} L ${iso(68, 0, 40).x} ${iso(68, 0, 40).y}`, "dim"),
-          T(iso(68, 0, 20).x + 10, iso(68, 0, 20).y, "40", { anchor: "middle", color: "lavender", size: 11 }),
+          T(iso(68, 0, 20).x - 10, iso(68, 0, 20).y, "40", { anchor: "middle", color: "lavender", size: 11 }),
           P(`M ${iso(0, -8, 20).x} ${iso(0, -8, 20).y} L ${iso(30, -8, 20).x} ${iso(30, -8, 20).y}`, "dim"),
-          T(iso(15, -12, 20).x, iso(15, -12, 20).y - 2, "30 × 20", { anchor: "middle", color: "lavender", size: 10 }),
+          T(iso(15, -12, 20).x, iso(15, -12, 20).y - 2, "30", { anchor: "middle", color: "lavender", size: 10 }),
         ],
       },
     ],
@@ -864,7 +868,7 @@ export const CORTES_RETO: Drawing = {
       measure: "45° · cada 3 mm",
       why: "El agujero (de 150 a 180) no se raya: allí no hay material.",
       tools: ["escuadra", "regla"],
-      elements: [hatch(180, 100, 200, 160, 7), hatch(180, 160, 230, 180, 7)],
+      elements: [hatch(180, 100, 200, 160, 8.5), hatch(180, 160, 230, 180, 8.5)],
     },
     {
       title: "Cotas de diámetros",

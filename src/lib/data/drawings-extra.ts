@@ -673,7 +673,7 @@ const POLIGONOS_RETO: Drawing = {
       title: "Arcos desde las esquinas superiores",
       explanation: "Abre el compás desde una esquina hasta O (media diagonal ≈ 56,6 mm). Traza el arco desde cada esquina de arriba hasta que corte los dos lados.",
       measure: "Radio = media diagonal ≈ 56,6 mm",
-      why: "40 · √2 ≈ 56,6 mm. El arco que pasa por O corta cada lado a 56,6 mm de la esquina, dejando 80 − 56,6 = 23,4 mm a cada lado del vértice.",
+      why: "40 · √2 ≈ 56,6 mm. El arco que pasa por O corta cada lado a 56,6 mm de su esquina, es decir, a 80 − 56,6 = 23,4 mm de la esquina vecina: esos 23,4 mm son lo que se recorta en cada esquina.",
       tool: "Compás",
       tools: ["compas", "regla"],
       points: [
@@ -699,7 +699,7 @@ const POLIGONOS_RETO: Drawing = {
       title: "Une los 8 puntos",
       explanation: "Los cortes de los arcos con los lados son los 8 vértices. Únelos en orden con línea gruesa.",
       measure: "Lado ≈ 33,1 mm",
-      why: "Los lados rectos quedan de 80 − 2 · 23,4 = 33,1 mm y los inclinados también: 23,4 · √2 ≈ 33,1. Por eso el octógono es regular.",
+      why: "Los lados rectos quedan de 80 − 2 · 23,43 ≈ 33,1 mm y los inclinados también: 23,43 · √2 ≈ 33,1. Por eso el octógono es regular.",
       tool: "Regla · portaminas 0.5",
       tools: ["regla"],
       points: oct.map(([x, y]) => ({ x, y })),

@@ -6,9 +6,9 @@ export const INGLES: Record<string, TopicExtras> = withMotion({
   "ing-vocab": {
     example: {
       title: "Instrucciones de una máquina importada",
-      situation: "La etiqueta de un torno dice: «Tighten the bolt before measuring the gauge». ¿Qué tienes que hacer?",
-      steps: ["Tighten = apretar (de «tight», ajustado).", "Bolt = perno.", "Before measuring = antes de medir.", "Gauge = calibre / indicador."],
-      result: "«Aprieta el perno antes de medir con el calibre». Con unas pocas palabras clave entiendes la instrucción.",
+      situation: "La etiqueta de un torno dice: «Tighten the bolt before reading the gauge». ¿Qué tienes que hacer?",
+      steps: ["Tighten = apretar (de «tight», ajustado).", "Bolt = perno.", "Before reading = antes de leer.", "Gauge = indicador / medidor (también calibre)."],
+      result: "«Aprieta el perno antes de leer el indicador». Con unas pocas palabras clave entiendes la instrucción.",
     },
     lesson: [
       { title: "Familias de palabras", keywords: ["measure", "measurement", "measurable"], say: "Aprende palabras por familias: measure es medir, measurement es la medición y measurable, que se puede medir.", clear: true, els: [box(110, 70, 100, 34, "measure · medir", "accent"), arrow(140, 106, 80, 138, "dim"), arrow(180, 106, 240, 138, "dim"), box(15, 140, 130, 34, "measurement · medición", "sky"), box(175, 140, 135, 34, "measurable · medible", "lavender")] },

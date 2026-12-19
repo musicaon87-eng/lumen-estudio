@@ -158,7 +158,7 @@ export const dibujo: Subject = {
       drawing: "isometrico",
       theory: [
         "Los tres ejes (ancho, profundidad, alto) forman 120° entre sí: uno vertical y dos a 30° de la horizontal.",
-        "Las medidas sobre los ejes se dibujan a escala real (dibujo isométrico simplificado).",
+        "Las medidas sobre los ejes se dibujan a escala real (dibujo isométrico simplificado). En la perspectiva isométrica exacta se reducen a 0,816 de su valor, pero la forma es la misma; por eso en clase y en el taller se usa la simplificada.",
         "Las aristas paralelas en la pieza siguen paralelas en el dibujo. Las aristas ocultas no se dibujan.",
       ],
       deep: {
@@ -238,7 +238,7 @@ export const dibujo: Subject = {
       ],
       deep: {
         origin: "La proporción 1 : √2 la propuso Georg Lichtenberg en el siglo XVIII y la normalizó Alemania en 1922 (DIN 476). Hoy es la norma ISO 216. A0 mide exactamente 1 m² de superficie.",
-        why: "Si el lado largo es √2 veces el corto, al partir la hoja en dos el nuevo lado largo es el antiguo lado corto y la proporción se mantiene: (a/√2)… siempre 1 : √2. Por eso puedes ampliar de A4 a A3 en una fotocopiadora sin deformar el dibujo (factor 141 %).",
+        why: "Si el lado largo es √2 veces el corto, al partir la hoja en dos el nuevo lado largo es el antiguo lado corto y el nuevo lado corto es la mitad del largo: si los lados eran a y a√2, ahora son a√2/2 y a, y a ÷ (a√2/2) = √2. La proporción sigue siendo 1 : √2. Por eso puedes ampliar de A4 a A3 en una fotocopiadora sin deformar el dibujo (factor 141 %).",
         useFor: "Planos de arquitectura (1:50, 1:100), planos de máquinas (1:1, 1:2), detalles de piezas diminutas (5:1, 10:1) y mapas.",
         formula: "Escala = dibujo : realidad   ·   A(n+1) = A(n) doblada por la mitad",
       },
@@ -393,7 +393,7 @@ export const dibujo: Subject = {
       theory: [
         "Un polígono regular tiene todos sus lados y ángulos iguales. Inscrito en una circunferencia de radio R, sus vértices la dividen en n arcos iguales.",
         "Ángulo central = 360° / n. Ángulo interior = (n − 2) · 180° / n. Lado = 2R · sen(180° / n).",
-        "Pentágono inscrito (construcción exacta): mediatriz del radio OA → punto M; arco de centro M y radio MC (C = extremo superior del eje vertical) que corta el eje horizontal en N; el segmento CN es el lado.",
+        "Pentágono inscrito (construcción exacta): traza los ejes; mediatriz del radio horizontal OA → punto medio M; arco de centro M y radio MC (C = extremo superior del eje vertical) que corta el eje horizontal en N, al otro lado de O; el segmento CN es el lado, y se lleva con el compás 5 veces desde C.",
         "Octógono a partir de un cuadrado: arcos con centro en cada esquina y radio igual a la mitad de la diagonal; cortan los lados en los 8 vértices. El lado vale a · (√2 − 1).",
       ],
       deep: {

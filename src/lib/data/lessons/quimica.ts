@@ -45,7 +45,7 @@ export const QUIMICA: Record<string, TopicExtras> = {
 
   "qui-estequiometria": {
     example: {
-      title: "¿Cuánto oxígeno necesita el motor?",
+      title: "¿Cuánta agua produce el motor?",
       situation: "Un motor de prueba quema 36 g de hidrógeno: 2H₂ + O₂ → 2H₂O. ¿Cuántos gramos de agua se producen?",
       steps: ["Gramos → moles: 36 g ÷ 2 g/mol = 18 mol de H₂.", "Razón de la ecuación: 2 mol H₂ dan 2 mol H₂O, así que 18 mol H₂O.", "Moles → gramos: 18 mol × 18 g/mol.", "= 324 g de agua."],
       result: "Se producen 324 g de agua. El camino siempre es gramos → moles → moles → gramos.",

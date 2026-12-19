@@ -130,8 +130,8 @@ export const DIBUJO_EXTRA: Record<string, TopicExtras> = withMotion({
       title: "El perfil de una llave de boca",
       situation: "Dibujas una llave: el cuerpo recto debe unirse con la cabeza redonda sin «escalones», o la pieza fundida tendría una esquina débil.",
       steps: [
-        "Hallar el centro del enlace a la distancia R de las líneas que se unen.",
-        "Desde ese centro, trazar perpendiculares para obtener los puntos de tangencia T₁ y T₂.",
+        "Hallar el centro del enlace: a distancia R del borde recto del cuerpo (paralela a R) y a R + R₁ del centro de la cabeza (arco de radio R + R₁).",
+        "T₁: pie de la perpendicular desde ese centro al borde recto. T₂: donde la recta que une ese centro con el de la cabeza corta la circunferencia.",
         "Trazar el arco solo entre T₁ y T₂.",
         "Repasar las rectas justo hasta los puntos de tangencia.",
       ],

@@ -41,7 +41,7 @@ export const CALCULO: Record<string, TopicExtras> = {
       title: "Costo de fabricar piezas",
       situation: "Fabricar x piezas cuesta C(x) = 4x³ + 20 pesos. ¿Cuánto aumenta el costo al fabricar una pieza más cuando ya llevas 10? (costo marginal)",
       steps: ["El costo marginal es la derivada C′(x).", "Regla de la potencia en 4x³: baja el 3 y resta 1 al exponente → 12x².", "La constante 20 no cambia: su derivada es 0.", "Evaluar en x = 10: 12 · 100 = 1200."],
-      result: "La pieza número 11 cuesta aproximadamente 1200 pesos extra.",
+      result: "La pieza número 11 cuesta aproximadamente 1200 pesos extra. El valor exacto, C(11) − C(10), es 1324: la derivada da la tasa de cambio justo en x = 10, por eso es una aproximación.",
     },
     lesson: [
       { title: "Regla de la potencia", keywords: ["exponente baja", "resta 1"], say: "Para derivar x a la n, el exponente baja a multiplicar y luego se le resta uno.", clear: true, els: [F(["xⁿ", "sky", "función"], " → ", ["n", "terra", "el exponente baja"], ["·", "dim"], ["xⁿ⁻¹", "accent", "exponente menos 1"]), box(40, 95, 90, 40, "x³", "sky"), fx(arrow(135, 115, 185, 115, "terra", "derivar"), { growX: true, dur: 0.7, delay: 0.6 }), fx(box(190, 95, 90, 40, "3x²", "accent"), { pulse: true, delay: 1.3 })] },
@@ -53,7 +53,7 @@ export const CALCULO: Record<string, TopicExtras> = {
   "calc-integrales": {
     example: {
       title: "Energía que consume un motor",
-      situation: "Un motor consume una potencia P(t) = 3t² kilowatts durante 2 horas (aumenta al calentarse). ¿Cuánta energía gastó?",
+      situation: "Un motor consume una potencia P(t) = 3t² kilowatts, con t en horas, durante 2 horas (aumenta al calentarse). ¿Cuánta energía gastó?",
       steps: ["La energía es el área bajo la curva de potencia: E = ∫ P(t) dt.", "Antiderivada de 3t²: t³.", "Evaluar entre 0 y 2: 2³ − 0³ = 8.", "Unidades: kW × h = kWh."],
       result: "El motor consumió 8 kWh. Sumar rectángulos de potencia × tiempo es exactamente lo que hace la integral.",
     },

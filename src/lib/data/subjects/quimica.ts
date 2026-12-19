@@ -38,7 +38,7 @@ export const quimica: Subject = {
       difficulty: 1,
       minutes: 20,
       theory: [
-        "Los grupos (columnas) comparten electrones de valencia y por eso tienen propiedades similares.",
+        "Los grupos (columnas) tienen el mismo número de electrones de valencia y por eso tienen propiedades similares.",
         "El radio atómico aumenta hacia abajo y hacia la izquierda. La electronegatividad aumenta hacia arriba y a la derecha (el flúor es el más electronegativo).",
       ],
       videos: [{ title: "Tendencias periódicas sin memorizar", channel: "Breaking Vlad", duration: "12:00", query: "propiedades periodicas explicacion" }],
@@ -169,8 +169,8 @@ export const quimica: Subject = {
       minutes: 30,
       keyFormula: "pH = −log[H⁺]",
       theory: [
-        "Un ácido libera iones H⁺ en agua; una base libera OH⁻ (o capta H⁺). El pH mide la concentración de H⁺ en una escala de 0 a 14.",
-        "pH 7 es neutro (agua pura); menos de 7 es ácido y más de 7 es básico. Como es logarítmico, cada unidad de pH es 10 veces más (o menos) ácida.",
+        "Un ácido libera iones H⁺ en agua; una base libera OH⁻ (o capta H⁺). El pH mide la concentración de H⁺ en una escala que normalmente va de 0 a 14.",
+        "pH 7 es neutro (agua pura a 25 °C); menos de 7 es ácido y más de 7 es básico. Como es logarítmico, cada unidad de pH es 10 veces más (o menos) ácida.",
         "En una neutralización, ácido + base → sal + agua. Los indicadores (como el repollo morado o la fenolftaleína) cambian de color según el pH.",
       ],
       videos: [{ title: "pH explicado fácil", channel: "Breaking Vlad", duration: "11:45", query: "que es el pH escala acidos bases" }],

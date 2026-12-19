@@ -165,7 +165,7 @@ export const CIRCUITS: DCircuit[] = [
       { id: "D2", k: "diodo", ref: "D2", name: "Diodo 1N4007", x: 200, y: 160, rot: -45, scale: 1.414, lx: 214, ly: 178, anchor: "start", what: "Deja pasar corriente solo del ánodo al cátodo.", does: "Conduce en el semiciclo en que abajo es +.", paths: ["neg"] },
       { id: "D3", k: "diodo", ref: "D3", name: "Diodo 1N4007", x: 140, y: 100, rot: -45, scale: 1.414, lx: 126, ly: 92, anchor: "end", what: "Deja pasar corriente solo del ánodo al cátodo.", does: "Devuelve la corriente a la fuente cuando abajo es +.", paths: ["neg"] },
       { id: "D4", k: "diodo", ref: "D4", name: "Diodo 1N4007", x: 140, y: 160, rot: 45, scale: 1.414, lx: 126, ly: 178, anchor: "end", what: "Deja pasar corriente solo del ánodo al cátodo.", does: "Devuelve la corriente a la fuente cuando arriba es +.", paths: ["pos"] },
-      { id: "C1", k: "capacitor-pol", ref: "C1", value: "1000 µF", name: "Capacitor electrolítico", x: 280, y: 150, rot: 90, lx: 262, ly: 150, anchor: "end", what: "Guarda carga. Tiene polaridad: el + arriba.", does: "Se carga en cada pico y suelta carga entre picos: la salida queda casi plana.", calc: "Sin C1: salida a saltos de 0 a 17 V. Con C1: ≈ 16 V con un pequeño rizado.", paths: ["filtro"] },
+      { id: "C1", k: "capacitor-pol", ref: "C1", value: "1000 µF", name: "Capacitor electrolítico", x: 280, y: 150, rot: 90, lx: 262, ly: 150, anchor: "end", what: "Guarda carga. Tiene polaridad: el + arriba.", does: "Se carga en cada pico y suelta carga entre picos: la salida queda casi plana.", calc: "Sin C1: pulsos de 0 a ≈ 15,6 V (17 V menos 0,7 V de cada uno de los 2 diodos que conducen). Con C1: ≈ 15 V casi planos, con un pequeño rizado.", paths: ["filtro"] },
       R({ id: "RL", ref: "RL", value: "Carga", x: 330, y: 150, rot: 90, name: "Carga", what: "Lo que alimentas (un circuito, un LED con resistencia…).", does: "Recibe corriente siempre en el mismo sentido: de arriba hacia abajo.", paths: ["pos", "neg"] }),
       { id: "GND", k: "tierra", ref: "GND", name: "Tierra", x: 200, y: 246, lx: 214, ly: 248, anchor: "start", what: "Referencia de 0 V.", does: "Es el − de la salida continua.", paths: ["pos", "neg"] },
     ],
@@ -693,7 +693,7 @@ export const CIRCUITS: DCircuit[] = [
     ],
     dots: [[160, 30], [260, 30]],
     paths: [
-      { id: "total", label: "Corriente total (44,4 mA): V1 → R1 → R2 → R4" },
+      { id: "total", label: "Camino principal: V1 → R1 → R2 → R4 (44,4 mA por R1 y R4; 26,7 mA por R2)" },
       { id: "r3", label: "Rama de R3 (17,8 mA)" },
     ],
     steps: [

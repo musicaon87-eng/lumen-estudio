@@ -27,7 +27,7 @@ export const INGLES_EXTRA: Record<string, TopicExtras> = withMotion({
     lesson: [
       { title: "Pasado con fecha", keywords: ["past simple", "yesterday", "in 2020"], say: "Cuando dices cuándo pasó algo, la acción queda encerrada en ese momento. Eso es el pasado simple.", clear: true, els: [...timeline(), { t: "circle", cx: 90, cy: 120, r: 7, c: "sky", fill: true }, txt(90, 100, "yesterday", "sky", 11), F(["We", "text"], " ", ["tested", "sky", "past simple"], " ", ["it yesterday", "sky", "fecha"])] },
       { title: "Pasado que importa ahora", keywords: ["have + participio", "resultado actual"], say: "El presente perfecto une el pasado con el ahora. No importa cuándo pasó, importa el resultado que tenemos hoy.", clear: true, els: [...timeline(), { t: "path", d: "M 90 120 Q 160 70 226 116", c: "accent", w: 2.5 }, txt(160, 78, "¿cuándo? no importa", "accent", 11), F(["We", "text"], " ", ["have tested", "accent", "present perfect"], " ", ["it", "text"])] },
-      { title: "Palabras pista", keywords: ["already", "since", "for", "ago"], say: "Algunas palabras te dicen qué tiempo usar: yesterday y ago piden pasado simple; already, since y for piden presente perfecto.", clear: true, els: [box(18, 60, 135, 46, "yesterday · ago · in 2020", "sky"), txt(85, 124, "→ past simple", "sky", 12), box(167, 60, 135, 46, "already · since · for · yet", "accent"), txt(235, 124, "→ present perfect", "accent", 12)] },
+      { title: "Palabras pista", keywords: ["already", "since", "for", "ago"], say: "Algunas palabras te dicen qué tiempo usar: yesterday y ago piden pasado simple; already, since y for, cuando algo sigue hasta hoy, suelen ir con presente perfecto.", clear: true, els: [box(18, 60, 135, 46, "yesterday · ago · in 2020", "sky"), txt(85, 124, "→ past simple", "sky", 12), box(167, 60, 135, 46, "already · since · for · yet", "accent"), txt(235, 124, "→ present perfect", "accent", 12)] },
     ],
   },
 
@@ -91,7 +91,7 @@ export const INGLES_EXTRA: Record<string, TopicExtras> = withMotion({
         "«The breaker is on the left side of the panel.» (sobre un lado)",
         "«The fuses are in the grey box, between the relay and the terminal block.»",
         "«The inspection is on Monday at 9:00, in the main building.»",
-        "«However, the panel must be off; therefore, please disconnect it before 8:30.»",
+        "«The inspection will be short; however, the panel must be off. Therefore, please disconnect it before 8:30.»",
       ],
       result: "Con in/on/at y dos conectores (however, therefore) el mensaje queda claro y ordenado.",
     },

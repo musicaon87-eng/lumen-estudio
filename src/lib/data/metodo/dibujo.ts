@@ -108,7 +108,7 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "En un dibujo isométrico simplificado, ¿qué ángulo forman con la horizontal los ejes de ancho y profundidad, y cuánto mide en el papel una arista real de 50 mm paralela a un eje?",
     challengeAnswer: "Forman 30° con la horizontal, y la arista se dibuja de 50 mm (medida real, sin reducción).",
-    move: "Pon una caja sobre la mesa y gírala hasta ver una esquina de frente, con tres caras visibles. Agáchate hasta que la arista vertical quede justo delante: las otras dos aristas de la base bajan inclinadas hacia los lados, como los ejes a 30°.",
+    move: "Pon una caja sobre la mesa y gírala hasta tener una esquina vertical justo delante de ti. Mírala un poco desde arriba, de modo que veas tres caras a la vez (la de arriba y dos laterales): desde la esquina más cercana, las dos aristas de la base suben inclinadas hacia los lados, como los ejes a 30°.",
     draw: "Con escuadra y cartabón (el de 30°), dibuja en isométrico un cubo de 40 mm y luego recórtale una esquina de 20 × 20 × 20 mm. Lleva todas las medidas sobre los ejes y no dibujes aristas ocultas.",
   },
 

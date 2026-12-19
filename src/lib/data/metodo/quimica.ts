@@ -18,7 +18,7 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
       "¿Cómo puede haber dos átomos del mismo elemento con distinta masa?",
     ],
     why: {
-      origin: "Viene de experimentos de inicios del siglo XX: Thomson descubrió el electrón, Rutherford el núcleo y Chadwick el neutrón.",
+      origin: "Viene de experimentos de fines del siglo XIX e inicios del XX: Thomson descubrió el electrón (1897), Rutherford el núcleo y Chadwick el neutrón.",
       why: "Los protones (+) atraen a los electrones (−); cuando sus cantidades son iguales, las cargas se cancelan y el átomo es neutro.",
       useFor: "Sirve para entender iones en soluciones, enlaces químicos, datación con carbono-14 y el funcionamiento de baterías.",
     },

@@ -32,7 +32,7 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     terms: [
       { term: "Present simple", def: "Tiempo para hechos generales, rutinas y procesos. Ej.: «The pump moves water»." },
       { term: "Third person -s", def: "Con he, she, it o un sujeto singular, el verbo lleva -s. Ej.: «The motor converts energy»." },
-      { term: "-es ending", def: "Verbos que terminan en -s, -sh, -ch, -x u -o agregan -es. Ej.: «The valve closes», «It reaches 90 °C»." },
+      { term: "-es ending", def: "Verbos que terminan en -s, -sh, -ch, -x, -z u -o agregan -es. Ej.: «The piston pushes», «It reaches 90 °C»." },
       { term: "Does not (doesn't)", def: "Negación en tercera persona; el verbo vuelve a forma base. Ej.: «The fan does not stop»." },
       { term: "Sequence words", def: "Conectores para describir pasos: first, then, next, finally. Ej.: «First, the sensor reads the value»." },
     ],
@@ -133,7 +133,7 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
       { term: "Past simple", def: "Acción terminada en un momento concreto del pasado. Ej.: «We tested the prototype yesterday»." },
       { term: "Present perfect", def: "have/has + participio: acción pasada con resultado que importa ahora, sin decir cuándo. Ej.: «We have tested it»." },
       { term: "Time markers (past)", def: "Expresiones que piden past simple: yesterday, last week, in 2020, two days ago." },
-      { term: "Time markers (perfect)", def: "Palabras que piden present perfect: already, yet, ever, never, just, since, for." },
+      { term: "Time markers (perfect)", def: "Palabras que suelen ir con present perfect: already, yet, ever, never, just, since y for (cuando la acción sigue hasta hoy)." },
       { term: "Progress report", def: "Informe de avance de un proyecto; usa mucho present perfect. Ej.: «The team has completed 80 % of the tasks»." },
     ],
     keys: ["past", "perfect", "terminada", "participio", "yesterday", "have"],

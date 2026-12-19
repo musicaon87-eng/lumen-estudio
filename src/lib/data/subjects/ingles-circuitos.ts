@@ -258,7 +258,7 @@ export const circuitos: Subject = {
       keyFormula: "ΣI_entra = ΣI_sale  ·  ΣV_malla = 0",
       theory: [
         "Ley de nodos (LCK): la corriente que entra a un nodo es igual a la que sale.",
-        "Ley de mallas (LVK): la suma de voltajes en un recorrido cerrado es cero.",
+        "Ley de mallas (LVK): la suma de voltajes en un recorrido cerrado es cero (las subidas, como una batería de − a +, van con signo +; las caídas en resistencias, con signo −).",
       ],
       deep: {
         origin: "LCK viene de la conservación de la carga (no se crea ni se acumula en un cable). LVK viene de la conservación de la energía.",
@@ -292,7 +292,7 @@ export const circuitos: Subject = {
         "La constante de tiempo τ = R·C dice qué tan rápido: en 1τ llega al 63 % de la tensión de la fuente y en 5τ se considera cargado (99 %).",
       ],
       deep: {
-        origin: "La corriente que entra al capacitor es I = (V₀ − V)/R: depende de cuánto le falta por cargarse. Esa «velocidad proporcional a lo que falta» produce una curva exponencial, como el agua que llena un vaso cada vez más lento.",
+        origin: "La corriente que entra al capacitor es I = (V₀ − V)/R: depende de cuánto le falta por cargarse. Esa «velocidad proporcional a lo que falta» produce una curva exponencial, como un estanque que se llena desde otro más alto: el agua entra cada vez más lento a medida que los niveles se igualan.",
         why: "Al principio el capacitor está vacío y la corriente es máxima; a medida que se llena, su voltaje se opone al de la fuente y la corriente cae. Por eso nunca llega exactamente al 100 %, solo se acerca.",
         useFor: "Temporizadores (el 555), filtros de audio, el flash de una cámara, eliminar rebotes de pulsadores y suavizar fuentes de alimentación.",
         formula: "τ = R·C → 63 % en 1τ, 99 % en 5τ",

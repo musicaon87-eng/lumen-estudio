@@ -156,7 +156,7 @@ export const programacion: Subject = {
       keyFormula: "lista[i]  ·  i va de 0 a len(lista) − 1",
       theory: [
         "Una lista guarda varios valores en orden: notas = [5.5, 6.0, 4.8]. Cada elemento tiene un índice que empieza en 0.",
-        "len(notas) da la cantidad de elementos; el último índice es len − 1. Los índices negativos cuentan desde el final: notas[−1] es el último.",
+        "len(notas) da la cantidad de elementos; el último índice es len − 1. Los índices negativos cuentan desde el final: notas[-1] es el último.",
         "Operaciones clave: append (agregar al final), insert (en una posición), pop (quitar), y slicing notas[a:b] que toma desde a hasta b − 1.",
       ],
       videos: [{ title: "Listas en Python", channel: "Programación ATS", duration: "16:00", query: "listas en python indices slicing append" }],

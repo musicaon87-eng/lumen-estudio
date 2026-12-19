@@ -157,7 +157,7 @@ export const calculo: Subject = {
       theory: [
         "La integral definida ∫ₐᵇ f(x)dx representa el área con signo entre la curva y el eje x, desde a hasta b.",
         "Se aproxima con sumas de Riemann: divides [a, b] en n franjas de ancho Δx, construyes un rectángulo en cada una y sumas sus áreas. Cuantas más franjas, mejor la aproximación.",
-        "El Teorema Fundamental del Cálculo dice que esa suma infinita se calcula con una antiderivada: F(b) − F(a).",
+        "El Teorema Fundamental del Cálculo dice que esa suma infinita se calcula con una antiderivada F de f (una función cuya derivada es f): F(b) − F(a).",
       ],
       deep: {
         origin:
@@ -182,7 +182,7 @@ export const calculo: Subject = {
           why: "F(x) = x³. F(2) − F(0) = 8 − 0 = 8.",
           commonMistakes: [
             { value: 12, why: "12 es f(2) = 3·4. Evaluaste la función, no su antiderivada." },
-            { value: 24, why: "Derivaste en vez de integrar." },
+            { value: 24, why: "Usaste 3x³ como antiderivada: al subir el exponente también hay que dividir entre él (3x³/3 = x³)." },
           ],
         },
         {
@@ -215,7 +215,7 @@ export const calculo: Subject = {
           prompt: "Con 40 m de cerca haces un rectángulo. ¿Cuál es el área máxima (m²)?",
           answer: 100,
           hint: "Perímetro 2x + 2y = 40 → y = 20 − x. Maximiza A = x(20 − x).",
-          why: "A′ = 20 − 2x = 0 → x = 10, y = 10. Un cuadrado de 10 × 10 = 100 m². El cuadrado siempre maximiza el área para un perímetro fijo.",
+          why: "A′ = 20 − 2x = 0 → x = 10, y = 10. Un cuadrado de 10 × 10 = 100 m². Entre todos los rectángulos con el mismo perímetro, el cuadrado es el de mayor área.",
         },
       ],
     },
