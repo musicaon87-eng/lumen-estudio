@@ -2,6 +2,11 @@
 
 App de estudio para estudiantes de ingeniería, pensada primero para móvil. Todo el texto de la app y las respuestas al usuario van **en español**.
 
+## Dónde vive el código
+
+- Repositorio: https://github.com/musicaon87-eng/lumen-estudio (rama `main`). Es público.
+- Para seguir desde otra cuenta: conectar GitHub en Claude Code, abrir este repositorio y empezar diciendo qué se quiere cambiar. Esta guía se carga sola.
+
 ## Cómo trabajar con el usuario
 
 - Responder siempre en español, claro y sin tecnicismos innecesarios.
@@ -67,7 +72,22 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 **Mesa de dibujo:** `MesaArrival` (llegan los instrumentos y dos clips sujetan la hoja).
 
+**Ejercicios propuestos** (`src/lib/data/ejercicios/*.ts`, componente `src/components/lesson/EjerciciosPropuestos.tsx`)
+- 30 por tema: 10 de nivel 1 (básico), 10 de nivel 2 (intermedio) y 10 de nivel 3 (tipo parcial o final). 1.500 en total.
+- Cada ejercicio tiene su respuesta corta.
+- Aparecen al final de cada lección y se descargan como documento HTML para imprimir o guardar como PDF.
+- Las respuestas numéricas se verificaron con Python. Las respuestas de criterio de Dibujo técnico conviene revisarlas.
+
+**Lecciones con voz** (`src/lib/speech.ts`, `src/components/lesson/LessonPlayer.tsx`): «Pausar» pausa la voz en el punto donde va (`speechSynthesis.pause`) y «Reproducir» la retoma.
+
 ## Pendiente o ideas acordadas
+
+- Elegir la tipografía. Las opciones propuestas:
+  - Fraunces + Inter;
+  - Plus Jakarta Sans;
+  - Recoleta + Nunito;
+  - Atkinson Hyperlegible + Lora;
+  - reforzar la tipografía actual.
 
 - Animación de entrada del **Taller de circuitos**: se propusieron ideas y falta elegir una:
   - interruptor que enciende el taller;
