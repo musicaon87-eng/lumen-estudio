@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useApp } from "@/lib/store";
 
 const SCENE_BG: Record<string, string> = { amanecer: "#EFE8EC", mediodia: "#E4EAF2", atardecer: "#F3E6DE", noche: "#0A0E22" };
@@ -11,13 +11,22 @@ export function ThemeSync() {
   const tone = useApp((s) => s.tone) ?? "calida";
   const scene = useApp((s) => s.scene) ?? "mediodia";
 
+  const prevScene = useRef<string | null>(null);
   useEffect(() => {
     const root = document.documentElement;
+    // Transición de colores solo cuando la persona cambia de escena (no al cargar).
+    let timer: number | undefined;
+    if (prevScene.current && prevScene.current !== scene) {
+      root.classList.add("scene-switching");
+      timer = window.setTimeout(() => root.classList.remove("scene-switching"), 1300);
+    }
+    prevScene.current = scene;
     root.classList.toggle("dark", scene === "noche");
     root.dataset.accent = accent;
     root.dataset.tone = tone;
     root.dataset.scene = scene;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SCENE_BG[scene] ?? "#E4EAF2");
+    return () => window.clearTimeout(timer);
   }, [accent, tone, scene]);
 
   return null;

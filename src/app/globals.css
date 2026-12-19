@@ -148,6 +148,13 @@ html[data-scene="noche"][data-scene] {
 .scene-ink { text-shadow: 0 0 14px rgb(var(--surface) / 0.95), 0 0 3px rgb(var(--surface) / 0.9); }
 html.dark .scene-ink { text-shadow: 0 0 16px rgb(var(--ink) / 0.95), 0 0 4px rgb(var(--ink) / 0.9); }
 
+/* Al cambiar de escena, los colores de toda la app pasan de una paleta a otra con suavidad. */
+html.scene-switching *, html.scene-switching *::before, html.scene-switching *::after {
+  transition: background-color 1.1s ease, border-color 1.1s ease, color 1.1s ease, fill 1.1s ease, stroke 1.1s ease, box-shadow 1.1s ease !important;
+}
+.sky-cloud { animation: sky-cloud 90s ease-in-out infinite alternate; will-change: transform; }
+@keyframes sky-cloud { from { transform: translateX(-4vw); } to { transform: translateX(16vw); } }
+
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
 .sc-sway { transform-box: view-box; animation: sc-sway 6s ease-in-out infinite alternate; }
 @keyframes sc-sway { 0% { transform: rotate(-1.3deg); } 45% { transform: rotate(0.6deg); } 70% { transform: rotate(0.2deg); } 100% { transform: rotate(1.6deg); } }
@@ -241,6 +248,7 @@ input[type="range"] {
   .sc-rainC { animation-duration: 3s !important; }
   .sc-rip { animation-duration: 3.2s !important; }
   .sc-spl { animation-duration: 2.2s !important; }
+  .sky-cloud { animation-duration: 180s !important; }
   *,
   *::before,
   *::after {

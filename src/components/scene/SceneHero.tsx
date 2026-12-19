@@ -1,11 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, CloudRain, Moon, Sprout, Sun, Sunrise, Sunset, TreeDeciduous } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SceneBackdrop } from "./SceneBackdrop";
+import { SceneCrossfade } from "./SceneCrossfade";
+import { SkyDetails } from "./SkyDetails";
 import { quoteOfTheDay, type Quote } from "@/lib/data/quotes";
 import { SCENES, SCENE_ORDER, sceneSrc, treeStage } from "@/lib/scene";
 import { useApp } from "@/lib/store";
@@ -19,12 +20,19 @@ const ICONS: Record<SceneName, typeof Sun> = { amanecer: Sunrise, mediodia: Sun,
  */
 export function SceneSky() {
   const scene = useApp((s) => s.scene) ?? "mediodia";
+  const rain = useApp((s) => s.rain) ?? false;
   const sw = SCENES[scene].swatches;
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={sceneSrc(scene, 0)} alt="" className="absolute inset-x-0 top-0 h-[85vh] w-full scale-110 object-cover object-top opacity-60" style={{ filter: "blur(28px) saturate(1.15)", maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)" }} />
-      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${sw[0]}55 0%, ${sw[1]}40 35%, ${sw[2]}22 65%, transparent 100%)` }} />
+      <AnimatePresence initial={false}>
+        <motion.div key={scene} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.4 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={sceneSrc(scene, 0)} alt="" className="absolute inset-x-0 top-0 h-[85vh] w-full scale-110 object-cover object-top opacity-60" style={{ filter: "blur(28px) saturate(1.15)", maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)" }} />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${sw[0]}55 0%, ${sw[1]}40 35%, ${sw[2]}26 70%, ${sw[1]}1a 100%)` }} />
+          {/* el cielo sigue hacia abajo: nubes y, de noche, estrellas */}
+          <SkyDetails scene={scene} rain={rain} />
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -119,7 +127,7 @@ export function SceneHero() {
     <section className="relative -mx-5 -mt-6 h-[33rem] overflow-hidden md:mx-0 md:-mt-4 md:h-[31rem] md:rounded-t-[2rem]">
       {/* escena, difuminada hacia abajo */}
       <div className="absolute inset-x-0 top-0 h-[25rem] md:h-full" style={{ maskImage: "linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,0.55) 76%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,0.55) 76%, transparent 100%)" }}>
-        <SceneBackdrop scene={scene} stage={stage} rain={rain} className="h-full w-full" />
+        <SceneCrossfade scene={scene} stage={stage} rain={rain} className="h-full w-full" />
       </div>
 
       {/* retrato del autor: encima, pero dejando ver el paisaje */}

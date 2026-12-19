@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { BookOpen, CalendarDays, Home, Library, NotebookPen, Settings, Timer, X } from "lucide-react";
 import { ReminderToaster } from "./ExamReminders";
+import { PageSky } from "./scene/PageSky";
 import { UserAvatar } from "./profile/Avatar";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -61,7 +62,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className={clsx("min-h-dvh md:pb-10", focusMode ? "pb-10 pt-10" : "pb-28")}>
+    <div className={clsx("relative min-h-dvh md:pb-10", focusMode ? "pb-10 pt-10" : "pb-28")}>
+      {/* La escena, translúcida y solo arriba (el inicio tiene la suya; ajustes y perfil quedan limpios) */}
+      {!["/inicio", "/ajustes", "/perfil"].some((p) => pathname.startsWith(p)) && <PageSky />}
       {focusMode && (
         <button
           onClick={() => setFocusMode(false)}
@@ -98,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-5 pt-6 md:px-6 md:pt-10">{children}</main>
+      <main className="relative z-[1] mx-auto w-full max-w-5xl px-5 pt-6 md:px-6 md:pt-10">{children}</main>
       <ReminderToaster />
 
       <nav className={clsx("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden", focusMode && "!hidden")}>
