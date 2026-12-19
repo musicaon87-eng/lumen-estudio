@@ -212,6 +212,14 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
             <stop offset="0" stopColor="#000" stopOpacity="0.12" />
             <stop offset="1" stopColor="#000" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="et-topgrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="0.28" stopColor="#fff" />
+            <stop offset="0.5" stopColor="#000" />
+          </linearGradient>
+          <mask id="et-top" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+            <rect width={W} height={H} fill="url(#et-topgrad)" />
+          </mask>
           <filter id="et-soft" x="-20%" y="-50%" width="140%" height="200%">
             <feGaussianBlur stdDeviation="5" />
           </filter>
@@ -270,10 +278,17 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
         </g>
 
         {/* el árbol del mirador: tronco quieto, copa con viento (ráfaga al entrar y vaivén) */}
-        <image href={`${BASE}/escena/arbol-${scene}-tronco.webp`} x={0} y={0} width={W} height={H} />
+        {/* el tronco cede apenas desde la base */}
+        <g className="tree-trunk" style={{ transformOrigin: `${PIVOT.x}px ${H}px` }}>
+          <image href={`${BASE}/escena/arbol-${scene}-tronco.webp`} x={0} y={0} width={W} height={H} />
+        </g>
+        {/* la copa se dobla (no gira rígida): ráfagas irregulares; la parte alta tiembla un poco más */}
         <g className={anim ? "sc-gust-crown" : undefined} style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
-          <g className="sc-sway" style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
+          <g className="tree-bend" style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
             <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={0} y={0} width={W} height={H} />
+            <g className="tree-flutter" mask="url(#et-top)" style={{ transformOrigin: `${PIVOT.x}px 170px` }}>
+              <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={0} y={0} width={W} height={H} />
+            </g>
             {hung.map((e, i) => {
               const [x, y] = HOOKS[i];
               const len = 0;
@@ -289,7 +304,7 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: CAL_DONE + i * 0.16, type: "spring", stiffness: 140, damping: 9 }}
                 >
-                  <g className="ex-swing" style={{ transformOrigin: `${x}px ${y - 4}px`, animationDelay: `${-i * 0.7}s` }}>
+                  <g className="ex-swing" style={{ transformOrigin: `${x}px ${y - 6}px`, animationDelay: `${-i * 0.9}s`, animationDuration: `${2.6 + (i % 3) * 0.5}s` }}>
                     <g
                       role="button"
                       tabIndex={0}
@@ -304,13 +319,6 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                       <rect x={x - 18} y={y + len} width={36} height={40} rx={5} fill="#FBF6EA" stroke="rgba(0,0,0,.25)" />
                       <rect x={x - 18} y={y + len} width={36} height={11} rx={5} fill={near ? "#C8553D" : "#8E7A6A"} />
                       <rect x={x - 18} y={y + len + 6} width={36} height={5} fill={near ? "#C8553D" : "#8E7A6A"} />
-                      <circle cx={x} cy={y + len + 2} r={1.6} fill="#6E4A34" />
-                      {/* las hojas de las que cuelga */}
-                      <g fill={p.leaf} stroke="rgba(0,0,0,.18)" strokeWidth={0.4}>
-                        <ellipse cx={x - 6} cy={y + len - 1} rx={7} ry={3.2} transform={`rotate(-28 ${x - 6} ${y + len - 1})`} />
-                        <ellipse cx={x + 6} cy={y + len - 2} rx={7} ry={3.2} transform={`rotate(24 ${x + 6} ${y + len - 2})`} />
-                        <ellipse cx={x} cy={y + len - 5} rx={5.5} ry={2.8} fill={p.leaf2} />
-                      </g>
                       <text x={x} y={y + len + 9} textAnchor="middle" fontSize={6.5} fontWeight={700} fill="#fff" letterSpacing={0.5}>
                         {MONTHS[d.getMonth()].toUpperCase()}
                       </text>
@@ -329,6 +337,11 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
           </g>
         </g>
 
+        {[0, 1, 2, 3].map((k) => (
+          <g key={`fl${k}`} className="tree-leaf" style={{ animationDelay: `${k * 2.3 + 0.5}s`, transformOrigin: `${[180, 420, 300, 500][k]}px ${[150, 120, 90, 180][k]}px` }}>
+            <ellipse cx={[180, 420, 300, 500][k]} cy={[150, 120, 90, 180][k]} rx={3.6} ry={1.6} fill={k % 2 ? p.leaf : p.leaf2} />
+          </g>
+        ))}
         {/* pasto del frente con viento: dos capas que se mecen a destiempo, con flores */}
         <g className="sc-grass" style={{ transformOrigin: `312px 420px`, animationDelay: "-0.7s" }}>
           {grass.mid.map((d, i) => (

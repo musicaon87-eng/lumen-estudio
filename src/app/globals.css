@@ -178,7 +178,25 @@ html.scene-switching *, html.scene-switching *::before, html.scene-switching *::
 
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
 .ex-swing { transform-box: view-box; animation: ex-swing 3.4s ease-in-out infinite alternate; }
-@keyframes ex-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes ex-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(4deg); } }
+/* árbol de Exámenes: se dobla como un árbol de verdad, con ráfagas irregulares */
+.tree-bend { transform-box: view-box; animation: tree-bend 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+@keyframes tree-bend {
+  0%, 100% { transform: skewX(-0.5deg) rotate(-0.2deg); }
+  14% { transform: skewX(1.1deg) rotate(0.35deg); }
+  24% { transform: skewX(0.3deg) rotate(0.05deg); }
+  38% { transform: skewX(2.3deg) rotate(0.7deg); }
+  46% { transform: skewX(1.2deg) rotate(0.4deg); }
+  58% { transform: skewX(0deg) rotate(0deg); }
+  72% { transform: skewX(-1.1deg) rotate(-0.4deg); }
+  86% { transform: skewX(0.5deg) rotate(0.15deg); }
+}
+.tree-flutter { transform-box: view-box; animation: tree-flutter 2.7s ease-in-out infinite alternate; }
+@keyframes tree-flutter { 0% { transform: skewX(-0.9deg) translateX(-1px); } 60% { transform: skewX(0.6deg) translateX(0.6px); } 100% { transform: skewX(1.2deg) translateX(1.5px); } }
+.tree-trunk { transform-box: view-box; animation: tree-trunk 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+@keyframes tree-trunk { 0%, 100% { transform: skewX(-0.15deg); } 38% { transform: skewX(0.5deg); } 72% { transform: skewX(-0.3deg); } }
+.tree-leaf { transform-box: view-box; opacity: 0; animation: tree-leaf 9.2s ease-in infinite; }
+@keyframes tree-leaf { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 5% { opacity: 1; } 40% { transform: translate(60px, 90px) rotate(200deg); } 70% { opacity: 1; transform: translate(110px, 170px) rotate(360deg); } 80%, 100% { opacity: 0; transform: translate(130px, 210px) rotate(420deg); } }
 .sc-sway { transform-box: view-box; animation: sc-sway 6s ease-in-out infinite alternate; }
 @keyframes sc-sway { 0% { transform: rotate(-1.3deg); } 45% { transform: rotate(0.6deg); } 70% { transform: rotate(0.2deg); } 100% { transform: rotate(1.6deg); } }
 .sc-grass { transform-box: view-box; animation: sc-grass 4.2s ease-in-out infinite alternate; }

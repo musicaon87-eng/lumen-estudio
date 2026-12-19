@@ -210,12 +210,12 @@ function OakDoor({ side, glow }: { side: "l" | "r"; glow: string }) {
       className="absolute inset-y-0 w-1/2"
       style={{ [outer]: 0, transformOrigin: L ? "0% 50%" : "100% 50%", transformStyle: "preserve-3d" }}
       initial={{ rotateY: 0 }}
-      animate={{ rotateY: L ? [0, 0, -1.2, 0, -96, -92] : [0, 0, 1.2, 0, 96, 92] }}
+      animate={{ rotateY: L ? [0, 0, 1.2, 0, 84, 80] : [0, 0, -1.2, 0, -84, -80] }}
       transition={{ duration: 2.1, times: [0, 0.18, 0.25, 0.32, 0.86, 1], ease: [0.55, 0, 0.3, 1] }}
     >
       <div
         className="absolute inset-0 overflow-hidden"
-        style={{ backfaceVisibility: "hidden", [L ? "borderTopLeftRadius" : "borderTopRightRadius"]: "100% 24%", boxShadow: "inset 0 0 90px rgba(0,0,0,.55)" }}
+        style={{ backfaceVisibility: "hidden", [L ? "borderTopLeftRadius" : "borderTopRightRadius"]: "var(--r)", boxShadow: "inset 0 0 90px rgba(0,0,0,.55)" }}
       >
         <OakGrain id={`leaf-${side}`} seed={L ? 5 : 13} />
         {/* paneles: alto en arco, central y bajo */}
@@ -281,10 +281,10 @@ export function WoodDoors() {
             </svg>
           </div>
           {/* vano en arco: lo que hay detrás es la luz de la sala */}
-          <div className="absolute bottom-0 left-1/2 h-[90vh] w-[min(88vw,72vh)] -translate-x-1/2">
-            <motion.div className="absolute inset-0 rounded-t-[50%_22%]" style={{ background: `radial-gradient(ellipse 70% 70% at 50% 60%, ${c.glow}, ${c.glow}66 50%, #2A1A10 90%)` }} initial={{ opacity: 0.2 }} animate={{ opacity: [0.2, 0.2, 1] }} transition={{ duration: 1.8, times: [0, 0.35, 1] }} />
+          <div className="absolute bottom-0 left-1/2 h-[90vh] w-[min(88vw,72vh)] -translate-x-1/2" style={{ ["--r" as string]: "calc(min(88vw, 72vh) / 2)" } as React.CSSProperties}>
+            <motion.div className="absolute inset-0" style={{ borderRadius: "var(--r) var(--r) 0 0", background: `radial-gradient(ellipse 70% 70% at 50% 60%, ${c.glow}, ${c.glow}66 50%, #2A1A10 90%)`, boxShadow: "inset 0 0 0 14px rgba(30,18,10,.85), inset 0 0 40px 18px rgba(0,0,0,.55)" }} initial={{ opacity: 0.2 }} animate={{ opacity: [0.2, 0.2, 1] }} transition={{ duration: 1.8, times: [0, 0.35, 1] }} />
             {/* arco de piedra: dovelas y clave */}
-            <div className="absolute -inset-x-6 -top-6 bottom-0 rounded-t-[50%_24%] border-[22px] border-b-0" style={{ borderColor: c.stoneDark, boxShadow: "inset 0 0 0 2px rgba(255,255,255,.12), 0 0 30px rgba(0,0,0,.4)" }} />
+            <div className="absolute -left-[22px] -right-[22px] -top-[22px] bottom-0 border-[22px] border-b-0" style={{ borderRadius: "calc(var(--r) + 22px) calc(var(--r) + 22px) 0 0", borderColor: c.stoneDark, boxShadow: "inset 0 0 0 2px rgba(255,255,255,.12), 0 0 30px rgba(0,0,0,.4)" }} />
             <div className="absolute -top-9 left-1/2 h-14 w-11 -translate-x-1/2" style={{ clipPath: "polygon(0 0, 100% 0, 82% 100%, 18% 100%)", background: `linear-gradient(${c.stone}, ${c.stoneDark})` }} />
             {/* las dos hojas */}
             <div className="absolute inset-0" style={{ perspective: 1800 }}>

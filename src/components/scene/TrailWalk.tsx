@@ -389,6 +389,9 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
   const hintEl = useRef<HTMLDivElement>(null);
   const layers = useRef<{ sky?: HTMLCanvasElement; range?: HTMLCanvasElement; grain?: CanvasPattern | null; w: number; h: number; dpr: number }>({ w: 0, h: 0, dpr: 1 });
   const intro = useRef(anim ? 1 : 0);
+  const lastCam = useRef(0);
+  const stride = useRef(0);
+  const walking = useRef<number>(0); // rAF de la caminata automática (0 = quieto)
   const [here, setHere] = useState(0);
   const hereRef = useRef(0);
 
@@ -422,7 +425,17 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
 
     const yh = h * (narrow ? 0.42 : 0.47);
     const camX = W0.pathX(camZ);
-    const camE = W0.E(camZ) + 1.62 + 0.035 * Math.sin(camZ * 2.3);
+    // al caminar la cabeza sube y baja con cada paso y se mece un poco de lado a lado
+    const v = Math.min(1, Math.abs(camZ - lastCam.current) * 2.2);
+    lastCam.current = camZ;
+    stride.current = stride.current * 0.85 + v * 0.15;
+    const step = stride.current;
+    const camE = W0.E(camZ) + 1.62 + (0.03 + 0.07 * step) * Math.sin(camZ * 2.3);
+    const roll = 0.008 * step * Math.sin(camZ * 1.15);
+    g.translate(w / 2, h / 2);
+    g.rotate(roll);
+    g.scale(1 + Math.abs(roll) * 1.6, 1 + Math.abs(roll) * 1.6);
+    g.translate(-w / 2, -h / 2);
     const yaw = (W0.pathX(camZ + 9) - camX) / 9;
     const pitch = Math.max(0, Math.min(0.32, ((W0.E(camZ + 14) - W0.E(camZ)) / 14) * 0.6));
     const FAR = Math.min(W0.zEnd + 40 - camZ, 340);
@@ -637,13 +650,68 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
     return () => cancelAnimationFrame(raf);
   }, [anim, draw]);
 
-  const goTo = (stop: number) => {
-    const el = wrap.current, st = stage.current;
-    if (!el || !st) return;
-    const span = el.offsetHeight - st.offsetHeight;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + (stop / (stopCount - 1)) * span, behavior: "smooth" });
-  };
+  /** Camina hasta una parada: el scroll avanza solo, a paso de caminata (1,4 a 3,2 s). */
+  const goTo = useCallback(
+    (stop: number) => {
+      const el = wrap.current, st = stage.current;
+      if (!el || !st) return;
+      const span = el.offsetHeight - st.offsetHeight;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const from = window.scrollY;
+      const to = top + (Math.max(0, Math.min(stopCount - 1, stop)) / (stopCount - 1)) * span;
+      cancelAnimationFrame(walking.current);
+      const dist = Math.abs(to - from) / Math.max(1, span / (stopCount - 1));
+      const dur = Math.min(3200, Math.max(1400, 900 + dist * 900));
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = 0.5 - Math.cos(Math.PI * t) / 2;
+        window.scrollTo(0, from + (to - from) * e);
+        walking.current = t < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      walking.current = requestAnimationFrame(tick);
+    },
+    [stopCount],
+  );
+
+  // si sueltas el scroll a mitad de camino, terminas de caminar hasta el siguiente cartel
+  useEffect(() => {
+    let timer = 0;
+    let lastY = window.scrollY;
+    let dir = 0;
+    const stop = () => {
+      cancelAnimationFrame(walking.current);
+      walking.current = 0;
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== lastY) dir = Math.sign(y - lastY);
+      lastY = y;
+      if (walking.current) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const el = wrap.current, st = stage.current;
+        if (!el || !st) return;
+        const span = el.offsetHeight - st.offsetHeight;
+        const r = -el.getBoundingClientRect().top / Math.max(1, span);
+        if (r <= 0 || r >= 1) return;
+        const seg = r * (stopCount - 1);
+        const frac = seg - Math.floor(seg);
+        if (frac < 0.04 || frac > 0.96) return;
+        goTo(dir >= 0 ? Math.ceil(seg) : Math.floor(seg));
+      }, 180);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [goTo, stopCount]);
 
   if (n === 0)
     return (
@@ -730,12 +798,26 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
         <div className="absolute left-3 top-3 z-[1100] rounded-full bg-surface/80 px-3 py-1 text-xs text-parchment-dim shadow">
           Altitud <span ref={altEl} className="font-semibold tabular-nums text-parchment" />
         </div>
-        <div ref={hintEl} className="pointer-events-none absolute bottom-4 left-1/2 z-[1100] flex -translate-x-1/2 flex-col items-center text-xs text-parchment transition-opacity">
-          <motion.div className="flex flex-col items-center" animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
-            <span className="rounded-full bg-surface/80 px-3 py-1 shadow">Desliza para subir a la cima</span>
-            <ChevronDown size={18} />
-          </motion.div>
+        <div className="absolute bottom-4 left-1/2 z-[1100] flex -translate-x-1/2 items-center gap-2">
+          {here > 0 && (
+            <button type="button" onClick={() => goTo(here - 1)} className="rounded-full bg-surface/85 px-3 py-2 text-xs text-parchment-dim shadow hover:text-parchment">
+              ← Volver
+            </button>
+          )}
+          {here < stopCount - 1 && (
+            <motion.button
+              type="button"
+              onClick={() => goTo(here + 1)}
+              className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-ink shadow-lg"
+              animate={here === 0 ? { y: [0, -4, 0] } : undefined}
+              transition={{ repeat: Infinity, duration: 1.6 }}
+            >
+              {here === 0 ? "Comenzar a subir" : here === stopCount - 2 ? "Subir a la cima" : `Seguir a ${subjects[here]?.name ?? "la siguiente"}`}
+              <ChevronDown size={16} className="-rotate-180" />
+            </motion.button>
+          )}
         </div>
+        <div ref={hintEl} className="hidden" />
       </div>
     </div>
   );

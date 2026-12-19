@@ -1,0 +1,84 @@
+# Lumen · guía para continuar el proyecto
+
+App de estudio para estudiantes de ingeniería, pensada primero para móvil. Todo el texto de la app y las respuestas al usuario van **en español**.
+
+## Cómo trabajar con el usuario
+
+- Responder siempre en español, claro y sin tecnicismos innecesarios.
+- Ninguna animación de entrada debe durar más de 5 segundos.
+- Hacer commits locales al terminar cada ronda de cambios; no hacer push ni abrir PR salvo que lo pida.
+- Mostrar capturas o explicar qué cambió en cada página. Si algo no se pudo probar, decirlo.
+
+## Tecnología
+
+- Next.js 15 (App Router) + TypeScript + Tailwind + Framer Motion + Zustand (persistido en `localStorage` con la clave `lumen`).
+- Tema por variables CSS en canales RGB (`rgb(var(--accent))`, `--ink`, `--surface`, `--parchment`, `--terra`…).
+- Comandos:
+  - `npm install`
+  - `npx next dev -p 3111` (desarrollo)
+  - `npx tsc --noEmit -p .` (revisar tipos)
+
+## Identidad visual: «Cumbre · Mirador»
+
+- Escena ilustrada: montañas, lago, río, un árbol con columpio y faroles.
+- Cuatro versiones que elige la persona (`scene` en el store): `amanecer`, `mediodia`, `atardecer`, `noche`. Además hay lluvia opcional (`rain`).
+- La paleta de toda la app sigue la escena: `html[data-scene=…]` en `src/app/globals.css`. La noche activa la clase `dark`.
+- El árbol crece con los pomodoros: etapa 0 (<1), etapa 1 (<40), etapa 2 (40 o más).
+- Imágenes de la escena en `public/escena/{escena}-{etapa}[-copa|-pasto|-nubes].webp`. Las cajas de cada capa están en `src/lib/sceneLayers.json` (lienzo de 860×430).
+- Árbol suelto para Exámenes:
+  - archivos `public/escena/arbol-{escena}-copa.webp` y `-tronco.webp`;
+  - lienzo de 624×432, con el árbol centrado en x=312;
+  - la copa se mueve alrededor del punto (312, 250).
+- Interruptor «Animaciones» en Ajustes (`animations` en el store). La clase `html.no-anim` apaga las animaciones. No se depende del «reducir movimiento» del sistema.
+
+## Dónde está cada cosa
+
+**Inicio** (`src/app/(app)/inicio/page.tsx`)
+- `SceneHero`: la escena con la cita del día.
+- Al entrar llega una ráfaga de viento y caen hojas (`EntryLeaves`); cada hoja «trae» una tarjeta.
+
+**Cielo de todas las páginas**
+- `SceneSky` + `SkyDetails`: nubes, estrellas, estrellas fugaces, pájaros y llovizna.
+- `PageSky`: la escena translúcida arriba de cada página.
+- Las dos se montan en `src/components/AppShell.tsx`.
+
+**Materias** (`src/components/scene/TrailWalk.tsx`)
+- Sendero a la cima en primera persona, dibujado en `<canvas>` para que sea rápido.
+- Cada materia elegida es la tarjeta original sobre un poste al lado del camino; al tocarla abre `/materias/{id}`.
+- El sendero se ajusta a cuántas materias haya y siempre termina en la cima.
+- Para moverse:
+  - botones «Seguir a…» y «Volver»;
+  - si se suelta el scroll a mitad de camino, se sigue caminando solo hasta el siguiente cartel.
+
+**Exámenes** (`src/components/scene/ExamTree.tsx`)
+- El árbol del mirador al centro, con las fechas de examen colgando de la copa.
+- Taco de calendario arriba a la izquierda:
+  - al entrar se arrancan las hojas hasta llegar a hoy;
+  - al tocarlo se arranca otra hoja y se ve el día siguiente;
+  - al tocar un cuadrito del árbol, el calendario avanza hasta esa fecha.
+
+**Cuaderno y Biblioteca** (`src/components/scene/Openers.tsx`)
+- `PageTurn`: la libreta se abre y la hoja se curva al pasar.
+- `WoodDoors`: puerta doble de roble oscuro en arco de piedra, que se abre hacia adentro.
+
+**Biblioteca:** `ShelfEdges` en `src/components/scene/EntryAnims.tsx` pone estantes translúcidos en los bordes.
+
+**Estudiar:** `SeedDrop` (semilla que cae en la maceta del temporizador).
+
+**Mesa de dibujo:** `MesaArrival` (llegan los instrumentos y dos clips sujetan la hoja).
+
+## Pendiente o ideas acordadas
+
+- Animación de entrada del **Taller de circuitos**: se propusieron ideas y falta elegir una:
+  - interruptor que enciende el taller;
+  - chispa del multímetro;
+  - protoboard que se arma;
+  - onda de osciloscopio;
+  - rayo controlado.
+
+## Versión web (vista previa)
+
+- Exportación estática:
+  1. `NEXT_EXPORT=1 LUMEN_BASE_PATH=/zzlbase NEXT_DIST_DIR=.next-export npx next build`
+  2. `python3 scripts/prepare_web.py .next-export <carpeta-salida>`
+- La carpeta de salida se sube como artefacto de Claude. El artefacto actual pertenece a la cuenta original. Desde otra cuenta hay que crear uno nuevo con esa carpeta, o publicarla en cualquier hosting estático (por ejemplo Vercel o Netlify, con `next build` normal).
