@@ -2,16 +2,64 @@
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import { ChevronRight, CloudRain, Moon, Sun, Sunrise, Sunset } from "lucide-react";
+import { ChevronRight, CloudRain, Moon, Sprout, Sun, Sunrise, Sunset, TreeDeciduous } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SceneBackdrop } from "./SceneBackdrop";
 import { quoteOfTheDay, type Quote } from "@/lib/data/quotes";
-import { SCENES, SCENE_ORDER, treeStage } from "@/lib/scene";
+import { SCENES, SCENE_ORDER, sceneSrc, treeStage } from "@/lib/scene";
 import { useApp } from "@/lib/store";
 import type { SceneName } from "@/lib/types";
 
 const ICONS: Record<SceneName, typeof Sun> = { amanecer: Sunrise, mediodia: Sun, atardecer: Sunset, noche: Moon };
+
+/**
+ * Cielo de la escena extendido detrás de toda la página de inicio, translúcido y difuminado:
+ * el paisaje «continúa» bajo las tarjetas sin quitar legibilidad.
+ */
+export function SceneSky() {
+  const scene = useApp((s) => s.scene) ?? "mediodia";
+  const sw = SCENES[scene].swatches;
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={sceneSrc(scene, 0)} alt="" className="absolute inset-x-0 top-0 h-[85vh] w-full scale-110 object-cover object-top opacity-60" style={{ filter: "blur(28px) saturate(1.15)", maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)" }} />
+      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${sw[0]}55 0%, ${sw[1]}40 35%, ${sw[2]}22 65%, transparent 100%)` }} />
+    </div>
+  );
+}
+
+const STAGE_TEXT = [
+  { title: "La colina espera", text: "Tu primer pomodoro planta el árbol del mirador." },
+  { title: "Tu árbol está creciendo", text: "Cada pomodoro le da ramas y hojas nuevas." },
+  { title: "Tu árbol, completo", text: "Copa llena, columpio y faroles: lo construiste estudiando." },
+];
+
+/** Tarjeta «Tu árbol»: cuánto falta para la siguiente etapa del árbol de la escena. */
+export function TreeCard() {
+  const pomodoros = useApp((s) => Object.values(s.garden).reduce((a, b) => a + b, 0));
+  const stage = treeStage(pomodoros);
+  const goal = stage === 0 ? 1 : 40;
+  const pct = stage === 2 ? 1 : Math.min(1, pomodoros / goal);
+  const t = STAGE_TEXT[stage];
+  return (
+    <Link href="/estudio" className="card flex items-center gap-4 p-4 transition hover:border-accent/40">
+      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-deep">
+        {stage === 0 ? <Sprout size={26} /> : stage === 1 ? <Sprout size={30} /> : <TreeDeciduous size={30} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="font-serif text-lg leading-tight">{t.title}</span>
+          <span className="shrink-0 text-xs text-parchment-dim">{pomodoros} {pomodoros === 1 ? "pomodoro" : "pomodoros"}</span>
+        </span>
+        <span className="mt-0.5 block text-xs text-parchment-dim">{t.text}{stage < 2 && ` Faltan ${goal - pomodoros} para la siguiente etapa.`}</span>
+        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-parchment/10">
+          <span className="block h-full rounded-full bg-terra" style={{ width: `${Math.round(pct * 100)}%` }} />
+        </span>
+      </span>
+    </Link>
+  );
+}
 
 /** Selector compacto de escena + lluvia (va sobre la imagen). */
 export function ScenePicker({ className }: { className?: string }) {
@@ -106,9 +154,9 @@ export function SceneHero() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-[1.5rem] border border-line/50 bg-surface/60 p-5 shadow-soft backdrop-blur-md transition group-hover:bg-surface/70 md:p-6"
+              className="scene-ink rounded-[1.5rem] border border-white/10 bg-surface/[0.12] p-5 backdrop-blur-[3px] transition group-hover:bg-surface/[0.2] md:p-6"
             >
-              <p className="mb-2 inline-flex w-fit items-center gap-2 rounded-full bg-accent-soft/80 px-3 py-1 text-[0.72rem] font-medium text-accent-deep">Cita del día</p>
+              <p className="mb-2 inline-flex w-fit items-center gap-2 rounded-full bg-surface/40 px-3 py-1 text-[0.72rem] font-medium text-accent-deep backdrop-blur-sm">Cita del día</p>
               <blockquote className="font-serif text-[1.12rem] italic leading-snug text-parchment md:text-[1.4rem]">
                 <span aria-hidden className="mr-1 text-accent">“</span>
                 {q.text}

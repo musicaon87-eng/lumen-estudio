@@ -8,7 +8,7 @@ import { UserAvatar } from "@/components/profile/Avatar";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Calendar, type DayMarks } from "@/components/dashboard/Calendar";
-import { SceneHero } from "@/components/scene/SceneHero";
+import { SceneHero, SceneSky, TreeCard } from "@/components/scene/SceneHero";
 import { SubjectIcon } from "@/components/SubjectIcon";
 import { ProgressRing, fadeUp } from "@/components/ui";
 import { getSubject } from "@/lib/data/subjects";
@@ -104,10 +104,10 @@ export default function Dashboard() {
   const todaySessions = planDays.filter((d) => d.date === today);
 
   return (
-    <div className="space-y-6">
+    <div className="scene-page space-y-6">
       <SceneHero />
 
-      <motion.header {...fadeUp} className="flex flex-wrap items-end justify-between gap-4">
+      <motion.header {...fadeUp} className="scene-ink relative -mt-16 flex flex-wrap items-end justify-between gap-4 md:-mt-20">
         <div>
           <p className="text-sm text-parchment-dim">
             {LONG_DAYS[now.getDay()][0].toUpperCase() + LONG_DAYS[now.getDay()].slice(1)} {now.getDate()} de {LONG_MONTHS[now.getMonth()]}
@@ -141,6 +141,9 @@ export default function Dashboard() {
           ))}
         </motion.section>
       )}
+
+      {/* El árbol de la escena crece con tus pomodoros */}
+      <TreeCard />
 
       {/* Avance por materia */}
       <section>
@@ -311,6 +314,7 @@ export default function Dashboard() {
           </Card>
         </div>
       </div>
+      <SceneSky />
     </div>
   );
 }

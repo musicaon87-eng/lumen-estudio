@@ -1,4 +1,5 @@
 import type { SceneName } from "./types";
+import LAYERS from "./sceneLayers.json";
 
 /**
  * Identidad «Cumbre · Mirador»: la escena elegida define la imagen del inicio y la paleta de la app.
@@ -9,8 +10,6 @@ export const SCENE_W = 860;
 export const SCENE_H = 430;
 
 export type TreeStage = 0 | 1 | 2;
-
-type Box = { x: number; y: number; w: number; h: number };
 
 export interface SceneInfo {
   id: SceneName;
@@ -25,13 +24,8 @@ export interface SceneInfo {
   /** Nubes de lluvia (sombra y luz). */
   rainCloud: [string, string];
   swatches: string[];
-  /** Recorte de la copa por etapa (1 y 2). */
-  crown: Record<1 | 2, Box>;
   dark: boolean;
 }
-
-const CROWN_1: Box = { x: 636, y: 232, w: 224, h: 134.5 };
-const CROWN_2: Box = { x: 504, y: 0, w: 356, h: 286.5 };
 
 export const SCENES: Record<SceneName, SceneInfo> = {
   amanecer: {
@@ -43,7 +37,6 @@ export const SCENES: Record<SceneName, SceneInfo> = {
     drop: "#D8D2EA",
     rainCloud: ["#6C6890", "#8E88AE"],
     swatches: ["#2E4F8E", "#9A90C2", "#F2A98E", "#FBD8A0"],
-    crown: { 1: CROWN_1, 2: CROWN_2 },
     dark: false,
   },
   mediodia: {
@@ -55,7 +48,6 @@ export const SCENES: Record<SceneName, SceneInfo> = {
     drop: "#E2E8F2",
     rainCloud: ["#687890", "#8A98AE"],
     swatches: ["#2C5A9C", "#86A6D8", "#BCC6DC", "#EAD6C2"],
-    crown: { 1: CROWN_1, 2: CROWN_2 },
     dark: false,
   },
   atardecer: {
@@ -67,7 +59,6 @@ export const SCENES: Record<SceneName, SceneInfo> = {
     drop: "#F2D2C4",
     rainCloud: ["#7A5C6C", "#9A7682"],
     swatches: ["#3A3060", "#C45E6C", "#F2874C", "#FDC066"],
-    crown: { 1: CROWN_1, 2: { ...CROWN_2, x: 504.5, h: 286 } },
     dark: false,
   },
   noche: {
@@ -79,7 +70,6 @@ export const SCENES: Record<SceneName, SceneInfo> = {
     drop: "#AEB6E0",
     rainCloud: ["#161A38", "#2A3058"],
     swatches: ["#060A1E", "#1E2C62", "#D8DEF6", "#FFD27A"],
-    crown: { 1: { ...CROWN_1, x: 636.5 }, 2: { ...CROWN_2, x: 504.5 } },
     dark: true,
   },
 };
@@ -106,8 +96,14 @@ export function treeStage(pomodoros: number): TreeStage {
   return 0;
 }
 
-export const sceneSrc = (scene: SceneName, stage: TreeStage, layer: "bg" | "copa" = "bg") =>
-  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/escena/${scene}-${stage}${layer === "copa" ? "-copa" : ""}.webp`;
+export const sceneSrc = (scene: SceneName, stage: TreeStage, layer: "bg" | "copa" | "pasto" | "nubes" = "bg") =>
+  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/escena/${scene}-${stage}${layer === "bg" ? "" : `-${layer}`}.webp`;
+
+type Rect = [number, number, number, number];
+/** Capas animadas de cada escena y etapa (recorte x0, y0, x1, y1 en el lienzo): copa, pasto del frente y nubes. */
+export function sceneLayer(scene: SceneName, stage: TreeStage): { copa?: Rect; pasto?: Rect; nubes?: Rect } {
+  return ((LAYERS as Record<string, { copa?: number[]; pasto?: number[]; nubes?: number[] }>)[`${scene}-${stage}`] ?? {}) as { copa?: Rect; pasto?: Rect; nubes?: Rect };
+}
 
 /** Curso del río (igual que en la ilustración): centro, y y medio ancho. */
 export function riverPoints(n = 64) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { CROWN_PIVOT, LANTERNS, SCENE_H, SCENE_W, SCENES, inRiver, riverPoints, sceneSrc, seeded, type TreeStage } from "@/lib/scene";
+import { CROWN_PIVOT, LANTERNS, SCENE_H, SCENE_W, SCENES, inRiver, riverPoints, sceneLayer, sceneSrc, seeded, type TreeStage } from "@/lib/scene";
 import type { SceneName } from "@/lib/types";
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -176,9 +176,9 @@ export function SceneBackdrop({ scene, stage, rain, className }: { scene: SceneN
       out.push(<g key="spl">{spl}</g>);
       // Gotas: cola tenue y cabeza brillante, en tres profundidades (lejos lentas, cerca rápidas).
       const layersDef: [string, number, number, number, number][] = [
-        ["sc-rainC", 90, 7, 0.45, 0.3],
-        ["sc-rainB", 100, 12, 0.65, 0.42],
-        ["sc-rainA", 70, 19, 0.85, 0.55],
+        ["sc-rainC", 120, 8, 0.55, 0.4],
+        ["sc-rainB", 130, 13, 0.75, 0.55],
+        ["sc-rainA", 90, 20, 1, 0.7],
       ];
       for (const [cls, n, L0, w, op] of layersDef) {
         const tails: string[] = [], heads: string[] = [];
@@ -214,8 +214,11 @@ export function SceneBackdrop({ scene, stage, rain, className }: { scene: SceneN
     return out;
   }, [info, night, rain, stage]);
 
-  const crown = stage > 0 ? info.crown[stage as 1 | 2] : null;
   const pivot = stage > 0 ? CROWN_PIVOT[stage as 1 | 2] : null;
+  const L = sceneLayer(scene, stage);
+  const img = (kind: "copa" | "pasto" | "nubes", box: [number, number, number, number]) => (
+    <image href={sceneSrc(scene, stage, kind)} x={box[0]} y={box[1]} width={box[2] - box[0]} height={box[3] - box[1]} preserveAspectRatio="none" />
+  );
 
   return (
     <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} preserveAspectRatio="xMaxYMid slice" className={className} aria-hidden>
@@ -234,9 +237,18 @@ export function SceneBackdrop({ scene, stage, rain, className }: { scene: SceneN
         </filter>
       </defs>
       <image href={sceneSrc(scene, stage)} width={SCENE_W} height={SCENE_H} preserveAspectRatio="none" />
-      {crown && pivot && (
+      {/* nubes que avanzan con el viento */}
+      {L.nubes && <g className="sc-clouds">{img("nubes", L.nubes)}</g>}
+      {/* copa del árbol meciéndose */}
+      {L.copa && pivot && (
         <g className="sc-sway" style={{ transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
-          <image href={sceneSrc(scene, stage, "copa")} x={crown.x} y={crown.y} width={crown.w} height={crown.h} preserveAspectRatio="none" />
+          {img("copa", L.copa)}
+        </g>
+      )}
+      {/* pasto del frente ondulando desde su base */}
+      {L.pasto && (
+        <g className="sc-grass" style={{ transformOrigin: `430px ${L.pasto[3]}px` }}>
+          {img("pasto", L.pasto)}
         </g>
       )}
       {layers}

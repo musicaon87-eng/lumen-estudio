@@ -137,9 +137,24 @@ html[data-scene="noche"][data-scene] {
   --quote-a: 30 36 76; --quote-b: 36 32 70; --quote-c: 44 36 60;
 }
 
+/* ---------- Inicio con la escena: tarjetas translúcidas sobre el cielo extendido ---------- */
+.scene-page .card, .scene-page .card-raised {
+  background: rgb(var(--surface) / 0.7);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  border-color: rgb(var(--line) / 0.6);
+}
+/* Texto de la cita legible sobre la imagen sin caja: un halo suave del color de fondo. */
+.scene-ink { text-shadow: 0 0 14px rgb(var(--surface) / 0.95), 0 0 3px rgb(var(--surface) / 0.9); }
+html.dark .scene-ink { text-shadow: 0 0 16px rgb(var(--ink) / 0.95), 0 0 4px rgb(var(--ink) / 0.9); }
+
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
-.sc-sway { transform-box: view-box; animation: sc-sway 7s ease-in-out infinite alternate; }
-@keyframes sc-sway { from { transform: rotate(-0.6deg); } to { transform: rotate(0.8deg); } }
+.sc-sway { transform-box: view-box; animation: sc-sway 6s ease-in-out infinite alternate; }
+@keyframes sc-sway { 0% { transform: rotate(-1.3deg); } 45% { transform: rotate(0.6deg); } 70% { transform: rotate(0.2deg); } 100% { transform: rotate(1.6deg); } }
+.sc-grass { transform-box: view-box; animation: sc-grass 4.2s ease-in-out infinite alternate; }
+@keyframes sc-grass { 0% { transform: skewX(-4deg); } 55% { transform: skewX(2deg); } 100% { transform: skewX(5deg); } }
+.sc-clouds { animation: sc-clouds 48s ease-in-out infinite alternate; }
+@keyframes sc-clouds { from { transform: translateX(-26px); } to { transform: translateX(34px); } }
 .sc-shim { animation: sc-shim 3.2s ease-in-out infinite alternate; }
 @keyframes sc-shim { from { opacity: 0.1; } to { opacity: 0.8; } }
 .sc-mote { animation: sc-mote 8s ease-in-out infinite; }
@@ -213,9 +228,19 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-sway, .sc-shim, .sc-mote, .sc-leaf, .sc-tw, .sc-ff, .sc-glow, .sc-drift, .sc-rainA, .sc-rainB, .sc-rainC, .sc-rip, .sc-spl {
-    animation: none !important;
-  }
+  /* La escena del inicio sigue viva pero más lenta y tranquila (sin movimientos bruscos). */
+  .sc-sway { animation-duration: 12s !important; }
+  .sc-grass { animation-duration: 8s !important; }
+  .sc-clouds { animation-duration: 90s !important; }
+  .sc-shim, .sc-tw, .sc-glow { animation-duration: 6s !important; }
+  .sc-mote, .sc-ff { animation-duration: 14s !important; }
+  .sc-leaf { animation-duration: 22s !important; }
+  .sc-drift { animation-duration: 160s !important; }
+  .sc-rainA { animation-duration: 1.5s !important; }
+  .sc-rainB { animation-duration: 2.1s !important; }
+  .sc-rainC { animation-duration: 3s !important; }
+  .sc-rip { animation-duration: 3.2s !important; }
+  .sc-spl { animation-duration: 2.2s !important; }
   *,
   *::before,
   *::after {
