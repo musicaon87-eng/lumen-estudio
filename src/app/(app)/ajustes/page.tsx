@@ -132,6 +132,10 @@ export default function Ajustes() {
           <Switch checked={!!s.rain} onChange={s.setRain} label="Lluvia" />
         </Row>
 
+        <Row title="Animaciones" desc="Viento, lluvia y la animación al entrar a cada página. Apágalas si te distraen o te marean.">
+          <Switch checked={s.animations !== false} onChange={s.setAnimations} label="Animaciones" />
+        </Row>
+
         {/* vista previa */}
         <div className="rounded-2xl border border-line bg-ink p-4">
           <p className="text-xs text-parchment-faint">Vista previa</p>

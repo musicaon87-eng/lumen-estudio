@@ -46,6 +46,8 @@ interface AppState {
   scene: SceneName;
   /** Lluvia opcional sobre la escena. */
   rain: boolean;
+  /** Animaciones de entrada y de la escena (no depende de «reducir movimiento» del sistema). */
+  animations: boolean;
   avatar: Avatar;
   soundsOn: boolean;
   ambient: { kind: AmbientKind; volume: number };
@@ -77,6 +79,7 @@ interface AppState {
   setTone: (t: ToneName) => void;
   setScene: (s: SceneName) => void;
   setRain: (r: boolean) => void;
+  setAnimations: (a: boolean) => void;
   setAvatar: (a: Avatar) => void;
   setUserName: (name: string) => void;
   setSoundsOn: (v: boolean) => void;
@@ -112,6 +115,7 @@ const initial = {
   tone: "calida" as ToneName,
   scene: "mediodia" as SceneName,
   rain: false,
+  animations: true,
   avatar: { kind: "animal", id: "zorro" } as Avatar,
   soundsOn: true,
   ambient: { kind: "off" as AmbientKind, volume: 0.5 },
@@ -181,6 +185,7 @@ export const useApp = create<AppState>()(
       setTone: (tone) => set({ tone }),
       setScene: (scene) => set({ scene }),
       setRain: (rain) => set({ rain }),
+      setAnimations: (animations) => set({ animations }),
       setAvatar: (avatar) => set({ avatar }),
       setUserName: (name) => set((s) => (s.user ? { user: { ...s.user, name } } : {})),
       setSoundsOn: (soundsOn) => set({ soundsOn }),

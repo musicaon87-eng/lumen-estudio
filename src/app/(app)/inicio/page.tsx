@@ -8,7 +8,7 @@ import { UserAvatar } from "@/components/profile/Avatar";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Calendar, type DayMarks } from "@/components/dashboard/Calendar";
-import { SceneHero, SceneSky, TreeCard } from "@/components/scene/SceneHero";
+import { SceneHero, TreeCard } from "@/components/scene/SceneHero";
 import { EntryLeaves, LEAF_LAND } from "@/components/scene/EntryLeaves";
 
 /** Las tarjetas entran con la ráfaga (desde la izquierda) justo cuando aterriza su hoja. */
@@ -324,7 +324,6 @@ export default function Dashboard() {
           </Card>
         </div>
       </motion.div>
-      <SceneSky />
       <EntryLeaves />
     </div>
   );

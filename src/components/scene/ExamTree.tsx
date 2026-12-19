@@ -1,0 +1,342 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronRight, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getSubject } from "@/lib/data/subjects";
+import { addDays, daysBetween, fromKey, toKey } from "@/lib/dates";
+import { seeded } from "@/lib/scene";
+import { useApp } from "@/lib/store";
+import type { Exam, SceneName } from "@/lib/types";
+
+/*
+ * Exámenes: el mismo árbol del mirador, solo y al centro, con un fondo sencillo de la escena elegida.
+ * Se mueve con el viento igual que en el inicio. Los exámenes cuelgan de sus ramas como cuadritos de
+ * calendario. Arriba a la izquierda, un taco de calendario: al entrar se arrancan los días hasta hoy y
+ * luego se pueden seguir arrancando hojas (o tocar un cuadrito) para ver otras fechas.
+ */
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const W = 624;
+const H = 432;
+const PIVOT = { x: 312, y: 250 };
+
+const PAL: Record<SceneName, { sky: [string, string, string]; far: string; far2: string; ground: [string, string]; light: { x: number; y: number; c: string; r: number }; moon?: boolean }> = {
+  amanecer: { sky: ["#8E90C8", "#F0B4A6", "#FBE0C6"], far: "#B7A3C6", far2: "#9C8FB8", ground: ["#93B27A", "#5E8A5A"], light: { x: 92, y: 176, c: "#FFD7A6", r: 150 } },
+  mediodia: { sky: ["#4C84C6", "#9DC3E8", "#E8F0F2"], far: "#B9C7DB", far2: "#97AECB", ground: ["#93BE72", "#5C8A4C"], light: { x: 506, y: 68, c: "#FFF7DA", r: 140 } },
+  atardecer: { sky: ["#5C5898", "#E58C78", "#F9C88E"], far: "#B67C88", far2: "#8C5E78", ground: ["#9E9C60", "#6A6844"], light: { x: 112, y: 196, c: "#FFB46E", r: 170 } },
+  noche: { sky: ["#0C1234", "#222C66", "#3A3F7C"], far: "#232A5A", far2: "#1A2048", ground: ["#24384A", "#16222E"], light: { x: 500, y: 72, c: "#E6EAFF", r: 120 }, moon: true },
+};
+
+/** Dónde cuelga cada examen: punto de la rama (x, y) y largo del hilo. */
+const HOOKS: [number, number, number][] = [
+  [168, 236, 22],
+  [462, 232, 22],
+  [404, 262, 44],
+  [212, 258, 50],
+  [128, 206, 16],
+  [500, 202, 14],
+  [262, 246, 70],
+  [356, 236, 66],
+];
+
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const WEEK = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+/** Hojas que se arrancan solas al entrar, hasta llegar a hoy. */
+const TORN = 7;
+const TEAR_GAP = 0.24;
+const CAL_DONE = 0.4 + TORN * TEAR_GAP + 0.4;
+
+function startOfDay(d: Date) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function Page({ d, exams, today }: { d: Date; exams: Exam[]; today: boolean }) {
+  const key = toKey(d);
+  const here = exams.filter((e) => e.date === key);
+  const label = here.length ? (getSubject(here[0].subjectId)?.name ?? here[0].title) : today ? "hoy" : WEEK[d.getDay()];
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-lg bg-[#FBF6EA] text-center shadow-[0_3px_8px_rgba(0,0,0,.25)]">
+      <div className={`py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-white ${here.length ? "bg-[#C8553D]" : today ? "bg-terra" : "bg-[#8E7A6A]"}`}>
+        {MONTHS[d.getMonth()]} {d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() : ""}
+      </div>
+      <div className="font-serif text-[2.4rem] leading-[1.15] text-[#3A3530]">{d.getDate()}</div>
+      <div className={`truncate px-1 text-[0.6rem] leading-tight ${here.length ? "font-semibold text-[#C8553D]" : "text-[#7A7065]"}`}>{label}</div>
+    </div>
+  );
+}
+
+export function ExamTree({ exams }: { exams: Exam[] }) {
+  const scene = (useApp((s) => s.scene) ?? "mediodia") as SceneName;
+  const anim = useApp((s) => s.animations) ?? true;
+  const p = PAL[scene];
+  const today = useMemo(() => startOfDay(new Date()), []);
+  const sorted = useMemo(() => [...exams].sort((a, b) => a.date.localeCompare(b.date)), [exams]);
+  const hung = sorted.slice(0, HOOKS.length);
+
+  // ---------------------------------------------------------- calendario
+  const [view, setView] = useState<Date>(() => (anim ? addDays(today, -TORN) : today));
+  const [falling, setFalling] = useState<{ id: number; d: Date; dir: number }[]>([]);
+  const ids = useRef(0);
+  const queue = useRef<number[]>([]);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  const tear = useCallback(() => {
+    const d = viewRef.current;
+    const id = ++ids.current;
+    setFalling((f) => [...f.slice(-10), { id, d, dir: id % 2 ? 1 : -1 }]);
+    const next = addDays(d, 1);
+    viewRef.current = next;
+    setView(next);
+  }, []);
+
+  const clearQueue = () => {
+    queue.current.forEach((t) => window.clearTimeout(t));
+    queue.current = [];
+  };
+
+  /** Arranca hojas una tras otra hasta llegar a `target`. */
+  const tearTo = useCallback(
+    (target: Date, delay = 0) => {
+      clearQueue();
+      let n = daysBetween(viewRef.current, target);
+      if (n <= 0) {
+        viewRef.current = target;
+        setView(target);
+        return;
+      }
+      if (n > 14) {
+        const jump = addDays(target, -14);
+        viewRef.current = jump;
+        setView(jump);
+        n = 14;
+      }
+      const gap = Math.min(TEAR_GAP * 1000, 1800 / n);
+      for (let i = 0; i < n; i++) queue.current.push(window.setTimeout(tear, delay + i * gap));
+    },
+    [tear],
+  );
+
+  useEffect(() => {
+    if (anim) tearTo(today, 400);
+    return clearQueue;
+    // solo al entrar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const viewKey = toKey(view);
+  const isToday = viewKey === toKey(today);
+  const onView = sorted.filter((e) => e.date === viewKey);
+  const nextAfter = sorted.find((e) => e.date >= viewKey);
+  const left = nextAfter ? daysBetween(view, fromKey(nextAfter.date)) : null;
+
+  // ---------------------------------------------------------- cielo sencillo
+  const deco = useMemo(() => {
+    const r = seeded(scene.length * 17);
+    const stars = p.moon ? Array.from({ length: 46 }, () => ({ x: r() * W, y: r() * 230, s: 0.6 + r() * 1.2, d: -r() * 4 })) : [];
+    const ff = p.moon ? Array.from({ length: 8 }, () => ({ x: 120 + r() * 380, y: 300 + r() * 110, d: -r() * 6 })) : [];
+    const blades = Array.from({ length: 70 }, (_, i) => ({ x: (i / 70) * W + r() * 8, h: 8 + r() * 14, lean: -3 + r() * 6 }));
+    return { stars, ff, blades };
+  }, [scene, p.moon]);
+
+  return (
+    <div className="card relative overflow-hidden !p-0">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="block h-[23rem] w-full sm:h-[27rem]" role="img" aria-label="Árbol con tus fechas de examen">
+        <defs>
+          <linearGradient id="et-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={p.sky[0]} />
+            <stop offset="0.6" stopColor={p.sky[1]} />
+            <stop offset="1" stopColor={p.sky[2]} />
+          </linearGradient>
+          <radialGradient id="et-light">
+            <stop offset="0" stopColor={p.light.c} stopOpacity="0.9" />
+            <stop offset="0.3" stopColor={p.light.c} stopOpacity="0.35" />
+            <stop offset="1" stopColor={p.light.c} stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="et-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={p.ground[0]} />
+            <stop offset="1" stopColor={p.ground[1]} />
+          </linearGradient>
+          <filter id="et-soft" x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+        </defs>
+        <rect width={W} height={H} fill="url(#et-sky)" />
+        <circle cx={p.light.x} cy={p.light.y} r={p.light.r} fill="url(#et-light)" />
+        {p.moon ? (
+          <g>
+            <circle cx={p.light.x} cy={p.light.y} r={17} fill="#F4F2E6" />
+            <circle cx={p.light.x - 5} cy={p.light.y - 3} r={3} fill="#DAD6C6" opacity={0.7} />
+            <circle cx={p.light.x + 6} cy={p.light.y + 5} r={2.2} fill="#DAD6C6" opacity={0.6} />
+          </g>
+        ) : (
+          <circle cx={p.light.x} cy={p.light.y} r={20} fill={p.light.c} opacity={0.95} />
+        )}
+        {deco.stars.map((s, i) => (
+          <circle key={i} className="sc-tw" cx={s.x} cy={s.y} r={s.s} fill="#fff" style={{ animationDelay: `${s.d}s` }} />
+        ))}
+        {/* nubes sencillas que derivan */}
+        <g className="sc-clouds" opacity={p.moon ? 0.35 : 0.85}>
+          {[
+            [110, 70, 70],
+            [430, 118, 54],
+            [560, 40, 40],
+          ].map(([x, y, s], i) => (
+            <g key={i} filter="url(#et-soft)" fill={p.moon ? "#6E74AE" : "#FFFFFF"}>
+              <ellipse cx={x} cy={y} rx={s} ry={s * 0.32} />
+              <ellipse cx={x - s * 0.3} cy={y - s * 0.16} rx={s * 0.42} ry={s * 0.3} />
+              <ellipse cx={x + s * 0.22} cy={y - s * 0.22} rx={s * 0.36} ry={s * 0.32} />
+            </g>
+          ))}
+        </g>
+        {/* montañas lejanas, muy suaves */}
+        <path d="M0 300 L60 250 L110 272 L170 222 L230 262 L300 236 L360 268 L430 214 L500 256 L560 230 L624 262 V340 H0 Z" fill={p.far} opacity={0.6} />
+        <path d="M0 330 L80 292 L150 316 L240 286 L330 318 L420 290 L520 314 L624 292 V360 H0 Z" fill={p.far2} opacity={0.55} />
+        {/* colina donde está el árbol */}
+        <path d="M0 404 Q160 372 312 384 Q470 372 624 400 V432 H0 Z" fill="url(#et-ground)" />
+
+        {/* el árbol del mirador: tronco quieto, copa con viento (ráfaga al entrar y vaivén) */}
+        <image href={`${BASE}/escena/arbol-${scene}-tronco.webp`} x={0} y={0} width={W} height={H} />
+        <g className={anim ? "sc-gust-crown" : undefined} style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
+          <g className="sc-sway" style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
+            <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={0} y={0} width={W} height={H} />
+            {hung.map((e, i) => {
+              const [x, y, len] = HOOKS[i];
+              const d = fromKey(e.date);
+              const near = i === 0;
+              const active = e.date === viewKey;
+              const s = getSubject(e.subjectId);
+              const days = daysBetween(today, d);
+              return (
+                <motion.g
+                  key={e.id}
+                  initial={anim ? { y: -90, opacity: 0 } : false}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: CAL_DONE + i * 0.16, type: "spring", stiffness: 140, damping: 9 }}
+                >
+                  <g className="ex-swing" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${-i * 0.7}s` }}>
+                    <line x1={x} y1={y} x2={x} y2={y + len} stroke="#6E4A34" strokeWidth={1.2} />
+                    <g
+                      role="button"
+                      tabIndex={0}
+                      className="cursor-pointer outline-none"
+                      onClick={() => tearTo(d)}
+                      onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && tearTo(d)}
+                      style={{ transformOrigin: `${x}px ${y + len + 20}px`, transform: active ? "scale(1.25)" : undefined, transition: "transform .3s" }}
+                    >
+                      <title>{`${s?.name ?? e.title} · ${d.getDate()} ${MONTHS[d.getMonth()]} · ${days === 0 ? "hoy" : `faltan ${days} días`}`}</title>
+                      <g transform={`translate(${x} ${y + len}) scale(1.4) translate(${-x} ${-(y + len)})`}>
+                      {active && <rect x={x - 24} y={y + len - 4} width={48} height={50} rx={9} fill={p.light.c} opacity={0.55} filter="url(#et-soft)" />}
+                      <rect x={x - 18} y={y + len} width={36} height={40} rx={5} fill="#FBF6EA" stroke="rgba(0,0,0,.25)" />
+                      <rect x={x - 18} y={y + len} width={36} height={11} rx={5} fill={near ? "#C8553D" : "#8E7A6A"} />
+                      <rect x={x - 18} y={y + len + 6} width={36} height={5} fill={near ? "#C8553D" : "#8E7A6A"} />
+                      <circle cx={x} cy={y + len + 2} r={1.6} fill="#6E4A34" />
+                      <text x={x} y={y + len + 9} textAnchor="middle" fontSize={6.5} fontWeight={700} fill="#fff" letterSpacing={0.5}>
+                        {MONTHS[d.getMonth()].toUpperCase()}
+                      </text>
+                      <text x={x} y={y + len + 28} textAnchor="middle" fontSize={15} fontWeight={700} fill="#3A3530" fontFamily="Georgia, serif">
+                        {d.getDate()}
+                      </text>
+                      <text x={x} y={y + len + 36.5} textAnchor="middle" fontSize={5.6} fill="#7A7065">
+                        {(s?.name ?? e.title).slice(0, 10)}
+                      </text>
+                      </g>
+                    </g>
+                  </g>
+                </motion.g>
+              );
+            })}
+          </g>
+        </g>
+
+        {/* pasto del frente con viento */}
+        <g className="sc-grass" style={{ transformOrigin: `312px ${H}px` }}>
+          {deco.blades.map((b, i) => (
+            <path key={i} d={`M${b.x} ${H} q${b.lean} ${-b.h / 2} ${b.lean * 1.6} ${-b.h}`} stroke={p.ground[1]} strokeWidth={1.6} fill="none" strokeLinecap="round" opacity={0.9} />
+          ))}
+        </g>
+        {deco.ff.map((f, i) => (
+          <circle key={i} className="sc-ff" cx={f.x} cy={f.y} r={2} fill="#FFF3A8" style={{ animationDelay: `${f.d}s`, filter: "drop-shadow(0 0 3px #FFE98A)" }} />
+        ))}
+        {sorted.length === 0 && (
+          <text x={W / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={p.moon ? "#C9CDEB" : "#3A4A3A"}>
+            Sin exámenes: el árbol descansa
+          </text>
+        )}
+      </svg>
+
+      {/* taco de calendario: arriba a la izquierda */}
+      <div className="absolute left-3 top-3 sm:left-4 sm:top-4">
+        <button
+          type="button"
+          onClick={() => {
+            clearQueue();
+            tear();
+          }}
+          className="group relative block h-[6.2rem] w-[5.4rem] text-left"
+          aria-label="Arrancar la hoja del calendario y ver el día siguiente"
+        >
+          <span className="absolute -top-1.5 left-0 right-0 z-30 flex justify-center gap-6">
+            <span className="h-3 w-1.5 rounded-full bg-[#6E5E52]" />
+            <span className="h-3 w-1.5 rounded-full bg-[#6E5E52]" />
+          </span>
+          <span className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-lg bg-[#E3DACA]" />
+          <span className="absolute inset-0 translate-x-[1.5px] translate-y-[1.5px] rounded-lg bg-[#EFE8DA]" />
+          {/* la hoja de abajo (día siguiente) y la de arriba (el día que se ve) */}
+          <Page d={addDays(view, 1)} exams={sorted} today={false} />
+          <div className="absolute inset-0 transition-transform group-hover:-rotate-2" style={{ transformOrigin: "50% 0%" }}>
+            <Page d={view} exams={sorted} today={isToday} />
+          </div>
+        </button>
+        <div className="mt-1.5 w-[5.4rem] text-center text-[0.62rem] leading-tight text-parchment">
+          <span className="scene-ink rounded bg-surface/50 px-1 py-0.5 backdrop-blur-sm">
+            {onView.length ? "¡Día de examen!" : left === null ? "Toca para pasar" : `${left} ${left === 1 ? "día" : "días"} para examen`}
+          </span>
+        </div>
+        {!isToday && (
+          <button
+            type="button"
+            onClick={() => tearTo(today)}
+            className="mt-1.5 inline-flex w-[5.4rem] items-center justify-center gap-1 rounded-full bg-surface/80 py-1 text-[0.65rem] text-parchment shadow backdrop-blur"
+          >
+            <RotateCcw size={11} /> {view < today ? "Ir a hoy" : "Volver a hoy"}
+          </button>
+        )}
+      </div>
+
+      {/* las hojas arrancadas caen hasta el pasto */}
+      <div className="pointer-events-none absolute left-3 top-3 h-[6.2rem] w-[5.4rem] sm:left-4 sm:top-4">
+        <AnimatePresence>
+          {falling.map((f) => (
+            <motion.div
+              key={f.id}
+              className="absolute inset-0"
+              style={{ transformOrigin: "50% 0%" }}
+              initial={{ y: 0, x: 0, rotate: 0, opacity: 1 }}
+              animate={{
+                y: [0, -6, 60, 160, 290],
+                x: [0, 0, f.dir * 28, f.dir * 6, f.dir * 46],
+                rotate: [0, -6, f.dir * 24, f.dir * -12, f.dir * 40],
+                opacity: [1, 1, 1, 1, 0],
+              }}
+              transition={{ duration: 1.25, times: [0, 0.1, 0.38, 0.7, 1], ease: "easeIn" }}
+              onAnimationComplete={() => setFalling((all) => all.filter((x) => x.id !== f.id))}
+            >
+              <Page d={f.d} exams={sorted} today={toKey(f.d) === toKey(today)} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+
+      {sorted.length > HOOKS.length && (
+        <p className="absolute bottom-2 right-3 rounded-full bg-surface/70 px-2 py-0.5 text-xs text-parchment-dim backdrop-blur">
+          +{sorted.length - HOOKS.length} más <ChevronRight className="inline" size={12} />
+        </p>
+      )}
+    </div>
+  );
+}

@@ -18,7 +18,7 @@ const ICONS: Record<SceneName, typeof Sun> = { amanecer: Sunrise, mediodia: Sun,
  * Cielo de la escena extendido detrás de toda la página de inicio, translúcido y difuminado:
  * el paisaje «continúa» bajo las tarjetas sin quitar legibilidad.
  */
-export function SceneSky() {
+export function SceneSky({ soft = false }: { soft?: boolean }) {
   const scene = useApp((s) => s.scene) ?? "mediodia";
   const rain = useApp((s) => s.rain) ?? false;
   const sw = SCENES[scene].swatches;
@@ -27,8 +27,8 @@ export function SceneSky() {
       <AnimatePresence initial={false}>
         <motion.div key={scene} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.4 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={sceneSrc(scene, 0)} alt="" className="absolute inset-x-0 top-0 h-[85vh] w-full scale-110 object-cover object-top opacity-60" style={{ filter: "blur(28px) saturate(1.15)", maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)" }} />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${sw[0]}55 0%, ${sw[1]}40 35%, ${sw[2]}26 70%, ${sw[1]}1a 100%)` }} />
+          {!soft && <img src={sceneSrc(scene, 0)} alt="" className="absolute inset-x-0 top-0 h-[85vh] w-full scale-110 object-cover object-top opacity-60" style={{ filter: "blur(28px) saturate(1.15)", maskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%)" }} />}
+          <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, ${sw[0]}${soft ? "3a" : "55"} 0%, ${sw[1]}40 35%, ${sw[2]}26 70%, ${sw[1]}1a 100%)` }} />
           {/* el cielo sigue hacia abajo: nubes y, de noche, estrellas */}
           <SkyDetails scene={scene} rain={rain} />
         </motion.div>

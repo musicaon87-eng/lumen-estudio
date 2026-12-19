@@ -11,6 +11,11 @@ export function ThemeSync() {
   const tone = useApp((s) => s.tone) ?? "calida";
   const scene = useApp((s) => s.scene) ?? "mediodia";
 
+  const animations = useApp((s) => s.animations) ?? true;
+  useEffect(() => {
+    document.documentElement.classList.toggle("no-anim", !animations);
+  }, [animations]);
+
   const prevScene = useRef<string | null>(null);
   useEffect(() => {
     const root = document.documentElement;
@@ -33,4 +38,4 @@ export function ThemeSync() {
 }
 
 /** Script en <head>: aplica el tema guardado antes del primer pintado (evita parpadeo). */
-export const themeInitScript = `(function(){try{var s=JSON.parse(localStorage.getItem('lumen')||'{}').state||{};var sc=s.scene||'mediodia';var r=document.documentElement;if(sc==='noche')r.classList.add('dark');r.dataset.scene=sc;r.dataset.accent=s.accentName||'verde';r.dataset.tone=s.tone||'calida';}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var s=JSON.parse(localStorage.getItem('lumen')||'{}').state||{};var sc=s.scene||'mediodia';var r=document.documentElement;if(sc==='noche')r.classList.add('dark');r.dataset.scene=sc;if(s.animations===false)r.classList.add('no-anim');r.dataset.accent=s.accentName||'verde';r.dataset.tone=s.tone||'calida';}catch(e){}})();`;

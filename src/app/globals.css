@@ -154,6 +154,17 @@ html.scene-switching *, html.scene-switching *::before, html.scene-switching *::
 }
 .sky-cloud { animation: sky-cloud 90s ease-in-out infinite alternate; will-change: transform; }
 @keyframes sky-cloud { from { transform: translateX(-4vw); } to { transform: translateX(16vw); } }
+/* estrella fugaz: cruza en diagonal y se apaga (cada ~10 s) */
+.sky-shoot { background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.95)); border-radius: 1px; opacity: 0; transform-origin: right center; animation: sky-shoot 10s ease-in infinite; }
+@keyframes sky-shoot { 0%, 88% { opacity: 0; transform: translate(0, 0) rotate(-24deg) scaleX(0.2); } 90% { opacity: 1; } 97% { opacity: 0.9; transform: translate(220px, 100px) rotate(-24deg) scaleX(1); } 100% { opacity: 0; transform: translate(260px, 118px) rotate(-24deg) scaleX(0.6); } }
+/* bandada que cruza el cielo despacio, aleteando */
+.sky-bird { animation: sky-bird 46s linear infinite; }
+@keyframes sky-bird { from { transform: translateX(-12vw); } to { transform: translateX(112vw) translateY(-30px); } }
+.sky-wing { animation: sky-wing 0.9s ease-in-out infinite alternate; }
+@keyframes sky-wing { from { transform: scaleY(1); } to { transform: scaleY(-0.4); } }
+/* llovizna tenue sobre el cielo de la página */
+.sky-rain { background-image: repeating-linear-gradient(104deg, rgba(200,215,235,0) 0 22px, rgba(200,215,235,0.22) 22px 23px, rgba(200,215,235,0) 23px 46px); background-size: 120px 160px; opacity: 0.6; animation: sky-rain 0.9s linear infinite; }
+@keyframes sky-rain { from { background-position: 0 0; } to { background-position: -40px 160px; } }
 
 /* ---------- Ráfaga de viento al entrar al inicio (una sola vez, ~2,4 s) ---------- */
 .sc-gust-crown { transform-box: view-box; animation: sc-gust-crown 2.4s ease-in-out 0.2s 1 both; }
@@ -166,6 +177,8 @@ html.scene-switching *, html.scene-switching *::before, html.scene-switching *::
 @keyframes sc-streak { 0% { stroke-dashoffset: 160; opacity: 0; } 20% { opacity: 1; } 100% { stroke-dashoffset: -900; opacity: 0; } }
 
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
+.ex-swing { transform-box: view-box; animation: ex-swing 3.4s ease-in-out infinite alternate; }
+@keyframes ex-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 .sc-sway { transform-box: view-box; animation: sc-sway 6s ease-in-out infinite alternate; }
 @keyframes sc-sway { 0% { transform: rotate(-1.3deg); } 45% { transform: rotate(0.6deg); } 70% { transform: rotate(0.2deg); } 100% { transform: rotate(1.6deg); } }
 .sc-grass { transform-box: view-box; animation: sc-grass 4.2s ease-in-out infinite alternate; }
@@ -244,25 +257,12 @@ input[type="range"] {
   accent-color: rgb(var(--accent));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  /* La escena del inicio sigue viva pero más lenta y tranquila (sin movimientos bruscos). */
-  .sc-sway { animation-duration: 12s !important; }
-  .sc-grass { animation-duration: 8s !important; }
-  .sc-clouds { animation-duration: 90s !important; }
-  .sc-shim, .sc-tw, .sc-glow { animation-duration: 6s !important; }
-  .sc-mote, .sc-ff { animation-duration: 14s !important; }
-  .sc-leaf { animation-duration: 22s !important; }
-  .sc-drift { animation-duration: 160s !important; }
-  .sc-rainA { animation-duration: 1.5s !important; }
-  .sc-rainB { animation-duration: 2.1s !important; }
-  .sc-rainC { animation-duration: 3s !important; }
-  .sc-rip { animation-duration: 3.2s !important; }
-  .sc-spl { animation-duration: 2.2s !important; }
-  .sky-cloud { animation-duration: 180s !important; }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Las animaciones se controlan desde Ajustes (no desde «reducir movimiento» del sistema, que muchos
+   equipos traen activado sin saberlo y hacía que no se viera ninguna animación). */
+html.no-anim *,
+html.no-anim *::before,
+html.no-anim *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }

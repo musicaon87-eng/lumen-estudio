@@ -2,24 +2,23 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { getSubject } from "@/lib/data/subjects";
-import { addDays, daysBetween, fromKey } from "@/lib/dates";
 import { seeded } from "@/lib/scene";
 import { useApp } from "@/lib/store";
-import type { Exam, SceneName } from "@/lib/types";
+import type { SceneName } from "@/lib/types";
 
 /* Animaciones de entrada de cada página. Ninguna dura más de 5 s y todas se saltan con movimiento reducido. */
 
-function useOnce(ms: number) {
-  const [on, setOn] = useState(true);
+export function useOnce(ms: number) {
+  const anim = useApp((s) => s.animations) ?? true;
+  const [on, setOn] = useState(anim);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!anim) {
       setOn(false);
       return;
     }
     const t = window.setTimeout(() => setOn(false), ms);
     return () => window.clearTimeout(t);
-  }, [ms]);
+  }, [ms, anim]);
   return on;
 }
 
@@ -29,7 +28,7 @@ const useScene = () => (useApp((s) => s.scene) ?? "mediodia") as SceneName;
 
 /** Una semilla cae en la maceta del temporizador (mismo sistema de coordenadas que <Plant>: 100×110). */
 export function SeedDrop({ size = 84 }: { size?: number }) {
-  const on = useOnce(2200);
+  const on = useOnce(2600);
   return (
     <AnimatePresence>
       {on && (
@@ -43,8 +42,8 @@ export function SeedDrop({ size = 84 }: { size?: number }) {
           aria-hidden
         >
           <motion.g
-            initial={{ y: -150, x: 14, rotate: -40, opacity: 0 }}
-            animate={{ y: [-150, -60, 0, -5, 0], x: [14, -6, 0, 0, 0], rotate: [-40, 60, 160, 170, 180], opacity: [0, 1, 1, 1, 1] }}
+            initial={{ y: -170, x: 14, rotate: -40, opacity: 0 }}
+            animate={{ y: [-170, -70, 0, -6, 0], x: [14, -6, 0, 0, 0], rotate: [-40, 60, 160, 170, 180], opacity: [0, 1, 1, 1, 1] }}
             transition={{ duration: 1.1, times: [0, 0.45, 0.82, 0.9, 1], ease: "easeIn" }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           >
@@ -64,6 +63,24 @@ export function SeedDrop({ size = 84 }: { size?: number }) {
               transition={{ delay: 0.92, duration: 0.6, ease: "easeOut" }}
             />
           ))}
+          {/* estela de brillos mientras cae */}
+          {[0, 1, 2, 3].map((k) => (
+            <motion.circle
+              key={`t${k}`}
+              cx={50 + (k % 2 ? 3 : -3)}
+              r={1.6}
+              fill="#FFE9A0"
+              initial={{ cy: -80, opacity: 0 }}
+              animate={{ cy: [-80 + k * 30, -40 + k * 30], opacity: [0, 0.9, 0] }}
+              transition={{ delay: 0.15 + k * 0.17, duration: 0.5 }}
+            />
+          ))}
+          {/* brote que asoma de la maceta */}
+          <motion.g initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 1.15, 1], opacity: [0, 1, 1] }} transition={{ delay: 1.15, duration: 0.6 }} style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}>
+            <path d="M50 74 V60" stroke="#5E8A4E" strokeWidth={2.2} strokeLinecap="round" />
+            <ellipse cx={44} cy={59} rx={6} ry={3} fill="#7FB86A" transform="rotate(-25 44 59)" />
+            <ellipse cx={56} cy={57} rx={6} ry={3} fill="#8FC872" transform="rotate(25 56 57)" />
+          </motion.g>
           {/* brillo: el árbol va a crecer */}
           <motion.circle
             cx={50}
@@ -205,51 +222,175 @@ export function WoodDoors() {
   );
 }
 
-const SHELF: Record<SceneName, { wood: string; books: string[]; op: number }> = {
-  amanecer: { wood: "#9A6E4E", books: ["#C97F6A", "#D9A55E", "#7FA08A", "#8C7FB0", "#E0C38E", "#6F8FAF"], op: 0.32 },
-  mediodia: { wood: "#9C7350", books: ["#5F8FB8", "#C9A54E", "#7FA86F", "#C97F6A", "#E3D3A8", "#8C6FA0"], op: 0.3 },
-  atardecer: { wood: "#8A5A38", books: ["#C9703E", "#E0A35E", "#8A4E5E", "#A6B86D", "#D9C08E", "#6F7FA0"], op: 0.34 },
-  noche: { wood: "#3E3442", books: ["#4E5E8E", "#7A6AA6", "#3E6A70", "#9A8A5E", "#5E4E7A", "#6E86A6"], op: 0.42 },
+const SHELF: Record<SceneName, { wood: string; woodDark: string; back: string; books: string[]; band: string; op: number; night?: boolean }> = {
+  amanecer: { wood: "#A47654", woodDark: "#6E4A36", back: "#4E3A36", books: ["#C97F6A", "#D9A55E", "#7FA08A", "#8C7FB0", "#E0C38E", "#6F8FAF", "#B85F5F"], band: "#E8C77A", op: 0.5 },
+  mediodia: { wood: "#A87C56", woodDark: "#6C4A32", back: "#4A3A30", books: ["#5F8FB8", "#C9A54E", "#7FA86F", "#C97F6A", "#E3D3A8", "#8C6FA0", "#3E6E6A"], band: "#F0D488", op: 0.48 },
+  atardecer: { wood: "#94603C", woodDark: "#5E3822", back: "#40281E", books: ["#C9703E", "#E0A35E", "#8A4E5E", "#A6B86D", "#D9C08E", "#6F7FA0", "#B0503E"], band: "#F2C070", op: 0.52 },
+  noche: { wood: "#4E3E50", woodDark: "#2C2234", back: "#1A1626", books: ["#4E5E8E", "#7A6AA6", "#3E6A70", "#9A8A5E", "#5E4E7A", "#6E86A6", "#8A5A6A"], band: "#D8C27A", op: 0.6, night: true },
 };
+
+type Item =
+  | { k: "book"; x: number; y: number; w: number; h: number; c: string; tilt: number; bands: number; label: boolean }
+  | { k: "stack"; x: number; y: number; books: { w: number; h: number; c: string; dx: number }[] }
+  | { k: "plant" | "globe" | "candle" | "clock"; x: number; y: number };
+
+const SW = 190; // ancho del mueble
+const ROW = 150; // alto de cada repisa
+const ROWS = 7;
+
+function buildShelf(seed: number, books: string[]) {
+  const rnd = seeded(seed);
+  const items: Item[] = [];
+  for (let r = 0; r < ROWS; r++) {
+    const base = r * ROW + ROW - 14; // tope de la tabla
+    let x = 16;
+    let deco = rnd() < 0.55 ? 1 + Math.floor(rnd() * 4) : -1; // posición de un adorno en la repisa
+    let n = 0;
+    while (x < SW - 26) {
+      n++;
+      if (n === deco) {
+        const kind = (["plant", "globe", "candle", "clock"] as const)[Math.floor(rnd() * 4)];
+        items.push({ k: kind, x: x + 14, y: base });
+        x += 32;
+        deco = -1;
+        continue;
+      }
+      if (rnd() < 0.1) {
+        // pila de libros acostados
+        const st = Array.from({ length: 2 + Math.floor(rnd() * 3) }, () => ({ w: 30 + rnd() * 14, h: 7 + rnd() * 4, c: books[Math.floor(rnd() * books.length)], dx: (rnd() - 0.5) * 6 }));
+        items.push({ k: "stack", x, y: base, books: st });
+        x += 48;
+        continue;
+      }
+      const bw = 10 + rnd() * 13;
+      const bh = 70 + rnd() * 52;
+      const tilt = rnd() < 0.07 ? 9 + rnd() * 6 : 0;
+      items.push({ k: "book", x, y: base, w: bw, h: bh, c: books[Math.floor(rnd() * books.length)], tilt, bands: rnd() < 0.6 ? 2 : rnd() < 0.5 ? 1 : 0, label: rnd() < 0.45 });
+      x += bw + 1 + (tilt ? 9 : 0);
+    }
+  }
+  return items;
+}
 
 function ShelfStrip({ side, scene }: { side: "l" | "r"; scene: SceneName }) {
   const c = SHELF[scene];
-  const rows = 7;
-  const rowH = 120;
-  const W = 150;
-  const books = useMemo(() => {
-    const rnd = seeded(side === "l" ? 11 : 29);
-    const out: { x: number; y: number; w: number; h: number; c: string; tilt: number }[] = [];
-    for (let r = 0; r < rows; r++) {
-      let x = 8;
-      while (x < W - 14) {
-        const bw = 9 + rnd() * 12;
-        const bh = 62 + rnd() * 38;
-        const tilt = rnd() < 0.08 ? (rnd() < 0.5 ? -8 : 8) : 0;
-        out.push({ x, y: r * rowH + (rowH - 12) - bh, w: bw, h: bh, c: c.books[Math.floor(rnd() * c.books.length)], tilt });
-        x += bw + 1.5 + (rnd() < 0.12 ? 10 : 0);
-      }
-    }
-    return out;
-  }, [side, c.books]);
+  const items = useMemo(() => buildShelf(side === "l" ? 11 : 29, c.books), [side, c.books]);
+  const id = `sh-${side}`;
   return (
-    <svg
-      viewBox={`0 0 ${W} ${rows * rowH}`}
-      preserveAspectRatio="xMidYMin slice"
-      className="h-full w-full"
-      style={{ transform: side === "r" ? "scaleX(-1)" : undefined }}
-    >
-      {books.map((b, i) => (
-        <g key={i} transform={b.tilt ? `rotate(${b.tilt} ${b.x + b.w / 2} ${b.y + b.h})` : undefined}>
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={1.5} fill={b.c} />
-          <rect x={b.x + 1.5} y={b.y + 8} width={b.w - 3} height={2} fill="#fff" opacity={0.35} />
-          <rect x={b.x + 1.5} y={b.y + b.h - 12} width={b.w - 3} height={2} fill="#000" opacity={0.18} />
+    <svg viewBox={`0 0 ${SW} ${ROWS * ROW}`} preserveAspectRatio="xMidYMin slice" className="h-full w-full" style={{ transform: side === "r" ? "scaleX(-1)" : undefined }}>
+      <defs>
+        <linearGradient id={`${id}-back`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={c.back} />
+          <stop offset="1" stopColor={c.woodDark} />
+        </linearGradient>
+        <linearGradient id={`${id}-spine`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
+          <stop offset="0.25" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="0.7" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.32" />
+        </linearGradient>
+        <linearGradient id={`${id}-under`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id={`${id}-glow`}>
+          <stop offset="0" stopColor="#FFD27A" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#FFB24E" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${id}-sun`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFF6DA" stopOpacity="0.28" />
+          <stop offset="0.5" stopColor="#FFF6DA" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* fondo del mueble con tablones */}
+      <rect width={SW} height={ROWS * ROW} fill={`url(#${id}-back)`} />
+      {[40, 90, 140].map((x) => (
+        <line key={x} x1={x} y1={0} x2={x} y2={ROWS * ROW} stroke="#000" strokeOpacity={0.18} />
+      ))}
+      {Array.from({ length: ROWS }, (_, r) => (
+        <rect key={`u${r}`} x={0} y={r * ROW} width={SW} height={16} fill={`url(#${id}-under)`} />
+      ))}
+      {items.map((it, i) => {
+        if (it.k === "book") {
+          const top = it.y - it.h;
+          return (
+            <g key={i} transform={it.tilt ? `rotate(${it.tilt} ${it.x + it.w} ${it.y})` : undefined}>
+              <rect x={it.x} y={top} width={it.w} height={it.h} rx={1.6} fill={it.c} />
+              <rect x={it.x} y={top} width={it.w} height={it.h} rx={1.6} fill={`url(#${id}-spine)`} />
+              {it.bands >= 1 && <rect x={it.x} y={top + 9} width={it.w} height={2.4} fill={c.band} opacity={0.8} />}
+              {it.bands >= 2 && <rect x={it.x} y={it.y - 13} width={it.w} height={2.4} fill={c.band} opacity={0.8} />}
+              {it.label && <rect x={it.x + it.w * 0.2} y={top + it.h * 0.34} width={it.w * 0.6} height={it.h * 0.2} rx={1} fill="#F6EEDC" opacity={0.75} />}
+              {it.label && <rect x={it.x + it.w * 0.32} y={top + it.h * 0.4} width={it.w * 0.36} height={1.2} fill="#5E4E3E" opacity={0.6} />}
+            </g>
+          );
+        }
+        if (it.k === "stack") {
+          let y = it.y;
+          return (
+            <g key={i}>
+              {it.books.map((b, k) => {
+                y -= b.h;
+                return (
+                  <g key={k}>
+                    <rect x={it.x + b.dx} y={y} width={b.w} height={b.h} rx={1.5} fill={b.c} />
+                    <rect x={it.x + b.dx} y={y} width={b.w} height={1.6} fill="#fff" opacity={0.25} />
+                    <rect x={it.x + b.dx + b.w - 4} y={y} width={4} height={b.h} fill="#F3EAD6" opacity={0.6} />
+                  </g>
+                );
+              })}
+            </g>
+          );
+        }
+        const { x, y } = it;
+        if (it.k === "plant")
+          return (
+            <g key={i}>
+              <path d={`M${x - 9} ${y - 18} H${x + 9} L${x + 7} ${y} H${x - 7} Z`} fill="#B86F52" />
+              {[-28, -10, 10, 30].map((a, k) => (
+                <ellipse key={k} cx={x + a * 0.35} cy={y - 30 - (k % 2) * 6} rx={4} ry={11} fill={c.night ? "#3E6A5A" : "#6FA06A"} transform={`rotate(${a} ${x} ${y - 18})`} />
+              ))}
+            </g>
+          );
+        if (it.k === "globe")
+          return (
+            <g key={i}>
+              <rect x={x - 7} y={y - 4} width={14} height={4} fill={c.woodDark} />
+              <path d={`M${x} ${y - 4} V${y - 12}`} stroke={c.woodDark} strokeWidth={2} />
+              <circle cx={x} cy={y - 26} r={14} fill={c.night ? "#4E6A9A" : "#6FA0C8"} />
+              <path d={`M${x - 8} ${y - 32} q6 -4 10 2 q-2 6 -8 6 z M${x + 2} ${y - 20} q6 -2 8 4 q-6 2 -8 -4z`} fill={c.night ? "#5E8A6A" : "#8CBE7A"} />
+              <path d={`M${x - 16} ${y - 26} a16 16 0 0 1 32 0`} fill="none" stroke={c.band} strokeWidth={1.5} />
+            </g>
+          );
+        if (it.k === "candle")
+          return (
+            <g key={i}>
+              {c.night && <circle cx={x} cy={y - 26} r={30} fill={`url(#${id}-glow)`} className="sc-glow" />}
+              <rect x={x - 4} y={y - 18} width={8} height={18} rx={1.5} fill="#F2E6CC" />
+              <path d={`M${x} ${y - 28} q4 5 0 9 q-4 -4 0 -9z`} fill="#FFC85A" />
+              <rect x={x - 9} y={y - 2} width={18} height={2.5} rx={1} fill={c.band} />
+            </g>
+          );
+        return (
+          <g key={i}>
+            <rect x={x - 9} y={y - 24} width={18} height={24} rx={3} fill={c.woodDark} />
+            <circle cx={x} cy={y - 14} r={6.5} fill="#F6EEDC" />
+            <path d={`M${x} ${y - 14} V${y - 18.5} M${x} ${y - 14} H${x + 3.5}`} stroke="#3A3530" strokeWidth={1} />
+          </g>
+        );
+      })}
+      {/* tablas: canto claro arriba y cara frontal */}
+      {Array.from({ length: ROWS }, (_, r) => (
+        <g key={`b${r}`}>
+          <rect x={0} y={r * ROW + ROW - 14} width={SW} height={14} fill={c.wood} />
+          <rect x={0} y={r * ROW + ROW - 14} width={SW} height={2} fill="#fff" opacity={0.25} />
+          <rect x={0} y={r * ROW + ROW - 2} width={SW} height={2} fill="#000" opacity={0.25} />
         </g>
       ))}
-      {Array.from({ length: rows }, (_, r) => (
-        <rect key={r} x={0} y={r * rowH + rowH - 12} width={W} height={10} fill={c.wood} />
-      ))}
-      <rect x={W - 8} y={0} width={8} height={rows * rowH} fill={c.wood} />
+      {/* costado del mueble del lado del contenido */}
+      <rect x={SW - 12} y={0} width={12} height={ROWS * ROW} fill={c.wood} />
+      <rect x={SW - 12} y={0} width={2} height={ROWS * ROW} fill="#fff" opacity={0.2} />
+      {/* luz: de día entra por una ventana; de noche manda la vela */}
+      {!c.night && <rect width={SW} height={ROWS * ROW} fill={`url(#${id}-sun)`} />}
     </svg>
   );
 }
@@ -259,197 +400,34 @@ export function ShelfEdges() {
   const scene = useScene();
   const op = SHELF[scene].op;
   const mask = (dir: string) => ({
-    opacity: op,
-    WebkitMaskImage: `linear-gradient(${dir}, #000 35%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent)`,
+    WebkitMaskImage: `linear-gradient(${dir}, #000 55%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent)`,
     WebkitMaskComposite: "source-in",
-    maskImage: `linear-gradient(${dir}, #000 35%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent)`,
+    maskImage: `linear-gradient(${dir}, #000 55%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 86%, transparent)`,
     maskComposite: "intersect",
   });
+  const strip = (side: "l" | "r") => (
+    <motion.div
+      key={scene + side}
+      className={`absolute inset-y-0 ${side === "l" ? "left-0" : "right-0"} w-[14vw] min-w-[48px] max-w-[220px]`}
+      style={mask(side === "l" ? "to right" : "to left")}
+      initial={{ opacity: 0, x: side === "l" ? -40 : 40 }}
+      animate={{ opacity: op, x: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ delay: 1.1, duration: 1 }}
+    >
+      <ShelfStrip side={side} scene={scene} />
+    </motion.div>
+  );
   return (
     <div className="pointer-events-none fixed inset-0 -z-[1]" aria-hidden>
       <AnimatePresence>
-        <motion.div
-          key={scene + "l"}
-          className="absolute inset-y-0 left-0 w-[11vw] min-w-[44px] max-w-[170px] transition-opacity duration-1000"
-          style={mask("to right")}
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: op, x: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ delay: 1.2, duration: 1 }}
-        >
-          <ShelfStrip side="l" scene={scene} />
-        </motion.div>
-        <motion.div
-          key={scene + "r"}
-          className="absolute inset-y-0 right-0 w-[11vw] min-w-[44px] max-w-[170px]"
-          style={mask("to left")}
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: op, x: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ delay: 1.2, duration: 1 }}
-        >
-          <ShelfStrip side="r" scene={scene} />
-        </motion.div>
+        {strip("l")}
+        {strip("r")}
       </AnimatePresence>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ Exámenes: calendario y árbol */
-
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const WEEK = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const TORN = 7;
-const TEAR_GAP = 0.26;
-/** Cuándo termina de caer la última hoja (s). */
-export const CAL_DONE = 0.35 + TORN * TEAR_GAP + 0.3;
-
-function CalPage({ d, today }: { d: Date; today?: boolean }) {
-  return (
-    <div className="absolute inset-0 overflow-hidden rounded-xl bg-[#FBF6EA] text-center shadow-md">
-      <div className={`py-1 text-[0.7rem] font-semibold uppercase tracking-wider text-white ${today ? "bg-terra" : "bg-[#B76A5A]"}`}>{MONTHS[d.getMonth()]}</div>
-      <div className="font-serif text-5xl leading-[1.1] text-[#3A3530]">{d.getDate()}</div>
-      <div className="text-[0.7rem] text-[#7A7065]">{today ? "hoy" : WEEK[d.getDay()]}</div>
-    </div>
-  );
-}
-
-/** Taco de calendario: las hojas de días pasados se arrancan y caen hasta llegar a hoy. */
-function TearCalendar() {
-  const on = useOnce(CAL_DONE * 1000 + 900);
-  const today = new Date();
-  const torn = Array.from({ length: TORN }, (_, i) => addDays(today, -(TORN - i)));
-  return (
-    <div className="relative h-[7.5rem] w-[6.5rem] shrink-0">
-      {/* anillas */}
-      <div className="absolute -top-1.5 left-0 right-0 z-30 flex justify-center gap-6">
-        <span className="h-3 w-1.5 rounded-full bg-parchment-faint" />
-        <span className="h-3 w-1.5 rounded-full bg-parchment-faint" />
-      </div>
-      <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-xl bg-[#E9E1CF]" />
-      <CalPage d={today} today />
-      {on &&
-        torn.map((d, i) => (
-          <motion.div
-            key={i}
-            className="absolute inset-0"
-            style={{ zIndex: 20 - i, transformOrigin: "50% 0%" }}
-            initial={{ y: 0, rotate: 0, opacity: 1 }}
-            animate={{ y: [0, -4, 220], x: [0, 0, (i % 2 ? 1 : -1) * (40 + i * 6)], rotate: [0, -4, (i % 2 ? 1 : -1) * 38], opacity: [1, 1, 0] }}
-            transition={{ delay: 0.35 + i * TEAR_GAP, duration: 0.85, times: [0, 0.15, 1], ease: "easeIn" }}
-          >
-            <CalPage d={d} />
-          </motion.div>
-        ))}
-    </div>
-  );
-}
-
-const LEAF_SPOTS = [
-  [150, 60], [98, 82], [202, 84], [62, 118], [238, 116], [126, 122], [176, 124], [150, 96], [92, 150], [210, 150],
-];
-const DECO = Array.from({ length: 34 }, (_, i) => {
-  const r = seeded(7 + i);
-  const ang = r() * Math.PI * 2;
-  const d = Math.sqrt(r());
-  return [150 + Math.cos(ang) * d * 112, 104 + Math.sin(ang) * d * 68, r() * 180] as const;
-});
-const TREE_LEAF: Record<SceneName, [string, string]> = {
-  amanecer: ["#8FB86C", "#E0A878"],
-  mediodia: ["#7FA86F", "#C9A54E"],
-  atardecer: ["#C98A4E", "#E0B46E"],
-  noche: ["#5E8A8E", "#C9B07A"],
-};
-
-/** Árbol cuyas hojas son los días de examen (la más cercana, resaltada). */
-function ExamTree({ exams }: { exams: Exam[] }) {
-  const scene = useScene();
-  const [leaf, near] = TREE_LEAF[scene];
-  const list = [...exams].sort((a, b) => a.date.localeCompare(b.date)).slice(0, LEAF_SPOTS.length);
-  return (
-    <svg viewBox="0 0 300 220" className="h-auto w-full max-w-[22rem]" role="img" aria-label="Árbol con los días de examen">
-      <ellipse cx={150} cy={206} rx={90} ry={8} fill="rgb(var(--parchment-faint))" opacity={0.25} />
-      <path d="M144 208 C146 170 140 150 150 118 C156 150 154 172 158 208 Z" fill="#7A5236" />
-      <path d="M150 150 C130 132 112 120 96 110 M152 140 C172 124 190 112 206 104 M150 124 C146 104 150 86 150 70" stroke="#7A5236" strokeWidth={5} fill="none" strokeLinecap="round" />
-      <ellipse cx={150} cy={104} rx={116} ry={74} fill={leaf} opacity={0.22} />
-      {DECO.map(([x, y, r], i) => (
-        <motion.ellipse
-          key={i}
-          cx={x}
-          cy={y}
-          rx={7}
-          ry={4}
-          fill={leaf}
-          opacity={0.55}
-          transform={`rotate(${r} ${x} ${y})`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.55 }}
-          transition={{ delay: 0.2 + i * 0.03, duration: 0.5 }}
-        />
-      ))}
-      {list.length === 0 && (
-        <text x={150} y={108} textAnchor="middle" fontSize={12} fill="rgb(var(--parchment-dim))">
-          Sin exámenes: el árbol descansa
-        </text>
-      )}
-      {list.map((e, i) => {
-        const [x, y] = LEAF_SPOTS[i];
-        const d = fromKey(e.date);
-        const left = daysBetween(new Date(), d);
-        const s = getSubject(e.subjectId);
-        const first = i === 0;
-        return (
-          <motion.g
-            key={e.id}
-            initial={{ opacity: 0, scale: 0.2, y: -14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ delay: CAL_DONE + 0.15 + i * 0.14, type: "spring", stiffness: 260, damping: 14 }}
-            style={{ transformOrigin: `${x}px ${y}px` }}
-          >
-            <title>{`${s?.name ?? e.title} · ${d.getDate()} ${MONTHS[d.getMonth()]} · ${left === 0 ? "hoy" : `faltan ${left} días`}`}</title>
-            <path
-              d={`M${x} ${y - 27} C${x + 30} ${y - 17} ${x + 28} ${y + 17} ${x} ${y + 25} C${x - 28} ${y + 17} ${x - 30} ${y - 17} ${x} ${y - 27} Z`}
-              fill={first ? near : leaf}
-              stroke="rgba(0,0,0,.18)"
-            />
-            <path d={`M${x} ${y - 25} L${x} ${y - 13} M${x} ${y + 14} L${x} ${y + 23}`} stroke="rgba(255,255,255,.35)" strokeWidth={1} />
-            <text x={x} y={y + 1} textAnchor="middle" fontSize={15} fontWeight={700} fill="#2E2A26">
-              {d.getDate()}
-            </text>
-            <text x={x} y={y + 12} textAnchor="middle" fontSize={8} fill="#2E2A26" opacity={0.8}>
-              {MONTHS[d.getMonth()]}
-            </text>
-          </motion.g>
-        );
-      })}
-    </svg>
-  );
-}
-
-/** Tarjeta de entrada de Exámenes: calendario que llega a hoy y árbol con los días de examen. */
-export function ExamCalendarTree({ exams }: { exams: Exam[] }) {
-  const sorted = [...exams].sort((a, b) => a.date.localeCompare(b.date));
-  const next = sorted[0];
-  const left = next ? daysBetween(new Date(), fromKey(next.date)) : null;
-  return (
-    <div className="card flex flex-row items-center gap-3 p-4 sm:gap-4 sm:p-5">
-      <div className="flex flex-col items-center gap-2">
-        <TearCalendar />
-        <motion.p
-          className="text-center text-xs text-parchment-dim"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: CAL_DONE }}
-        >
-          {next ? (left === 0 ? "¡Hoy hay examen!" : `Próximo en ${left} ${left === 1 ? "día" : "días"}`) : "Calendario libre"}
-        </motion.p>
-      </div>
-      <div className="flex min-w-0 flex-1 justify-center">
-        <ExamTree exams={exams} />
-      </div>
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------------ Mesa de dibujo */
 

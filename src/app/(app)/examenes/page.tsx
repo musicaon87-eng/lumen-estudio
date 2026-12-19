@@ -1,6 +1,6 @@
 "use client";
 
-import { ExamCalendarTree } from "@/components/scene/EntryAnims";
+import { ExamTree } from "@/components/scene/ExamTree";
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
@@ -143,7 +143,7 @@ export default function Examenes() {
           )
         }
       />
-      <ExamCalendarTree exams={upcoming} />
+      <ExamTree exams={upcoming} />
       {adding && <ExamForm onDone={() => setAdding(false)} />}
       {upcoming.length === 0 && !adding && (
         <div className="card p-8 text-center">
