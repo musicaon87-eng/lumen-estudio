@@ -9,6 +9,14 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Calendar, type DayMarks } from "@/components/dashboard/Calendar";
 import { SceneHero, SceneSky, TreeCard } from "@/components/scene/SceneHero";
+import { EntryLeaves, LEAF_LAND } from "@/components/scene/EntryLeaves";
+
+/** Las tarjetas entran con la ráfaga (desde la izquierda) justo cuando aterriza su hoja. */
+const landing = (i: number) => ({
+  initial: { opacity: 0, x: -36, y: 10, rotate: -1.5 },
+  animate: { opacity: 1, x: 0, y: 0, rotate: 0 },
+  transition: { duration: 0.7, delay: LEAF_LAND[i], ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+});
 import { SubjectIcon } from "@/components/SubjectIcon";
 import { ProgressRing, fadeUp } from "@/components/ui";
 import { getSubject } from "@/lib/data/subjects";
@@ -143,10 +151,12 @@ export default function Dashboard() {
       )}
 
       {/* El árbol de la escena crece con tus pomodoros */}
-      <TreeCard />
+      <motion.div {...landing(0)}>
+        <TreeCard />
+      </motion.div>
 
       {/* Avance por materia */}
-      <section>
+      <motion.section {...landing(1)}>
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="font-serif text-xl">Tu avance</h2>
           <Link href="/materias" className="text-sm text-accent-deep">
@@ -179,9 +189,9 @@ export default function Dashboard() {
             );
           })}
         </div>
-      </section>
+      </motion.section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <motion.div {...landing(2)} className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
         {/* Calendario */}
         <Card title="Calendario" icon={<CalendarClock size={20} />}>
           <Calendar marks={marks} selected={selected} onSelect={setSelected} />
@@ -313,8 +323,9 @@ export default function Dashboard() {
             </div>
           </Card>
         </div>
-      </div>
+      </motion.div>
       <SceneSky />
+      <EntryLeaves />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { ShelfEdges, WoodDoors } from "@/components/scene/EntryAnims";
+
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, ExternalLink, FileText, Library, Search, Trash2, Upload, X } from "lucide-react";
@@ -114,6 +116,8 @@ export default function Biblioteca() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <ShelfEdges />
+      <WoodDoors />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-parchment-dim">Tus libros y apuntes en PDF, ordenados por materia</p>

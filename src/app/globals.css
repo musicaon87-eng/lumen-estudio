@@ -155,6 +155,16 @@ html.scene-switching *, html.scene-switching *::before, html.scene-switching *::
 .sky-cloud { animation: sky-cloud 90s ease-in-out infinite alternate; will-change: transform; }
 @keyframes sky-cloud { from { transform: translateX(-4vw); } to { transform: translateX(16vw); } }
 
+/* ---------- Ráfaga de viento al entrar al inicio (una sola vez, ~2,4 s) ---------- */
+.sc-gust-crown { transform-box: view-box; animation: sc-gust-crown 2.4s ease-in-out 0.2s 1 both; }
+@keyframes sc-gust-crown { 0% { transform: rotate(0); } 35% { transform: rotate(4.5deg); } 60% { transform: rotate(-1.5deg); } 80% { transform: rotate(1deg); } 100% { transform: rotate(0); } }
+.sc-gust-grass { transform-box: view-box; animation: sc-gust-grass 2.2s ease-in-out 0.1s 1 both; }
+@keyframes sc-gust-grass { 0% { transform: skewX(0); } 30% { transform: skewX(14deg); } 55% { transform: skewX(-4deg); } 78% { transform: skewX(4deg); } 100% { transform: skewX(0); } }
+.sc-gust-clouds { animation: sc-gust-clouds 2.6s ease-out 1 both; }
+@keyframes sc-gust-clouds { 0% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
+.sc-streak { stroke-dasharray: 160 900; stroke-dashoffset: 160; opacity: 0; animation: sc-streak 1.5s ease-in-out 1 both; }
+@keyframes sc-streak { 0% { stroke-dashoffset: 160; opacity: 0; } 20% { opacity: 1; } 100% { stroke-dashoffset: -900; opacity: 0; } }
+
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
 .sc-sway { transform-box: view-box; animation: sc-sway 6s ease-in-out infinite alternate; }
 @keyframes sc-sway { 0% { transform: rotate(-1.3deg); } 45% { transform: rotate(0.6deg); } 70% { transform: rotate(0.2deg); } 100% { transform: rotate(1.6deg); } }

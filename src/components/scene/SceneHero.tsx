@@ -121,13 +121,19 @@ export function SceneHero() {
 
   const [q, setQ] = useState<Quote | null>(null);
   const [imgOk, setImgOk] = useState(true);
-  useEffect(() => setQ(quoteOfTheDay()), []);
+  // Ráfaga de viento al entrar (dura menos de 3 s).
+  const [gust, setGust] = useState(true);
+  useEffect(() => {
+    setQ(quoteOfTheDay());
+    const t = window.setTimeout(() => setGust(false), 3000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <section className="relative -mx-5 -mt-6 h-[33rem] overflow-hidden md:mx-0 md:-mt-4 md:h-[31rem] md:rounded-t-[2rem]">
       {/* escena, difuminada hacia abajo */}
       <div className="absolute inset-x-0 top-0 h-[25rem] md:h-full" style={{ maskImage: "linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,0.55) 76%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,0.55) 76%, transparent 100%)" }}>
-        <SceneCrossfade scene={scene} stage={stage} rain={rain} className="h-full w-full" />
+        <SceneCrossfade scene={scene} stage={stage} rain={rain} gust={gust} className="h-full w-full" />
       </div>
 
       {/* retrato del autor: encima, pero dejando ver el paisaje */}

@@ -35,6 +35,7 @@ import { downloadPNG, downloadSVG } from "@/lib/mesa/export";
 import { loadSheet, newId, saveSheet } from "@/lib/mesa/storage";
 import { SHEET, STYLE_INFO, type LineStyle, type MEl, type Pt, type Shape, type Tool } from "@/lib/mesa/types";
 import { Replay } from "./Replay";
+import { MesaArrival } from "@/components/scene/EntryAnims";
 import { Sheet } from "@/components/Sheet";
 import { REAL_FOR_EXERCISE, RealPieceCard } from "@/components/real/RealPieces";
 import { useApp } from "@/lib/store";
@@ -522,6 +523,7 @@ export function Mesa() {
 
         {/* Hoja (lámina) */}
         <div className="relative overflow-hidden rounded-2xl bg-[#CFC6B6] p-1.5 shadow-soft dark:bg-[#3A3530]">
+          <MesaArrival />
           <div ref={scrollRef} className="no-scrollbar max-h-[64dvh] overflow-auto rounded-lg">
             <svg
               ref={svgRef}

@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { SeedDrop } from "@/components/scene/EntryAnims";
 import { motion } from "framer-motion";
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { Confetti, playChime } from "@/components/Celebrate";
@@ -122,7 +123,12 @@ export function PomodoroTimer() {
           />
         </svg>
         <div className="flex flex-col items-center text-center">
-          {usePomodoro ? <Plant growth={phase === "focus" ? progress : 1} resting={phase === "rest"} size={84} /> : null}
+          {usePomodoro ? (
+            <div className="relative">
+              <Plant growth={phase === "focus" ? progress : 1} resting={phase === "rest"} size={84} />
+              <SeedDrop size={84} />
+            </div>
+          ) : null}
           <p className="font-sans text-5xl font-light tabular-nums tracking-tight text-parchment">
             {mm}:{ss}
           </p>

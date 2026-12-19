@@ -35,7 +35,7 @@ function preload(scene: SceneName, stage: TreeStage) {
  * barre de arriba hacia abajo y la escena nueva aparece encima de la anterior.
  * Con la lluvia, la nueva capa aparece suavemente sobre la escena.
  */
-export function SceneCrossfade({ scene, stage, rain, className }: { scene: SceneName; stage: TreeStage; rain: boolean; className?: string }) {
+export function SceneCrossfade({ scene, stage, rain, className, gust }: { scene: SceneName; stage: TreeStage; rain: boolean; className?: string; gust?: boolean }) {
   const target: View = { scene, stage, rain };
   const [shown, setShown] = useState<View>(target);
   const [prev, setPrev] = useState<View | null>(null);
@@ -86,7 +86,7 @@ export function SceneCrossfade({ scene, stage, rain, className }: { scene: Scene
           transition={{ duration: sceneChanged ? 2.2 : 1.4, ease: [0.4, 0, 0.2, 1], delay: sceneChanged ? 0.35 : 0 }}
           onAnimationComplete={() => setPrev(null)}
         >
-          <SceneBackdrop scene={shown.scene} stage={shown.stage} rain={shown.rain} className="h-full w-full" />
+          <SceneBackdrop scene={shown.scene} stage={shown.stage} rain={shown.rain} gust={gust} className="h-full w-full" />
         </motion.div>
       </AnimatePresence>
 

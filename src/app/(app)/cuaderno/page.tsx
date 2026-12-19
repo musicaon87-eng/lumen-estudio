@@ -1,5 +1,7 @@
 "use client";
 
+import { PageTurn } from "@/components/scene/EntryAnims";
+
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookMarked, CalendarDays, Clock, GraduationCap, Layers, Pin, Plus, StickyNote, Star } from "lucide-react";
@@ -189,6 +191,7 @@ export default function Cuaderno() {
 
   return (
     <div>
+      <PageTurn />
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-parchment-dim">Tus notas, recordatorios y reflexiones</p>

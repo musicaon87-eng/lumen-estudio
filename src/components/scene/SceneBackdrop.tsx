@@ -11,7 +11,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
  * y detalles vivos muy suaves (brillo del lago, polen, hojas, luciérnagas, estrellas, faroles y lluvia).
  * Todo en un SVG que recorta como `object-fit: cover`, anclado a la derecha para que el árbol siempre se vea.
  */
-export function SceneBackdrop({ scene, stage, rain, className }: { scene: SceneName; stage: TreeStage; rain: boolean; className?: string }) {
+export function SceneBackdrop({ scene, stage, rain, className, gust }: { scene: SceneName; stage: TreeStage; rain: boolean; className?: string; gust?: boolean }) {
   const info = SCENES[scene];
   const night = info.dark;
 
@@ -238,20 +238,41 @@ export function SceneBackdrop({ scene, stage, rain, className }: { scene: SceneN
       </defs>
       <image href={sceneSrc(scene, stage)} width={SCENE_W} height={SCENE_H} preserveAspectRatio="none" />
       {/* nubes que avanzan con el viento */}
-      {L.nubes && <g className="sc-clouds">{img("nubes", L.nubes)}</g>}
+      {L.nubes && (
+        <g className={gust ? "sc-gust-clouds" : undefined}>
+          <g className="sc-clouds">{img("nubes", L.nubes)}</g>
+        </g>
+      )}
       {/* copa del árbol meciéndose */}
       {L.copa && pivot && (
-        <g className="sc-sway" style={{ transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
-          {img("copa", L.copa)}
+        <g className={gust ? "sc-gust-crown" : undefined} style={{ transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
+          <g className="sc-sway" style={{ transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
+            {img("copa", L.copa)}
+          </g>
         </g>
       )}
       {/* pasto del frente ondulando desde su base */}
       {L.pasto && (
-        <g className="sc-grass" style={{ transformOrigin: `430px ${L.pasto[3]}px` }}>
-          {img("pasto", L.pasto)}
+        <g className={gust ? "sc-gust-grass" : undefined} style={{ transformOrigin: `430px ${L.pasto[3]}px` }}>
+          <g className="sc-grass" style={{ transformOrigin: `430px ${L.pasto[3]}px` }}>
+            {img("pasto", L.pasto)}
+          </g>
         </g>
       )}
       {layers}
+      {/* ráfaga de viento al entrar: líneas que cruzan de izquierda a derecha */}
+      {gust && (
+        <g fill="none" stroke="#FFFFFF" strokeLinecap="round" opacity={info.dark ? 0.35 : 0.6}>
+          {[
+            "M-40 120 q120 -24 240 0 t240 0 t240 -6",
+            "M-80 210 q140 -20 280 4 t280 -6 t260 4",
+            "M-60 300 q120 -16 240 2 t260 -4 t240 2",
+            "M-40 370 q110 -14 220 0 t240 -2 t260 4",
+          ].map((d, i) => (
+            <path key={i} d={d} strokeWidth={i % 2 ? 1.6 : 2.4} className="sc-streak" style={{ animationDelay: `${0.15 + i * 0.22}s` }} />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
