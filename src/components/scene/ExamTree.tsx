@@ -41,6 +41,17 @@ const HOOKS: [number, number][] = [
   [232, 176],
 ];
 
+/** Hojas que se desprenden de la copa: posición, retraso y duración de la caída. */
+const LEAVES = [
+  { x: 180, y: 150, d: 0.4, t: 8.6 },
+  { x: 420, y: 120, d: 2.1, t: 9.8 },
+  { x: 300, y: 92, d: 3.6, t: 8.2 },
+  { x: 500, y: 180, d: 5.0, t: 10.4 },
+  { x: 120, y: 200, d: 6.3, t: 9.1 },
+  { x: 360, y: 150, d: 7.4, t: 8.9 },
+  { x: 240, y: 120, d: 1.2, t: 11.2 },
+];
+
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const WEEK = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
@@ -278,17 +289,11 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
         </g>
 
         {/* el árbol del mirador: tronco quieto, copa con viento (ráfaga al entrar y vaivén) */}
-        {/* el tronco cede apenas desde la base */}
-        <g className="tree-trunk" style={{ transformOrigin: `${PIVOT.x}px ${H}px` }}>
-          <image href={`${BASE}/escena/arbol-${scene}-tronco.webp`} x={0} y={0} width={W} height={H} />
-        </g>
-        {/* la copa se dobla (no gira rígida): ráfagas irregulares; la parte alta tiembla un poco más */}
-        <g className={anim ? "sc-gust-crown" : undefined} style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
-          <g className="tree-bend" style={{ transformOrigin: `${PIVOT.x}px ${PIVOT.y}px` }}>
+        {/* el árbol queda quieto; solo se le van cayendo hojas */}
+        <image href={`${BASE}/escena/arbol-${scene}-tronco.webp`} x={0} y={0} width={W} height={H} />
+        <g>
+          <g>
             <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={0} y={0} width={W} height={H} />
-            <g className="tree-flutter" mask="url(#et-top)" style={{ transformOrigin: `${PIVOT.x}px 170px` }}>
-              <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={0} y={0} width={W} height={H} />
-            </g>
             {hung.map((e, i) => {
               const [x, y] = HOOKS[i];
               const len = 0;
@@ -304,7 +309,20 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: CAL_DONE + i * 0.16, type: "spring", stiffness: 140, damping: 9 }}
                 >
-                  <g className="ex-swing" style={{ transformOrigin: `${x}px ${y - 6}px`, animationDelay: `${-i * 0.9}s`, animationDuration: `${2.6 + (i % 3) * 0.5}s` }}>
+                  {/* mientras más cerca la fecha, más se inclina y tambalea, como si fuera a caerse */}
+                  <g
+                    className="ex-hang"
+                    style={
+                      {
+                        transformOrigin: `${x + (i % 2 ? 18 : -18) * 1.4 * Math.min(1, Math.max(0, (14 - days) / 14))}px ${y}px`,
+                        animationDelay: `${-i * 0.9}s`,
+                        "--tilt": `${(i % 2 ? -1 : 1) * 24 * Math.pow(Math.min(1, Math.max(0, (21 - days) / 21)), 1.4)}deg`,
+                        "--amp": `${1 + 5 * Math.min(1, Math.max(0, (14 - days) / 14))}deg`,
+                        "--drop": `${days <= 2 ? 6 : days <= 5 ? 2 : 0}px`,
+                        animationDuration: `${days <= 3 ? 0.9 : days <= 7 ? 1.6 : 3}s`,
+                      } as React.CSSProperties
+                    }
+                  >
                     <g
                       role="button"
                       tabIndex={0}
@@ -337,9 +355,9 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
           </g>
         </g>
 
-        {[0, 1, 2, 3].map((k) => (
-          <g key={`fl${k}`} className="tree-leaf" style={{ animationDelay: `${k * 2.3 + 0.5}s`, transformOrigin: `${[180, 420, 300, 500][k]}px ${[150, 120, 90, 180][k]}px` }}>
-            <ellipse cx={[180, 420, 300, 500][k]} cy={[150, 120, 90, 180][k]} rx={3.6} ry={1.6} fill={k % 2 ? p.leaf : p.leaf2} />
+        {LEAVES.map((l, k) => (
+          <g key={`fl${k}`} className="tree-leaf" style={{ animationDelay: `${l.d}s`, animationDuration: `${l.t}s`, transformOrigin: `${l.x}px ${l.y}px` }}>
+            <path d={`M${l.x - 4} ${l.y} Q${l.x} ${l.y - 3} ${l.x + 4} ${l.y} Q${l.x} ${l.y + 3} ${l.x - 4} ${l.y} Z`} fill={k % 3 ? p.leaf : p.leaf2} />
           </g>
         ))}
         {/* pasto del frente con viento: dos capas que se mecen a destiempo, con flores */}

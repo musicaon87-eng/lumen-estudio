@@ -179,7 +179,10 @@ html.scene-switching *, html.scene-switching *::before, html.scene-switching *::
 /* ---------- Animaciones suaves de la escena (viento, agua, lluvia) ---------- */
 .ex-swing { transform-box: view-box; animation: ex-swing 3.4s ease-in-out infinite alternate; }
 @keyframes ex-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(4deg); } }
-/* árbol de Exámenes: se dobla como un árbol de verdad, con ráfagas irregulares */
+/* fechas del árbol: inclinadas y tambaleando según lo cerca que estén */
+.ex-hang { transform-box: view-box; animation: ex-hang 3s ease-in-out infinite alternate; }
+@keyframes ex-hang { from { transform: translateY(var(--drop, 0px)) rotate(calc(var(--tilt, 0deg) - var(--amp, 1deg))); } to { transform: translateY(var(--drop, 0px)) rotate(calc(var(--tilt, 0deg) + var(--amp, 1deg))); } }
+/* árbol de Exámenes (ya no se usa el balanceo; se conservan las hojas que caen) */
 .tree-bend { transform-box: view-box; animation: tree-bend 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
 @keyframes tree-bend {
   0%, 100% { transform: skewX(-0.5deg) rotate(-0.2deg); }
@@ -283,4 +286,34 @@ html.no-anim *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+/* Hoja de cuaderno: papel rayado con margen rojo y perforaciones (la misma de la animación de entrada) */
+.notebook-paper {
+  --margin: 38px;
+  position: relative;
+  background-color: #fbf7ec;
+  background-image:
+    radial-gradient(circle at 14px 17px, rgba(60, 50, 40, 0.18) 0 4.5px, transparent 5.5px),
+    linear-gradient(90deg, transparent 0 var(--margin), rgba(214, 120, 108, 0.55) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
+    repeating-linear-gradient(transparent 0 33px, rgba(120, 150, 190, 0.32) 33px 34px);
+  background-size: 28px 68px, auto, auto;
+  background-repeat: repeat-y, no-repeat, repeat;
+  box-shadow: 0 14px 34px rgba(40, 30, 20, 0.14), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  color: #2f2a25;
+}
+@media (min-width: 768px) {
+  .notebook-paper { --margin: 58px; background-image:
+    radial-gradient(circle at 22px 17px, rgba(60, 50, 40, 0.18) 0 5px, transparent 6px),
+    linear-gradient(90deg, transparent 0 var(--margin), rgba(214, 120, 108, 0.55) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
+    repeating-linear-gradient(transparent 0 33px, rgba(120, 150, 190, 0.32) 33px 34px); }
+}
+html.dark .notebook-paper {
+  background-color: #1c2146;
+  background-image:
+    radial-gradient(circle at 14px 17px, rgba(0, 0, 0, 0.35) 0 4.5px, transparent 5.5px),
+    linear-gradient(90deg, transparent 0 var(--margin), rgba(232, 120, 120, 0.38) var(--margin) calc(var(--margin) + 1.5px), transparent calc(var(--margin) + 1.5px)),
+    repeating-linear-gradient(transparent 0 33px, rgba(140, 160, 230, 0.16) 33px 34px);
+  color: inherit;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
 }

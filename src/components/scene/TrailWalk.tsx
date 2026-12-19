@@ -526,6 +526,48 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
         g.fill();
         g.stroke();
       }
+      // textura cercana: briznas de pasto y piedritas en el camino, ancladas al mundo (no parpadean)
+      if (z0 - camZ < 16 && z1 > z0) {
+        const rowStep = 0.32;
+        for (let zr = Math.ceil(z0 / rowStep) * rowStep; zr < z1; zr += rowStep) {
+          const seed = Math.floor(zr / rowStep);
+          const hash = (k: number) => {
+            const v = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453;
+            return v - Math.floor(v);
+          };
+          const a = W0.E(zr) / W0.eTop;
+          const blade = css(lerp(biome(W0.E(zr), false), [0, 0, 0], 0.22));
+          const bladeLit = css(lerp(biome(W0.E(zr), false), [255, 255, 255], 0.18));
+          if (a < 0.86) {
+            g.lineWidth = 1;
+            for (let k = 0; k < 12; k++) {
+              const side = hash(k) < 0.5 ? -1 : 1;
+              const u = side * (ROAD + 0.5 + hash(k + 40) * 6);
+              const q = proj(zr, u);
+              const hh = Math.max(2, q.s * 0.09);
+              if (q.x < -10 || q.x > w + 10) continue;
+              g.strokeStyle = k % 3 ? blade : bladeLit;
+              g.beginPath();
+              g.moveTo(q.x, q.y);
+              g.lineTo(q.x - hh * 0.25, q.y - hh);
+              g.moveTo(q.x, q.y);
+              g.lineTo(q.x + hh * 0.3, q.y - hh * 0.85);
+              g.stroke();
+            }
+          }
+          if (z0 - camZ < 11) {
+            for (let k = 0; k < 3; k++) {
+              const u = (hash(k + 80) * 2 - 1) * (ROAD - 0.15);
+              const q = proj(zr, u);
+              const rr = Math.max(0.8, q.s * 0.025 * (0.6 + hash(k + 90)));
+              g.fillStyle = css(lerp(rgbOf(P.road), hash(k + 70) < 0.5 ? [0, 0, 0] : [255, 255, 255], 0.18));
+              g.beginPath();
+              g.ellipse(q.x, q.y, rr, rr * 0.5, 0, 0, 7);
+              g.fill();
+            }
+          }
+        }
+      }
       // cosas que están en esta franja
       while (di < deco.length && deco[di].z >= z0) {
         drawDeco(g, deco[di], camZ, proj, P2, fogAt, fogRGB, P, w, W0);
@@ -586,7 +628,7 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
     if (se) {
       const sz = W0.zEnd - 0.5;
       const dz = sz - camZ;
-      if (dz > 1.5 && dz < 40) {
+      if (dz > 1.5 && dz < 40 && hereRef.current !== stopCount - 1) {
         const t = proj(sz, 0, 5.4);
         se.style.visibility = "visible";
         se.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${Math.min(1.3, Math.max(0.35, (t.s * 2.4) / 240)).toFixed(3)})`;
@@ -661,7 +703,7 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
       const to = top + (Math.max(0, Math.min(stopCount - 1, stop)) / (stopCount - 1)) * span;
       cancelAnimationFrame(walking.current);
       const dist = Math.abs(to - from) / Math.max(1, span / (stopCount - 1));
-      const dur = Math.min(3200, Math.max(1400, 900 + dist * 900));
+      const dur = Math.min(4300, Math.max(1900, 1200 + dist * 1200));
       const t0 = performance.now();
       const tick = (now: number) => {
         const t = Math.min(1, (now - t0) / dur);
@@ -725,11 +767,13 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
     );
 
   const total = subjects.reduce((a, s) => a + subjectProgress(s, topics), 0) / n;
+  const seenTotal = subjects.reduce((a, s) => a + seenCount(s, topics), 0);
+  const topicsTotal = subjects.reduce((a, s) => a + s.topics.length, 0);
 
   return (
     <div ref={wrap} className="relative ml-[calc(50%-50vw)] w-screen" style={{ height: `calc(${(stopCount - 1) * 80}vh + 100dvh)` }}>
       <div ref={stage} className="sticky top-0 h-[calc(100dvh-4.5rem)] overflow-hidden md:top-14 md:h-[calc(100dvh-3.5rem)]">
-        <canvas ref={canvas} className="absolute inset-0 block" aria-hidden />
+        <canvas ref={canvas} className="absolute inset-0 block cursor-pointer" aria-hidden onClick={() => here < stopCount - 1 && goTo(here + 1)} />
         {rain && <div className="sky-rain pointer-events-none absolute inset-0" />}
 
         {/* carteles: la tarjeta de cada materia, como antes; su posición la pone el dibujo */}
@@ -767,6 +811,42 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
           );
         })}
 
+        {here === stopCount - 1 && (
+          <motion.div
+            className="absolute inset-x-4 bottom-16 z-[1050] mx-auto max-w-sm rounded-3xl bg-surface p-5 text-center shadow-2xl md:bottom-auto md:left-6 md:right-auto md:top-14 md:mx-0 md:w-[22rem]"
+            initial={{ opacity: 0, y: -20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 0.3, type: "spring", stiffness: 140, damping: 16 }}
+          >
+            <Flag className="mx-auto text-terra" size={26} />
+            <p className="mt-1 font-serif text-2xl">¡Llegaste a la cima!</p>
+            <p className="mt-0.5 text-sm text-parchment-dim">Así va tu semestre</p>
+            <div className="mx-auto mt-3 w-fit">
+              <ProgressRing value={total} color="rgb(var(--terra))">
+                {pct(total)}
+              </ProgressRing>
+            </div>
+            <p className="mt-2 text-sm">
+              <span className="font-semibold">{seenTotal}</span> de {topicsTotal} temas vistos
+            </p>
+            <div className="mt-3 space-y-1.5 text-left">
+              {subjects.map((s) => {
+                const p = subjectProgress(s, topics);
+                return (
+                  <Link key={s.id} href={`/materias/${s.id}`} className="block rounded-lg px-2 py-1 hover:bg-parchment/5">
+                    <span className="flex items-center justify-between text-xs">
+                      <span>{s.name}</span>
+                      <span className="tabular-nums text-parchment-dim">{pct(p)}</span>
+                    </span>
+                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-parchment/10">
+                      <span className="block h-full rounded-full" style={{ width: pct(p), background: s.accent }} />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
         <div ref={summitEl} className="pointer-events-none absolute left-0 top-0" style={{ transformOrigin: "50% 100%", visibility: "hidden" }}>
           <div className="flex w-[240px] flex-col items-center rounded-2xl bg-surface/90 px-4 py-3 text-center shadow-2xl">
             <Flag className="text-terra" size={22} />
@@ -800,7 +880,7 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
         </div>
         <div className="absolute bottom-4 left-1/2 z-[1100] flex -translate-x-1/2 items-center gap-2">
           {here > 0 && (
-            <button type="button" onClick={() => goTo(here - 1)} className="rounded-full bg-surface/85 px-3 py-2 text-xs text-parchment-dim shadow hover:text-parchment">
+            <button type="button" onClick={() => goTo(here - 1)} className="whitespace-nowrap rounded-full bg-surface/85 px-3 py-2 text-xs text-parchment-dim shadow hover:text-parchment">
               ← Volver
             </button>
           )}
@@ -808,11 +888,11 @@ export function TrailWalk({ subjects }: { subjects: Subject[] }) {
             <motion.button
               type="button"
               onClick={() => goTo(here + 1)}
-              className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-ink shadow-lg"
+              className="flex max-w-[15rem] items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-4 py-2 text-sm font-semibold text-ink shadow-lg"
               animate={here === 0 ? { y: [0, -4, 0] } : undefined}
               transition={{ repeat: Infinity, duration: 1.6 }}
             >
-              {here === 0 ? "Comenzar a subir" : here === stopCount - 2 ? "Subir a la cima" : `Seguir a ${subjects[here]?.name ?? "la siguiente"}`}
+              <span className="truncate">{here === 0 ? "Comenzar a subir" : here === stopCount - 2 ? "Subir a la cima" : `Seguir a ${subjects[here]?.name ?? "la siguiente"}`}</span>
               <ChevronDown size={16} className="-rotate-180" />
             </motion.button>
           )}
@@ -856,12 +936,27 @@ function drawDeco(g: CanvasRenderingContext2D, d: Deco, camZ: number, proj: Proj
         const y0 = y - H * (0.12 + t * 0.2);
         const ww = Wd * (1 - t * 0.19);
         const top = y0 - H * 0.36;
-        // lado en sombra
+        // lado en sombra, con el borde dentado de las ramas cuando está cerca
         g.fillStyle = C(P.pine);
         g.beginPath();
         g.moveTo(x, top);
-        g.lineTo(x + ww / 2, y0);
+        if (dz < 70) {
+          const teeth = 4;
+          for (let q = 1; q <= teeth; q++) {
+            const f1 = q / teeth;
+            g.lineTo(x + (ww / 2) * f1 * 0.82, top + (y0 - top) * f1 - H * 0.012);
+            g.lineTo(x + (ww / 2) * f1, top + (y0 - top) * f1 + H * 0.018);
+          }
+        } else g.lineTo(x + ww / 2, y0);
         g.quadraticCurveTo(x, y0 + H * 0.05, x - ww / 2, y0);
+        if (dz < 70) {
+          const teeth = 4;
+          for (let q = teeth - 1; q >= 1; q--) {
+            const f1 = q / teeth;
+            g.lineTo(x - (ww / 2) * f1, top + (y0 - top) * f1 + H * 0.018);
+            g.lineTo(x - (ww / 2) * f1 * 0.82, top + (y0 - top) * f1 - H * 0.012);
+          }
+        }
         g.closePath();
         g.fill();
         // lado iluminado

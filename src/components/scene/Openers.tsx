@@ -169,17 +169,19 @@ const OAK_DARK = "#20120A";
 const OAK_LIGHT = "#5A3A26";
 const BRASS = "linear-gradient(135deg, #F3DC97 0%, #C9A044 35%, #8A6420 60%, #E8C873 85%, #9C7428 100%)";
 
-/** Veta fina de roble: ruido estirado a lo largo, oscuro y sutil. */
-function OakGrain({ id, seed }: { id: string; seed: number }) {
+/** Roble oscuro barnizado: textura real de veta (cada pieza la toma desde otro punto, como tablas distintas). */
+function OakGrain({ seed }: { id?: string; seed: number }) {
   return (
-    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 200 600" preserveAspectRatio="none" aria-hidden>
-      <filter id={id} x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.09 0.0035" numOctaves="4" seed={seed} />
-        <feColorMatrix values="0 0 0 0 0.05  0 0 0 0 0.025  0 0 0 0 0.01  1.9 0 0 0 -0.78" />
-      </filter>
-      <rect width="200" height="600" fill={OAK_BASE} />
-      <rect width="200" height="600" filter={`url(#${id})`} />
-    </svg>
+    <div
+      className="absolute inset-0"
+      aria-hidden
+      style={{
+        backgroundColor: OAK_BASE,
+        backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.18), transparent 18%, transparent 82%, rgba(0,0,0,.22)), url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/texturas/roble.webp)`,
+        backgroundSize: "100% 100%, 260px auto",
+        backgroundPosition: `0 0, ${(seed * 37) % 260}px ${(seed * 91) % 700}px`,
+      }}
+    />
   );
 }
 

@@ -183,7 +183,7 @@ function prosodyParts(text: string, keywords: string[]): Part[] {
   return out;
 }
 
-/** Lee el texto frase por frase con entonación viva de profe entusiasta. Devuelve una función para detenerlo. */
+/** Lee el texto frase por frase con entonación viva de profe entusiasta (ritmo ágil, subidas en preguntas y palabras clave). Devuelve una función para detenerlo. */
 export function speakNatural(text: string, { voice, slow, keywords = [], intro, onWord, onEnd }: SpeakOptions): () => void {
   if (!hasSpeech()) {
     onEnd?.();
@@ -196,10 +196,10 @@ export function speakNatural(text: string, { voice, slow, keywords = [], intro, 
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Las voces neuronales ya suenan naturales; las locales necesitan un poco menos de prisa.
   const neural = voice ? rankVoice(voice) >= 40 : false;
-  const baseRate = slow ? 0.86 : neural ? 1.04 : 0.99;
-  const basePitch = neural ? 1.08 : 1.12;
+  const baseRate = slow ? 0.92 : neural ? 1.12 : 1.08;
+  const basePitch = neural ? 1.1 : 1.14;
   // Pequeña variación de una frase a otra para que no suene plano
-  const wave = [0, 0.04, -0.02, 0.05, 0.01, -0.03];
+  const wave = [0, 0.08, -0.04, 0.1, 0.02, -0.06, 0.05];
 
   const speakNext = () => {
     if (stopped) return;
@@ -218,19 +218,19 @@ export function speakNatural(text: string, { voice, slow, keywords = [], intro, 
     if (voice) u.voice = voice;
     let pitch = basePitch + wave[k % wave.length];
     let rate = baseRate + wave[(k + 2) % wave.length] / 2;
-    if (part.kind === "question") pitch += 0.1;
+    if (part.kind === "question") pitch += 0.15;
     if (part.kind === "exclaim") {
-      pitch += 0.12;
-      rate += 0.03;
+      pitch += 0.18;
+      rate += 0.06;
     } else if (part.kind === "keyword") {
-      pitch += 0.08;
-      rate -= 0.04;
+      pitch += 0.12;
+      rate -= 0.02;
     } else if (part.kind === "intro") {
       pitch += 0.15;
       rate += 0.02;
     }
-    u.pitch = Math.min(1.45, Math.max(0.8, pitch));
-    u.rate = Math.min(1.2, Math.max(0.75, rate));
+    u.pitch = Math.min(1.55, Math.max(0.85, pitch));
+    u.rate = Math.min(1.32, Math.max(0.8, rate));
     u.volume = 1;
     if (start >= 0) {
       u.onboundary = (e) => {
@@ -245,7 +245,7 @@ export function speakNatural(text: string, { voice, slow, keywords = [], intro, 
       if (stopped) return;
       // Pausas como al hablar: breve antes de la palabra clave, más larga tras punto
       const nextKw = parts[i]?.kind === "keyword";
-      const pause = part.kind === "intro" ? (slow ? 300 : 200) : nextKw ? (slow ? 260 : 150) : /[.!?]\s*$/.test(s) ? (slow ? 520 : 320) : slow ? 300 : 170;
+      const pause = part.kind === "intro" ? (slow ? 280 : 140) : nextKw ? (slow ? 240 : 110) : /[.!?]\s*$/.test(s) ? (slow ? 480 : 230) : slow ? 260 : 110;
       timer = setTimeout(speakNext, pause);
     };
     u.onerror = () => {

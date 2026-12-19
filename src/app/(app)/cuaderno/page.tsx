@@ -221,6 +221,8 @@ export default function Cuaderno() {
         ))}
       </div>
 
+      {/* La hoja del cuaderno: el papel rayado va de fondo donde están las notas */}
+      <div className="notebook-paper -mx-5 px-5 pb-12 pl-12 pt-6 md:mx-0 md:rounded-2xl md:pl-20 md:pr-8">
       {/* Organización */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-full border border-line bg-surface/60 p-1 text-sm">
@@ -291,6 +293,7 @@ export default function Cuaderno() {
             )}
           </section>
         ))}
+      </div>
       </div>
 
       <Sheet open={editing !== null} onClose={close} title={sheetTitle}>

@@ -686,12 +686,14 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
     // Tiempo mínimo en pantalla: el que toma leer el texto y ver la animación (si la voz falla o termina antes).
     const minDur = Math.min(11000, Math.max(4500, scene.say.length * 62)) * (slow ? 1.4 : 1);
     if (!supported || !audioOn || done) {
-      if (auto && !done) {
+      if (autoRef.current && !done) {
         after = setTimeout(() => nextRef.current(), minDur);
         return () => clearTimeout(after);
       }
       return;
     }
+    // si estaba en pausa y la persona cambió de diapositiva a mano, esta sí se narra
+    window.speechSynthesis.resume();
     const stop = speakNatural(scene.say, {
       voice,
       slow,
@@ -707,7 +709,8 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
       if (after) clearTimeout(after);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, audioOn, voice?.voiceURI, done, auto, slow, supported]);
+    // `auto` no va aquí: pausar no debe reiniciar la narración
+  }, [idx, audioOn, voice?.voiceURI, done, slow, supported, !audioOn && auto]);
 
   const say = scene.say;
   const subtitle = word ? (
@@ -885,8 +888,19 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
         </button>
         <button
           onClick={() => {
-            if (done) restart();
-            setAuto((a) => !a);
+            if (done) {
+              restart();
+              setAuto(true);
+              return;
+            }
+            const playing = !auto;
+            setAuto(playing);
+            if (!supported || !audioOn) return;
+            const syn = window.speechSynthesis;
+            // Pausar detiene la voz justo donde va; Reproducir la retoma desde ahí
+            if (!playing) syn.pause();
+            else if (syn.paused) syn.resume();
+            else if (!syn.speaking) nextRef.current();
           }}
           className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent"
         >

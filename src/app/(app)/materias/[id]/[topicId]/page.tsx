@@ -9,6 +9,7 @@ import { useState, type ReactNode, useEffect } from "react";
 import { StepDrawing } from "@/components/drawing/StepDrawing";
 import { hasTopicDrawing } from "@/components/drawing/catalog";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
+import { EjerciciosPropuestos } from "@/components/lesson/EjerciciosPropuestos";
 import { PracticalExample } from "@/components/topic/PracticalExample";
 import { ModoFacilSwitch, SimpleExplain, useModoFacil } from "@/components/topic/SimpleExplain";
 import { TOPIC_SIMPLE } from "@/lib/data/simple";
@@ -283,6 +284,7 @@ export default function TopicPage() {
             </div>
           );
         })()}
+        <EjerciciosPropuestos subjectId={subject.id} subjectName={subject.name} topicId={topic.id} topicTitle={topic.title} />
         <div className="grid grid-cols-2 gap-3">
           {prev ? (
             <Link href={`/materias/${subject.id}/${prev.id}`} className="card flex items-center gap-2 p-3 text-sm hover:border-accent/40">
