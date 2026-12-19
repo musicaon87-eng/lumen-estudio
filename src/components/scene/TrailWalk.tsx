@@ -238,68 +238,155 @@ function makeSky(w: number, h: number, P: Pal) {
   cv.width = w + 240;
   cv.height = h;
   const g = cv.getContext("2d")!;
-  const gr = g.createLinearGradient(0, 0, 0, h * 0.75);
+  const W = cv.width;
+  const r = seeded(3);
+  // degradado del cielo con un resplandor cálido sobre el horizonte
+  const gr = g.createLinearGradient(0, 0, 0, h * 0.78);
   P.sky.forEach((c, i) => gr.addColorStop(i / 3, c));
   g.fillStyle = gr;
-  g.fillRect(0, 0, cv.width, h);
-  const r = seeded(3);
+  g.fillRect(0, 0, W, h);
+  const hz = g.createLinearGradient(0, h * 0.25, 0, h * 0.62);
+  hz.addColorStop(0, P.fog + "00");
+  hz.addColorStop(1, P.fog + (P.night ? "55" : "aa"));
+  g.fillStyle = hz;
+  g.fillRect(0, 0, W, h);
+  const sx = P.sun.x * w + 120, sy = P.sun.y * h;
+
   if (P.night) {
-    for (let i = 0; i < 220; i++) {
-      const s = r() < 0.08 ? 1.6 : 0.5 + r() * 0.9;
-      g.globalAlpha = 0.3 + r() * 0.7;
-      g.fillStyle = "#fff";
+    // vía láctea tenue en diagonal y estrellas de varios tamaños y colores
+    g.save();
+    g.translate(W * 0.5, h * 0.22);
+    g.rotate(-0.42);
+    const mw = g.createLinearGradient(0, -60, 0, 60);
+    mw.addColorStop(0, "rgba(160,170,255,0)");
+    mw.addColorStop(0.5, "rgba(170,180,255,0.13)");
+    mw.addColorStop(1, "rgba(160,170,255,0)");
+    g.fillStyle = mw;
+    g.fillRect(-W, -60, W * 2, 120);
+    g.restore();
+    for (let i = 0; i < 420; i++) {
+      const x = r() * W, y = r() * h * 0.6;
+      const band = Math.abs((y - h * 0.22) - (x - W * 0.5) * -0.45) < 60;
+      if (!band && r() < 0.35) continue;
+      const big = r() < 0.06;
+      g.globalAlpha = 0.25 + r() * 0.75;
+      g.fillStyle = r() < 0.12 ? "#FFE6C4" : r() < 0.2 ? "#CFE0FF" : "#FFFFFF";
       g.beginPath();
-      g.arc(r() * cv.width, r() * h * 0.55, s, 0, 7);
+      g.arc(x, y, big ? 1.6 : 0.4 + r() * 0.8, 0, 7);
       g.fill();
+      if (big) {
+        g.globalAlpha *= 0.35;
+        g.fillRect(x - 4, y - 0.3, 8, 0.6);
+        g.fillRect(x - 0.3, y - 4, 0.6, 8);
+      }
     }
     g.globalAlpha = 1;
   }
-  // sol o luna con su halo
-  const sx = P.sun.x * w + 120, sy = P.sun.y * h;
-  const halo = g.createRadialGradient(sx, sy, 0, sx, sy, P.sun.r * 9);
-  halo.addColorStop(0, P.sun.c + "dd");
-  halo.addColorStop(0.18, P.sun.c + "66");
+
+  // sol o luna con su halo; al amanecer y atardecer, rayos suaves
+  const halo = g.createRadialGradient(sx, sy, 0, sx, sy, P.sun.r * 11);
+  halo.addColorStop(0, P.sun.c + "ee");
+  halo.addColorStop(0.12, P.sun.c + "88");
+  halo.addColorStop(0.4, P.sun.c + "22");
   halo.addColorStop(1, P.sun.c + "00");
   g.fillStyle = halo;
-  g.fillRect(0, 0, cv.width, h);
+  g.fillRect(0, 0, W, h);
+  if (!P.night && P.sun.y > 0.25) {
+    g.save();
+    g.translate(sx, sy);
+    for (let k = 0; k < 9; k++) {
+      const a = -Math.PI * 0.95 + (k / 8) * Math.PI * 0.9 + (r() - 0.5) * 0.1;
+      const len = h * (0.6 + r() * 0.5);
+      const ray = g.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+      ray.addColorStop(0, P.sun.c + "40");
+      ray.addColorStop(1, P.sun.c + "00");
+      g.fillStyle = ray;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a - 0.04) * len, Math.sin(a - 0.04) * len);
+      g.lineTo(Math.cos(a + 0.04) * len, Math.sin(a + 0.04) * len);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+  }
   g.fillStyle = P.sun.moon ? "#F4F2E6" : P.sun.c;
   g.beginPath();
   g.arc(sx, sy, P.sun.r, 0, 7);
   g.fill();
   if (P.sun.moon) {
     g.fillStyle = "rgba(190,186,170,.45)";
-    [[-6, -4, 4], [7, 5, 3], [2, -9, 2.2]].forEach(([dx, dy, rr]) => {
+    [[-6, -4, 4], [7, 5, 3], [2, -9, 2.2], [-9, 7, 2.6]].forEach(([dx, dy, rr]) => {
       g.beginPath();
       g.arc(sx + dx, sy + dy, rr, 0, 7);
       g.fill();
     });
   }
-  // nubes: bolas suaves con sombra abajo y brillo arriba
-  const cloud = (cx: number, cy: number, s: number) => {
-    for (let i = 0; i < 9; i++) {
-      const px = cx + (i - 4) * s * 0.28 + (r() - 0.5) * s * 0.2;
-      const py = cy - Math.sin((i / 8) * Math.PI) * s * 0.28 + (r() - 0.5) * s * 0.08;
-      const rr = s * (0.22 + r() * 0.16);
-      const cg = g.createRadialGradient(px, py - rr * 0.3, rr * 0.1, px, py, rr);
-      cg.addColorStop(0, P.cloud);
-      cg.addColorStop(0.7, P.cloud + "ee");
-      cg.addColorStop(1, P.cloud + "00");
-      g.fillStyle = cg;
+
+  // cirros: velos altos y delgados
+  g.save();
+  g.filter = "blur(1.5px)";
+  for (let i = 0; i < 6; i++) {
+    const x0 = r() * W, y0 = h * (0.04 + r() * 0.16), len = 120 + r() * 220;
+    g.strokeStyle = P.cloud;
+    g.globalAlpha = P.night ? 0.12 : 0.32;
+    for (let k = 0; k < 5; k++) {
+      g.lineWidth = 1 + r() * 3;
       g.beginPath();
-      g.arc(px, py, rr, 0, 7);
+      g.moveTo(x0, y0 + k * 4);
+      g.quadraticCurveTo(x0 + len * 0.5, y0 - 10 + k * 3 + r() * 6, x0 + len, y0 + 6 + k * 4);
+      g.stroke();
+    }
+  }
+  g.restore();
+
+  // cúmulos con volumen: base plana en sombra, cuerpo y bordes iluminados del lado del sol
+  const shade = rgbOf(P.cloudShade), light = rgbOf(P.cloud);
+  const cumulus = (cx: number, cy: number, s: number, far: number) => {
+    const puffs: [number, number, number][] = [];
+    const n = 9 + Math.floor(r() * 6);
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const px = cx + (t - 0.5) * s * 2.2 + (r() - 0.5) * s * 0.2;
+      const top = Math.sin(t * Math.PI);
+      const pr = s * (0.24 + top * 0.32 + r() * 0.12);
+      puffs.push([px, cy - top * s * 0.32 - pr * 0.35, pr]);
+    }
+    const fade = (c: RGB) => css(lerp(c, rgbOf(P.fog), far * 0.55));
+    g.save();
+    g.globalAlpha = P.night ? 0.5 : 1;
+    // sombra de la base
+    g.filter = "blur(3px)";
+    g.fillStyle = fade(shade);
+    for (const [x, y, pr] of puffs) {
+      g.beginPath();
+      g.arc(x, y + pr * 0.25, pr, 0, 7);
       g.fill();
     }
-    const sh = g.createLinearGradient(0, cy - s * 0.1, 0, cy + s * 0.25);
-    sh.addColorStop(0, P.cloudShade + "00");
-    sh.addColorStop(1, P.cloudShade + "aa");
-    g.fillStyle = sh;
+    // cuerpo
+    g.filter = "blur(1.2px)";
+    for (const [x, y, pr] of puffs) {
+      const lx = Math.sign(sx - x) * pr * 0.35;
+      const cg = g.createRadialGradient(x + lx, y - pr * 0.45, pr * 0.1, x, y, pr);
+      cg.addColorStop(0, fade(lerp(light, [255, 255, 255], 0.5)));
+      cg.addColorStop(0.55, fade(light));
+      cg.addColorStop(1, fade(lerp(light, shade, 0.55)));
+      g.fillStyle = cg;
+      g.beginPath();
+      g.arc(x, y, pr, 0, 7);
+      g.fill();
+    }
+    // base plana
+    g.filter = "blur(2px)";
+    g.fillStyle = fade(lerp(light, shade, 0.7));
     g.beginPath();
-    g.ellipse(cx, cy + s * 0.06, s * 1.2, s * 0.18, 0, 0, 7);
+    g.ellipse(cx, cy + s * 0.02, s * 1.15, s * 0.1, 0, 0, 7);
     g.fill();
+    g.restore();
   };
-  g.globalAlpha = P.night ? 0.45 : 0.95;
-  for (let i = 0; i < 6; i++) cloud(r() * cv.width, h * (0.06 + r() * 0.28), 50 + r() * 70);
-  g.globalAlpha = 1;
+  for (let i = 0; i < 4; i++) cumulus(r() * W, h * (0.32 + r() * 0.08), 26 + r() * 22, 0.8); // lejanos, cerca del horizonte
+  for (let i = 0; i < 4; i++) cumulus(r() * W, h * (0.12 + r() * 0.14), 50 + r() * 45, 0); // cercanos
+  g.filter = "none";
   return cv;
 }
 
