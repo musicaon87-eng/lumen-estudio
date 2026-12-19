@@ -86,6 +86,31 @@ export function SceneDefs() {
         <stop offset="0%" stopColor="#000000" stopOpacity={0} />
         <stop offset="100%" stopColor="#000000" stopOpacity={0.14} />
       </linearGradient>
+      {/* texturas de libro ilustrado */}
+      <filter id="lx-grain" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" stitchTiles="stitch" />
+        <feColorMatrix values="0 0 0 0 0.22  0 0 0 0 0.15  0 0 0 0 0.09  0 0 0 2.2 -1.15" />
+      </filter>
+      <filter id="lx-grain2" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="21" stitchTiles="stitch" />
+        <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.98  0 0 0 0 0.94  0 0 0 2.2 -1.15" />
+      </filter>
+      <filter id="lx-mottle" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="11" />
+        <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.38  0 0 0 0 0.22  0 0 0 1.2 -0.55" />
+      </filter>
+      <filter id="lx-plaster" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06 0.09" numOctaves="4" seed="5" />
+        <feColorMatrix values="0 0 0 0 0.62  0 0 0 0 0.52  0 0 0 0 0.4  0 0 0 1.1 -0.6" />
+      </filter>
+      <filter id="lx-woodgrain" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.32" numOctaves="3" seed="9" />
+        <feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0 0.08  0 0 0 1.6 -0.72" />
+      </filter>
+      <linearGradient id="lx-ao" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#3A2614" stopOpacity={0} />
+        <stop offset="100%" stopColor="#3A2614" stopOpacity={0.16} />
+      </linearGradient>
       <linearGradient id="lx-glass" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.5} />
         <stop offset="45%" stopColor="#FFFFFF" stopOpacity={0.08} />
@@ -99,8 +124,12 @@ export function SceneDefs() {
 export function SceneLight() {
   return (
     <g pointerEvents="none">
+      {/* manchas suaves de pintura y grano de papel sobre toda la escena */}
+      <rect x={0} y={0} width={400} height={300} filter="url(#lx-mottle)" opacity={0.16} />
       <rect x={0} y={0} width={400} height={300} fill="url(#lx-light)" />
       <rect x={0} y={0} width={400} height={300} fill="url(#lx-vignette)" />
+      <rect x={0} y={0} width={400} height={300} filter="url(#lx-grain)" opacity={0.22} />
+      <rect x={0} y={0} width={400} height={300} filter="url(#lx-grain2)" opacity={0.28} />
     </g>
   );
 }
@@ -417,6 +446,9 @@ export function Room({ floorY = 225, wall = P.wall, floor = P.floor, wainscot = 
     <g>
       <rect x={0} y={0} width={400} height={floorY} fill={wall} />
       <rect x={0} y={0} width={400} height={floorY} fill="url(#lx-wall)" />
+      <rect x={0} y={0} width={400} height={floorY} filter="url(#lx-plaster)" opacity={0.22} />
+      {/* sombra suave donde la pared se junta con el piso */}
+      <rect x={0} y={floorY - 26} width={400} height={26} fill="url(#lx-ao)" />
       {wainscot && (
         <g>
           <rect x={0} y={floorY - 46} width={400} height={46} fill="#7A5634" opacity={0.06} />
@@ -425,6 +457,17 @@ export function Room({ floorY = 225, wall = P.wall, floor = P.floor, wainscot = 
         </g>
       )}
       <rect x={0} y={floorY} width={400} height={H} fill={floor} />
+      {/* cada tabla con un tono un poco distinto */}
+      {[floorY, ...rows].map((top, i) => {
+        const bottom = i < rows.length ? rows[i] : 300;
+        const step = 70 + i * 22;
+        return Array.from({ length: Math.ceil(400 / step) + 2 }).map((_, k) => {
+          const x0 = ((k * step + (i % 2) * step * 0.5) % 440) - 20 - step;
+          const tone = ((k * 7 + i * 3) % 5) - 2;
+          return <rect key={`t${i}-${k}`} x={x0} y={top} width={step} height={bottom - top} fill={tone > 0 ? "#FFFFFF" : "#3A2614"} opacity={Math.abs(tone) * 0.025} />;
+        });
+      })}
+      <rect x={0} y={floorY} width={400} height={H} filter="url(#lx-woodgrain)" opacity={0.4} />
       {rows.map((ry, i) => (
         <rect key={i} x={0} y={ry} width={400} height={1.3} fill="#3A2614" opacity={0.09} />
       ))}

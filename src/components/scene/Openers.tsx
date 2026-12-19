@@ -284,7 +284,10 @@ export function WoodDoors() {
           </div>
           {/* vano en arco: lo que hay detrás es la luz de la sala */}
           <div className="absolute bottom-0 left-1/2 h-[90vh] w-[min(88vw,72vh)] -translate-x-1/2" style={{ ["--r" as string]: "calc(min(88vw, 72vh) / 2)" } as React.CSSProperties}>
-            <motion.div className="absolute inset-0" style={{ borderRadius: "var(--r) var(--r) 0 0", background: `radial-gradient(ellipse 70% 70% at 50% 60%, ${c.glow}, ${c.glow}66 50%, #2A1A10 90%)`, boxShadow: "inset 0 0 0 14px rgba(30,18,10,.85), inset 0 0 40px 18px rgba(0,0,0,.55)" }} initial={{ opacity: 0.2 }} animate={{ opacity: [0.2, 0.2, 1] }} transition={{ duration: 1.8, times: [0, 0.35, 1] }} />
+            <motion.div className="absolute inset-0 overflow-hidden bg-[#1E130C]" style={{ borderRadius: "var(--r) var(--r) 0 0" }} initial={{ filter: "brightness(0.4)" }} animate={{ filter: ["brightness(0.4)", "brightness(0.4)", "brightness(1.05)"] }} transition={{ duration: 1.9, times: [0, 0.3, 1] }}>
+              <LibraryInside glow={c.glow} />
+              <div className="absolute inset-0" style={{ borderRadius: "var(--r) var(--r) 0 0", boxShadow: "inset 0 0 0 14px rgba(30,18,10,.85), inset 0 0 50px 22px rgba(0,0,0,.55)" }} />
+            </motion.div>
             {/* arco de piedra: dovelas y clave */}
             <div className="absolute -left-[22px] -right-[22px] -top-[22px] bottom-0 border-[22px] border-b-0" style={{ borderRadius: "calc(var(--r) + 22px) calc(var(--r) + 22px) 0 0", borderColor: c.stoneDark, boxShadow: "inset 0 0 0 2px rgba(255,255,255,.12), 0 0 30px rgba(0,0,0,.4)" }} />
             <div className="absolute -top-9 left-1/2 h-14 w-11 -translate-x-1/2" style={{ clipPath: "polygon(0 0, 100% 0, 82% 100%, 18% 100%)", background: `linear-gradient(${c.stone}, ${c.stoneDark})` }} />
@@ -311,5 +314,146 @@ export function WoodDoors() {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/* Interior de la biblioteca que se ve al abrir las puertas: sala en perspectiva con estantes llenos. */
+const SPINES = ["#7A2E2A", "#2F4A3A", "#8C6A2E", "#3A3F66", "#6B3A52", "#A0522D", "#2E5560", "#5A4632", "#9B7B3C", "#43302A", "#7D5A3C", "#355C4A"];
+
+function LibraryInside({ glow }: { glow: string }) {
+  const art = useMemo(() => {
+    const r = seeded(314);
+    const W = 400, H = 500, vx = 200, vy = 230; // punto de fuga
+    const backL = 128, backR = 272, backT = 120, backB = 340;
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const books: { pts: string; fill: string; o: number }[] = [];
+    const shelves: string[] = [];
+    // estantes de las paredes laterales (se alejan hacia el fondo)
+    const sideLevels = [0.0, 0.19, 0.38, 0.57, 0.76];
+    for (const side of [-1, 1]) {
+      const xNear = side < 0 ? 0 : W;
+      const xFar = side < 0 ? backL : backR;
+      const yAt = (lvl: number, t: number) => lerp(lerp(-40, H + 10, lvl), lerp(backT, backB, lvl), t);
+      for (let s = 0; s < sideLevels.length; s++) {
+        const top = sideLevels[s], bot = s + 1 < sideLevels.length ? sideLevels[s + 1] : 0.95;
+        // tabla
+        shelves.push(`${xNear},${yAt(bot, 0)} ${xFar},${yAt(bot, 1)} ${xFar},${yAt(bot, 1) - 3} ${xNear},${yAt(bot, 0) - 9}`);
+        // libros: cada vez más finos hacia el fondo
+        let t = 0;
+        while (t < 0.98) {
+          const w = (0.035 + r() * 0.03) * (1 - t * 0.55);
+          const t2 = Math.min(0.99, t + w);
+          const hgt = 0.62 + r() * 0.3;
+          const x1 = lerp(xNear, xFar, t * (2 - t) * 0.5 + t * 0.5), x2 = lerp(xNear, xFar, t2 * (2 - t2) * 0.5 + t2 * 0.5);
+          const yb1 = yAt(bot, t) - (side ? 4 : 4), yb2 = yAt(bot, t2) - 4;
+          const yt1 = lerp(yb1, yAt(top, t), hgt), yt2 = lerp(yb2, yAt(top, t2), hgt);
+          if (r() > 0.06) books.push({ pts: `${x1},${yb1} ${x2},${yb2} ${x2},${yt2} ${x1},${yt1}`, fill: SPINES[Math.floor(r() * SPINES.length)], o: 0.75 + t * 0.25 });
+          t = t2 + (r() < 0.1 ? 0.04 : 0.004);
+        }
+      }
+    }
+    // estantes del fondo, a los lados de la ventana
+    const back: { x: number; y: number; w: number; h: number; fill: string }[] = [];
+    for (const [x0, x1] of [[backL + 4, vx - 34], [vx + 34, backR - 4]]) {
+      for (let row = 0; row < 5; row++) {
+        const yb = backT + 26 + row * 42;
+        let x = x0;
+        while (x < x1 - 3) {
+          const w = 3 + r() * 3.5, h = 22 + r() * 13;
+          back.push({ x, y: yb - h, w: Math.min(w, x1 - x), h, fill: SPINES[Math.floor(r() * SPINES.length)] });
+          x += w + (r() < 0.08 ? 4 : 0.6);
+        }
+      }
+    }
+    return { W, H, vx, vy, backL, backR, backT, backB, books, shelves, back };
+  }, []);
+  const { W, H, vx, backL, backR, backT, backB } = art;
+  return (
+    <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden>
+      <defs>
+        <linearGradient id="li-wall" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#2A1A10" />
+          <stop offset="1" stopColor="#4A2E1C" />
+        </linearGradient>
+        <linearGradient id="li-floor" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#5A3A24" />
+          <stop offset="1" stopColor="#2E1D12" />
+        </linearGradient>
+        <radialGradient id="li-win" cx="0.5" cy="0.4" r="0.7">
+          <stop offset="0" stopColor="#FFF4D6" />
+          <stop offset="0.6" stopColor={glow} />
+          <stop offset="1" stopColor="#8A6A44" />
+        </radialGradient>
+        <radialGradient id="li-light" cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0" stopColor={glow} stopOpacity="0.28" />
+          <stop offset="1" stopColor={glow} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="li-lamp" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFE7A8" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FFE7A8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* techo, paredes y piso */}
+      <rect width={W} height={H} fill="url(#li-wall)" />
+      <polygon points={`0,0 ${W},0 ${backR},${backT} ${backL},${backT}`} fill="#1A100A" />
+      {[0.25, 0.5, 0.75].map((k) => (
+        <line key={k} x1={W * k} y1={0} x2={backL + (backR - backL) * k} y2={backT} stroke="#3A2416" strokeWidth={6} />
+      ))}
+      <polygon points={`0,${H} ${W},${H} ${backR},${backB} ${backL},${backB}`} fill="url(#li-floor)" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const k = i / 10;
+        return <line key={i} x1={W * k} y1={H} x2={backL + (backR - backL) * k} y2={backB} stroke="#24160D" strokeWidth={1.2} opacity={0.6} />;
+      })}
+      {/* alfombra */}
+      <polygon points={`${vx - 70},${H} ${vx + 70},${H} ${vx + 28},${backB} ${vx - 28},${backB}`} fill="#7A2E2A" />
+      <polygon points={`${vx - 58},${H} ${vx + 58},${H} ${vx + 23},${backB + 2} ${vx - 23},${backB + 2}`} fill="none" stroke="#C9A25A" strokeWidth={2} opacity={0.8} />
+      {/* pared del fondo con ventana y estantes */}
+      <rect x={backL} y={backT} width={backR - backL} height={backB - backT} fill="#3B2416" />
+      <path d={`M${vx - 26},${backB - 40} V${backT + 52} a26,26 0 0 1 52,0 V${backB - 40} Z`} fill="url(#li-win)" />
+      <path d={`M${vx},${backT + 26} V${backB - 40} M${vx - 26},${backT + 100} H${vx + 26}`} stroke="#3B2416" strokeWidth={3} />
+      <rect x={vx - 34} y={backB - 42} width={68} height={6} fill="#2A1A10" />
+      {art.back.map((b, i) => (
+        <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} fill={b.fill} opacity={0.85} />
+      ))}
+      {[0, 1, 2, 3, 4].map((row) => (
+        <g key={row}>
+          <rect x={backL + 2} y={backT + 26 + row * 42} width={vx - 34 - backL} height={3} fill="#2A1A10" />
+          <rect x={vx + 32} y={backT + 26 + row * 42} width={backR - vx - 34} height={3} fill="#2A1A10" />
+        </g>
+      ))}
+      {/* paredes laterales: armazón, libros y tablas */}
+      <polygon points={`0,-40 ${backL},${backT} ${backL},${backB} 0,${H + 10}`} fill="#3A2416" />
+      <polygon points={`${W},-40 ${backR},${backT} ${backR},${backB} ${W},${H + 10}`} fill="#3A2416" />
+      {art.books.map((b, i) => (
+        <polygon key={i} points={b.pts} fill={b.fill} opacity={b.o} stroke="rgba(0,0,0,.25)" strokeWidth={0.4} />
+      ))}
+      {art.shelves.map((pts, i) => (
+        <polygon key={i} points={pts} fill="#24160D" />
+      ))}
+      {/* escalera apoyada en el estante derecho */}
+      <g stroke="#6E4A2C" strokeWidth={4} strokeLinecap="round">
+        <line x1={318} y1={470} x2={292} y2={150} />
+        <line x1={348} y1={482} x2={318} y2={140} />
+        {Array.from({ length: 8 }, (_, i) => {
+          const k = (i + 1) / 9;
+          return <line key={i} x1={318 - 26 * k} y1={470 - 320 * k} x2={348 - 30 * k} y2={482 - 342 * k} strokeWidth={3} />;
+        })}
+      </g>
+      {/* lámparas colgantes */}
+      {[
+        [150, 70, 1],
+        [250, 70, 1],
+        [vx, 150, 0.6],
+      ].map(([x, y, s], i) => (
+        <g key={i}>
+          <line x1={x} y1={0} x2={x} y2={y} stroke="#1A100A" strokeWidth={1.5 * s} />
+          <circle cx={x} cy={y + 10 * s} r={60 * s} fill="url(#li-lamp)" />
+          <path d={`M${x - 12 * s},${y + 12 * s} L${x - 6 * s},${y} H${x + 6 * s} L${x + 12 * s},${y + 12 * s} Z`} fill="#C9A25A" />
+          <circle cx={x} cy={y + 13 * s} r={4 * s} fill="#FFF1C2" />
+        </g>
+      ))}
+      {/* luz cálida de la sala */}
+      <rect width={W} height={H} fill="url(#li-light)" />
+    </svg>
   );
 }

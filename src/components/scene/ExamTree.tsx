@@ -66,12 +66,51 @@ function startOfDay(d: Date) {
   return x;
 }
 
-function Page({ d, exams, today }: { d: Date; exams: Exam[]; today: boolean }) {
+/** Borde de papel arrancado: zigzag irregular en la parte de arriba. */
+const TORN_EDGE = (() => {
+  const pts: string[] = [];
+  const r = seeded(77);
+  for (let i = 0; i <= 18; i++) pts.push(`${(i / 18) * 100}% ${(r() * 5 + (i % 2) * 3).toFixed(1)}px`);
+  return `polygon(${pts.join(",")},100% 100%,0 100%)`;
+})();
+
+/** Caída de una hoja de papel: se despega por una esquina, se arranca y baja meciéndose, frenada por el aire. */
+function flutter(dir: number, seed: number) {
+  const r = seeded(seed);
+  const n = 14;
+  const fall = 250 + r() * 70; // hasta el pasto
+  const sway = 26 + r() * 18; // vaivén lateral
+  const turns = 1.6 + r() * 0.6; // vaivenes durante la caída
+  const drift = dir * (30 + r() * 40); // el viento la corre a un lado
+  const phase = r() * Math.PI;
+  const t: number[] = [0, 0.1, 0.17];
+  const y: number[] = [0, 3, -4];
+  const x: number[] = [0, dir * 2, dir * 6];
+  const rot: number[] = [0, dir * 7, dir * 14];
+  const rx: number[] = [0, 22, 30];
+  const ry: number[] = [0, dir * -8, dir * -14];
+  const op: number[] = [1, 1, 1];
+  for (let i = 1; i <= n; i++) {
+    const k = i / n; // avance de la caída
+    t.push(0.17 + k * 0.83);
+    // primero acelera y luego cae casi a velocidad constante (resistencia del aire)
+    y.push(-4 + fall * (k < 0.25 ? 1.6 * k * k * 2 : 0.2 + (k - 0.25) * 1.067));
+    const w = Math.sin(phase + k * turns * Math.PI * 2);
+    x.push(dir * 6 + drift * k + sway * w * (0.6 + 0.4 * k));
+    rot.push(dir * 14 * (1 - k) + 24 * w);
+    rx.push(30 + 28 * Math.cos(phase + k * turns * Math.PI * 2));
+    ry.push(dir * (-14 + 50 * w));
+    op.push(k > 0.85 ? 1 - (k - 0.85) / 0.15 : 1);
+  }
+  return { t, y, x, rot, rx, ry, op, dur: 2.1 + r() * 0.5 };
+}
+
+function Page({ d, exams, today, torn }: { d: Date; exams: Exam[]; today: boolean; torn?: boolean }) {
   const key = toKey(d);
   const here = exams.filter((e) => e.date === key);
   const label = here.length ? (getSubject(here[0].subjectId)?.name ?? here[0].title) : today ? "hoy" : WEEK[d.getDay()];
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-lg bg-[#FBF6EA] text-center shadow-[0_3px_8px_rgba(0,0,0,.25)]">
+    <div className="absolute inset-0 overflow-hidden rounded-lg bg-[#FBF6EA] text-center shadow-[0_3px_8px_rgba(0,0,0,.25)]" style={torn ? { clipPath: TORN_EDGE, borderTopLeftRadius: 0, borderTopRightRadius: 0 } : undefined}>
       <div className={`py-0.5 text-[0.62rem] font-semibold uppercase tracking-wider text-white ${here.length ? "bg-[#C8553D]" : today ? "bg-terra" : "bg-[#8E7A6A]"}`}>
         {MONTHS[d.getMonth()]} {d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() : ""}
       </div>
@@ -100,7 +139,7 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
   const tear = useCallback(() => {
     const d = viewRef.current;
     const id = ++ids.current;
-    setFalling((f) => [...f.slice(-10), { id, d, dir: id % 2 ? 1 : -1 }]);
+    setFalling((f) => [...f.slice(-10), { id, d, dir: seeded(id * 13)() > 0.5 ? 1 : -1 }]);
     const next = addDays(d, 1);
     viewRef.current = next;
     setView(next);
@@ -430,9 +469,23 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
           <span className="absolute inset-0 translate-x-[1.5px] translate-y-[1.5px] rounded-lg bg-[#EFE8DA]" />
           {/* la hoja de abajo (día siguiente) y la de arriba (el día que se ve) */}
           <Page d={addDays(view, 1)} exams={sorted} today={false} />
-          <div className="absolute inset-0 transition-transform group-hover:-rotate-2" style={{ transformOrigin: "50% 0%" }}>
+          <motion.div
+            key={toKey(view)}
+            className="absolute inset-0 transition-transform group-hover:-rotate-2"
+            style={{ transformOrigin: "50% 0%" }}
+            initial={anim ? { y: 2.5, scaleY: 0.985 } : false}
+            animate={{ y: 0, scaleY: 1 }}
+            transition={{ type: "spring", stiffness: 520, damping: 14 }}
+          >
             <Page d={view} exams={sorted} today={isToday} />
-          </div>
+          </motion.div>
+          {/* restos de papel arrancado bajo los anillos */}
+          {falling.length + (anim ? TORN : 0) > 0 && (
+            <span
+              className="absolute left-0 right-0 top-0 z-20 h-[5px] bg-[#FBF6EA]"
+              style={{ clipPath: "polygon(0 0,100% 0,100% 40%,94% 90%,88% 35%,80% 100%,71% 45%,63% 85%,55% 30%,47% 95%,38% 40%,30% 80%,22% 35%,13% 100%,6% 45%,0 75%)" }}
+            />
+          )}
         </button>
         <div className="mt-1.5 w-[5.4rem] text-center text-[0.62rem] leading-tight text-parchment">
           <span className="scene-ink rounded bg-surface/50 px-1 py-0.5 backdrop-blur-sm">
@@ -454,22 +507,9 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
       <div className="pointer-events-none absolute left-3 top-3 h-[6.2rem] w-[5.4rem] sm:left-4 sm:top-4">
         <AnimatePresence>
           {falling.map((f) => (
-            <motion.div
-              key={f.id}
-              className="absolute inset-0"
-              style={{ transformOrigin: "50% 0%" }}
-              initial={{ y: 0, x: 0, rotate: 0, opacity: 1 }}
-              animate={{
-                y: [0, -6, 60, 160, 290],
-                x: [0, 0, f.dir * 28, f.dir * 6, f.dir * 46],
-                rotate: [0, -6, f.dir * 24, f.dir * -12, f.dir * 40],
-                opacity: [1, 1, 1, 1, 0],
-              }}
-              transition={{ duration: 1.25, times: [0, 0.1, 0.38, 0.7, 1], ease: "easeIn" }}
-              onAnimationComplete={() => setFalling((all) => all.filter((x) => x.id !== f.id))}
-            >
-              <Page d={f.d} exams={sorted} today={toKey(f.d) === toKey(today)} />
-            </motion.div>
+            <FallingSheet key={f.id} f={f} onDone={() => setFalling((all) => all.filter((x) => x.id !== f.id))}>
+              <Page d={f.d} exams={sorted} today={toKey(f.d) === toKey(today)} torn />
+            </FallingSheet>
           ))}
         </AnimatePresence>
       </div>
@@ -480,5 +520,28 @@ export function ExamTree({ exams }: { exams: Exam[] }) {
         </p>
       )}
     </div>
+  );
+}
+
+function FallingSheet({ f, onDone, children }: { f: { id: number; dir: number }; onDone: () => void; children: React.ReactNode }) {
+  const k = useMemo(() => flutter(f.dir, f.id * 31 + 7), [f.dir, f.id]);
+  return (
+    <motion.div
+      className="absolute inset-0"
+      // se despega desde la esquina contraria a la que se tira
+      style={{ transformOrigin: f.dir > 0 ? "0% 0%" : "100% 0%", transformPerspective: 500 }}
+      initial={{ y: 0, x: 0, rotate: 0, rotateX: 0, rotateY: 0, opacity: 1 }}
+      animate={{ y: k.y, x: k.x, rotate: k.rot, rotateX: k.rx, rotateY: k.ry, opacity: k.op }}
+      transition={{ duration: k.dur, times: k.t, ease: "linear" }}
+      onAnimationComplete={onDone}
+    >
+      {children}
+      {/* sombra suave que cambia al girar */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 rounded-lg bg-[#3A3530]"
+        animate={{ opacity: k.ry.map((v) => Math.min(0.28, Math.abs(v) / 220)) }}
+        transition={{ duration: k.dur, times: k.t, ease: "linear" }}
+      />
+    </motion.div>
   );
 }
