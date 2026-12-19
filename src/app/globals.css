@@ -330,3 +330,8 @@ html.dark .notebook-paper {
   color: rgb(var(--text));
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), 0 0 40px rgba(170, 190, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
+
+/* Tipografía estilo Recoleta: Fraunces suave en títulos, con una palabra en cursiva terracota que resalta */
+.font-serif { font-variation-settings: "SOFT" 100; font-weight: 580; letter-spacing: -0.01em; }
+.font-serif em, h1 em, h2 em { font-style: italic; font-weight: 500; color: rgb(var(--terra)); }
+html.dark .font-serif em, html.dark h1 em, html.dark h2 em { color: rgb(var(--terra-deep)); }

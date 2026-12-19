@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Inter, Lora } from "next/font/google";
+import { Caveat, Fraunces, Nunito } from "next/font/google";
 import "./globals.css";
 import { PaintedBackground } from "@/components/PaintedBackground";
 import { ThemeSync, themeInitScript } from "@/components/ThemeSync";
 
-const serif = Lora({ subsets: ["latin"], variable: "--font-serif", display: "swap", style: ["normal", "italic"] });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Títulos: Fraunces en su versión suave (aire de Recoleta, que es de pago). Texto: Nunito, redonda y legible.
+const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap", style: ["normal", "italic"], axes: ["SOFT", "opsz"] });
+const sans = Nunito({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap" });
 
 export const metadata: Metadata = {

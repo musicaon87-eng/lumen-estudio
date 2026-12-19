@@ -103,7 +103,17 @@ export function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; tit
     <div className="mb-4 flex items-end justify-between gap-3">
       <div>
         {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h2 className="font-serif text-2xl leading-tight">{title}</h2>
+        <h2 className="font-serif text-2xl leading-tight">
+          {/* la última palabra del título va en cursiva y en terracota para que resalte */}
+          {title.includes(" ") ? (
+            <>
+              {title.slice(0, title.lastIndexOf(" ") + 1)}
+              <em>{title.slice(title.lastIndexOf(" ") + 1)}</em>
+            </>
+          ) : (
+            title
+          )}
+        </h2>
       </div>
       {action}
     </div>
