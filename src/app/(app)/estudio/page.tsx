@@ -6,7 +6,7 @@ import { StreakBadge } from "@/components/StreakBadge";
 import { PomodoroTimer } from "@/components/study/PomodoroTimer";
 import { AmbientPlayer } from "@/components/study/AmbientPlayer";
 import Link from "next/link";
-import { Bruno } from "@/components/Bruno";
+import { Presentation } from "lucide-react";
 import { todayKey } from "@/lib/dates";
 import { useApp } from "@/lib/store";
 
@@ -35,10 +35,12 @@ export default function Estudio() {
       </div>
       <StreakBadge />
       <Link href="/exposicion" className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5">
-        <Bruno expr="explicando" size={64} />
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-deep">
+          <Presentation size={22} />
+        </span>
         <div>
           <p className="font-serif text-xl">¿Tienes una <em>exposición</em>?</p>
-          <p className="text-sm text-parchment-dim">Ordénala, mide el tiempo, ensaya con Bruno y calma los nervios.</p>
+          <p className="text-sm text-parchment-dim">Ordénala, mide el tiempo, ensáyala y calma los nervios.</p>
         </div>
       </Link>
         </>

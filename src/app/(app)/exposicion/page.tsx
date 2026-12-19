@@ -1,12 +1,11 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertTriangle, Check, Clock, Flag, HeartPulse, Layers, Mic, Pause, Play, RotateCcw, Scissors, Square } from "lucide-react";
+import { AlertTriangle, Check, Clock, Flag, HeartPulse, Layers, Lightbulb, Mic, Pause, Play, Presentation, RotateCcw, Scissors, Sparkles, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bruno, type BrunoExpr } from "@/components/Bruno";
 import { Button, SectionTitle } from "@/components/ui";
 
-/* Apartado de exposiciones: estructura, tiempo, ensayo con Bruno y nervios. */
+/* Apartado de exposiciones: estructura, tiempo, ensayo y nervios. */
 
 const WPM = 130;
 const STORE_KEY = "lumen-expo";
@@ -74,7 +73,7 @@ function fmt(sec: number) {
 const TABS = [
   { id: "estructura", label: "Estructura", icon: Layers },
   { id: "tiempo", label: "Tiempo", icon: Clock },
-  { id: "ensayo", label: "Ensayo con Bruno", icon: Mic },
+  { id: "ensayo", label: "Ensayo", icon: Mic },
   { id: "nervios", label: "Nervios", icon: HeartPulse },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -102,7 +101,9 @@ export default function Exposicion() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex items-center gap-4">
-        <Bruno expr="explicando" size={86} />
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-accent-soft text-accent-deep">
+          <Presentation size={30} />
+        </span>
         <div>
           <p className="eyebrow mb-1">Prepárate para hablar</p>
           <h1 className="font-serif text-3xl leading-tight">
@@ -172,17 +173,25 @@ export default function Exposicion() {
 function Empty() {
   return (
     <div className="card flex items-center gap-4 p-5">
-      <Bruno expr="pensando" size={70} />
+      <Lightbulb size={26} className="shrink-0 text-accent-deep" />
       <p className="text-sm text-parchment-dim">Escribe al menos tres oraciones arriba y te ayudo a ordenarla, medirla y ensayarla.</p>
     </div>
   );
 }
 
-function BrunoSays({ expr, children }: { expr: BrunoExpr; children: React.ReactNode }) {
+type Tone = "warn" | "ok" | "tip";
+const TONE = {
+  warn: { icon: AlertTriangle, color: "rgb(var(--terra))" },
+  ok: { icon: Sparkles, color: "rgb(var(--accent))" },
+  tip: { icon: Lightbulb, color: "rgb(var(--accent-deep))" },
+};
+
+function Note({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  const T = TONE[tone];
   return (
-    <div className="flex items-start gap-3">
-      <Bruno expr={expr} size={58} className="shrink-0" />
-      <div className="relative rounded-2xl rounded-tl-sm bg-surface-2/80 px-4 py-3 text-sm leading-relaxed">{children}</div>
+    <div className="card flex items-start gap-3 p-4" style={{ borderLeft: `4px solid ${T.color}` }}>
+      <T.icon size={20} className="mt-0.5 shrink-0" style={{ color: T.color }} />
+      <div className="text-sm leading-relaxed">{children}</div>
     </div>
   );
 }
@@ -241,7 +250,7 @@ function Structure({ parts }: { parts: Part[] }) {
         </div>
       ))}
       {warnings.length ? (
-        <BrunoSays expr="sorprendido">
+        <Note tone="warn">
           <ul className="space-y-1.5">
             {warnings.map((w) => (
               <li key={w} className="flex gap-2">
@@ -249,9 +258,9 @@ function Structure({ parts }: { parts: Part[] }) {
               </li>
             ))}
           </ul>
-        </BrunoSays>
+        </Note>
       ) : (
-        <BrunoSays expr="celebrando">¡Bien armada! Tiene inicio, desarrollo y una conclusión clara.</BrunoSays>
+        <Note tone="ok">¡Bien armada! Tiene inicio, desarrollo y una conclusión clara.</Note>
       )}
     </div>
   );
@@ -310,10 +319,10 @@ function Timing({ parts, words, minutes }: { parts: Part[]; words: number; minut
 
       {over > 0 ? (
         <>
-          <BrunoSays expr="sorprendido">
+          <Note tone="warn">
             Te pasas por <b>{fmt((over / WPM) * 60)}</b> (unas {over} palabras). Te sugiero quitar estas oraciones: son las que menos repiten las ideas clave de tu
             tema.
-          </BrunoSays>
+          </Note>
           <div className="card divide-y divide-parchment/10 p-0">
             {cuts.map((c) => (
               <div key={c.s} className="flex gap-3 p-3 text-sm">
@@ -332,17 +341,17 @@ function Timing({ parts, words, minutes }: { parts: Part[]; words: number; minut
           )}
         </>
       ) : secs < limit * 0.6 ? (
-        <BrunoSays expr="pensando">
+        <Note tone="tip">
           Te sobra tiempo: quedan unos {fmt(limit - secs)}. Puedes agregar un ejemplo en el desarrollo o una pregunta al público.
-        </BrunoSays>
+        </Note>
       ) : (
-        <BrunoSays expr="celebrando">¡Entra justo en tu tiempo! Te quedan {fmt(limit - secs)} de margen para respirar entre partes.</BrunoSays>
+        <Note tone="ok">¡Entra justo en tu tiempo! Te quedan {fmt(limit - secs)} de margen para respirar entre partes.</Note>
       )}
     </div>
   );
 }
 
-/* ── 3. Ensayo con Bruno ─────────────────────────────── */
+/* ── 3. Ensayo ─────────────────────────────── */
 type SR = {
   lang: string;
   continuous: boolean;
@@ -463,14 +472,19 @@ function Rehearsal({ parts }: { parts: Part[] }) {
   const totalTime = laps.reduce((s, x) => s + x, 0);
   const missedAny = review.some((r) => r.missing.length);
 
-  const expr: BrunoExpr = state === "running" ? (tooFastLive ? "sorprendido" : "explicando") : state === "done" ? (fast.length || missedAny ? "animo" : "celebrando") : "feliz";
+  const micColor = state === "running" ? (tooFastLive ? "rgb(var(--terra))" : "rgb(var(--accent))") : "rgb(var(--accent-deep))";
 
   return (
     <div className="space-y-4">
-      <SectionTitle eyebrow="Grábate y escúchate" title="Ensayo con Bruno" />
+      <SectionTitle eyebrow="Grábate y escúchate" title="Ensaya en voz alta" />
       <div className="card p-5">
         <div className="flex items-center gap-4">
-          <Bruno expr={expr} size={96} />
+          <span
+            className={clsx("grid h-20 w-20 shrink-0 place-items-center rounded-full text-white", state === "running" && "animate-pulse")}
+            style={{ background: micColor }}
+          >
+            <Mic size={32} />
+          </span>
           <div className="min-w-0 flex-1">
             {state === "idle" && (
               <p className="text-sm text-parchment-dim">
@@ -560,7 +574,7 @@ function Rehearsal({ parts }: { parts: Part[] }) {
             ))}
           </div>
           {fast.length || missedAny ? (
-            <BrunoSays expr="animo">
+            <Note tone="tip">
               {fast.length > 0 && <>Fuiste muy rápido en {fast.map((f) => f.p.name.toLowerCase()).join(" y ")}. </>}
               {missedAny ? (
                 "Parece que te saltaste alguna idea clave: repásala antes del próximo ensayo."
@@ -572,9 +586,9 @@ function Rehearsal({ parts }: { parts: Part[] }) {
                   ))}
                 </>
               ) : null}
-            </BrunoSays>
+            </Note>
           ) : (
-            <BrunoSays expr="celebrando">¡Muy bien! Buen ritmo y dijiste las ideas clave de cada parte.</BrunoSays>
+            <Note tone="ok">¡Muy bien! Buen ritmo y dijiste las ideas clave de cada parte.</Note>
           )}
         </>
       )}
@@ -664,8 +678,7 @@ function Nerves() {
             }}
           />
           <div className="relative flex flex-col items-center">
-            <Bruno expr={done ? "celebrando" : running && phase.label === "Exhala" ? "dormido" : "feliz"} size={92} />
-            <p className="mt-1 font-serif text-2xl">{done ? "¡Listo!" : running ? phase.label : "Respira"}</p>
+            <p className="font-serif text-3xl">{done ? "¡Listo!" : running ? phase.label : "Respira"}</p>
             {running && <p className="text-xs text-parchment-dim">{Math.ceil(phaseLeft)} s</p>}
           </div>
         </div>

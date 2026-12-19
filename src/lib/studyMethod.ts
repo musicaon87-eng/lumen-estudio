@@ -7,7 +7,7 @@ import type { Intelligence, LearningProfile, Topic, VarkStyle } from "./types";
 
 export type Extra =
   | "mapa" // visual / espacial: mapa de ideas con colores
-  | "dialogo" // auditivo: lección en diálogo Bruno y el profe, cada uno con su voz
+  | "dialogo" // auditivo: lección en diálogo entre un alumno y el profe, cada uno con su voz
   | "voz" // auditivo: «explícalo en voz alta» (te grabas y te escuchas)
   | "resumenHablado" // auditivo: resumen hablado de unos 2 minutos
   | "glosario" // lectura: definiciones clave
@@ -16,7 +16,7 @@ export type Extra =
   | "pausas" // práctica: pausas para moverte
   | "porque" // lógica: la fórmula paso a paso, «¿por qué funciona?»
   | "problemaPrimero" // lógica: el problema antes de la teoría
-  | "ensenaBruno" // interpersonal: enséñale a Bruno
+  | "ensena" // interpersonal: enséñaselo a un compañero
   | "reto" // interpersonal: reto para compartir
   | "reflexion"; // intrapersonal: qué entendiste y qué tan seguro te sientes
 
@@ -40,7 +40,7 @@ export const STYLE_METHOD: Record<VarkStyle, MethodInfo> = {
   A: {
     title: "Auditivo",
     clases: [
-      "La lección se escucha como un diálogo entre Bruno y el profe, cada uno con su propia voz.",
+      "La lección se escucha como un diálogo entre un alumno y el profe, cada uno con su propia voz.",
       "Tienes el botón «Explícalo en voz alta»: te grabas y te escuchas.",
       "Al final, un resumen hablado de unos 2 minutos.",
     ],
@@ -77,8 +77,8 @@ export const STRENGTH_METHOD: Record<Intelligence, MethodInfo> = {
   corporal: { title: "Corporal-kinestésica", clases: ["Más práctica con las manos y pausas para moverte entre bloques."], extras: ["pausas"] },
   interpersonal: {
     title: "Interpersonal",
-    clases: ["«Enséñale a Bruno»: tú le explicas el tema y él te hace preguntas.", "Retos para compartir con tus compañeros."],
-    extras: ["ensenaBruno", "reto"],
+    clases: ["«Enséñaselo a un compañero»: tú explicas el tema y te hace preguntas sobre lo que te faltó.", "Retos para compartir con tus compañeros."],
+    extras: ["ensena", "reto"],
   },
   intrapersonal: {
     title: "Intrapersonal",

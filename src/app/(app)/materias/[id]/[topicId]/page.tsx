@@ -23,7 +23,6 @@ import { ExerciseCard } from "@/components/topic/ExerciseCard";
 import { VideoCard } from "@/components/topic/VideoCard";
 import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
 import { TopicVisual } from "@/components/visuals";
-import { Bruno } from "@/components/Bruno";
 import { MethodBlocks } from "@/components/topic/StudyExtras";
 import { methodFor } from "@/lib/studyMethod";
 import { videosFor } from "@/lib/data/videos";
@@ -236,7 +235,7 @@ export default function TopicPage() {
         </div>
       </div>
       <div className="-mt-4 mb-8 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/60 px-4 py-3 text-sm">
-        <Bruno expr="feliz" size={38} />
+        <Sparkles size={18} className="shrink-0 text-accent-deep" />
         <span className="min-w-0 flex-1 text-parchment-dim">
           Clase armada para ti: <b className="text-parchment">{method.reasons.join(" · ")}</b>.
         </span>
