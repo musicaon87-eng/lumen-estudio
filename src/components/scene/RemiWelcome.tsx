@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { SCENE_H, SCENE_W, sceneLayer, sceneSrc } from "@/lib/scene";
 import { useApp } from "@/lib/store";
+import { BarkTexture, BigPines, Critters, FlutterLeaves, LitLantern, StudyProps } from "./WelcomeDetails";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -11,8 +12,10 @@ const W = 1000;
 const H = 400;
 /** El árbol del mirador visto de cerca (lienzo 624×432): tronco a la derecha, solo asoman las hojas de abajo de la copa. */
 const TREE = { s: 2, x: 920 - 320 * 2, y: 392 - 422 * 2 };
+/** Farol de la copa que se ve apagado (negro): se le pinta encendido encima. */
+const LANTERN = { x: TREE.x + 172 * TREE.s, y: TREE.y + 238 * TREE.s };
 /** Remi dormido al pie del tronco (public/remi/remi-acostado.svg, viewBox -108 125 318 260). */
-const REMI = { x: 688, y: 240, w: 178, h: 146 };
+const REMI = { x: 688, y: 238, w: 178, h: 150 };
 
 /**
  * Portada de Lumen: el paisaje de la app de fondo, «Lumen» en grande a la derecha,
@@ -47,6 +50,8 @@ export function RemiWelcome({ className }: { className?: string }) {
         {layer("pasto")}
       </svg>
 
+      <BigPines scene={scene} />
+
       {/* «Lumen» grande, al fondo, ocupando la derecha */}
       <text x={46} y={238} textAnchor="start" className="font-serif" fontSize={150} fontWeight={600} letterSpacing={-3} fill="#1B2440" opacity={0.18} filter={`url(#${id}-soft)`}>
         Lumen
@@ -60,8 +65,11 @@ export function RemiWelcome({ className }: { className?: string }) {
 
       {/* el árbol de cerca: tronco quieto, hojas de arriba meciéndose */}
       <image href={`${BASE}/escena/arbol-${scene}-tronco.webp`} x={TREE.x} y={TREE.y} width={624 * TREE.s} height={432 * TREE.s} />
-      <g className="sc-sway" style={{ transformOrigin: `${TREE.x + 312 * TREE.s}px ${TREE.y + 250 * TREE.s}px` }}>
+      <BarkTexture id={id} tree={TREE} scene={scene} />
+      <g className="rw-crown" style={{ transformOrigin: `${TREE.x + 312 * TREE.s}px ${TREE.y + 250 * TREE.s}px` }}>
         <image href={`${BASE}/escena/arbol-${scene}-copa.webp`} x={TREE.x} y={TREE.y} width={624 * TREE.s} height={432 * TREE.s} />
+        <LitLantern x={LANTERN.x} y={LANTERN.y} />
+        <FlutterLeaves scene={scene} />
       </g>
 
       {/* Remi dormido al pie del tronco */}
@@ -80,23 +88,9 @@ export function RemiWelcome({ className }: { className?: string }) {
         </text>
       ))}
 
-      {/* libro abierto y lápiz junto a Remi: se quedó dormido estudiando */}
-      <g transform={`translate(${REMI.x - 34} ${REMI.y + REMI.h - 20})`}>
-        <ellipse cx={22} cy={14} rx={30} ry={4} fill="#1F3A1C" opacity={0.25} />
-        <path d="M0 8 L22 12 L22 -6 L2 -10 Z" fill="#FFF8EA" stroke="#C9B48E" strokeWidth={0.8} />
-        <path d="M44 8 L22 12 L22 -6 L42 -10 Z" fill="#FFFDF6" stroke="#C9B48E" strokeWidth={0.8} />
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i} stroke="#B9C4D6" strokeWidth={0.7}>
-            <line x1={5} y1={-5 + i * 3.6} x2={19} y2={-2.4 + i * 3.6} />
-            <line x1={25} y1={-2.4 + i * 3.6} x2={39} y2={-5 + i * 3.6} />
-          </g>
-        ))}
-        <path d="M22 12 L22 -6" stroke="#B89A6A" strokeWidth={1} />
-        <g transform="translate(48 10) rotate(-18)">
-          <rect x={0} y={-1.6} width={24} height={3.2} rx={1} fill="#F2C14E" />
-          <path d="M24 -1.6 L29 0 L24 1.6 Z" fill="#E8D2B0" />
-          <rect x={-3} y={-1.6} width={3} height={3.2} rx={0.8} fill="#E88A8A" />
-        </g>
+      {/* pila de libros, planos y herramientas alrededor de Remi (sin taparlo) */}
+      <g transform={`translate(${REMI.x} ${REMI.y + REMI.h}) scale(1.25) translate(${-REMI.x} ${-(REMI.y + REMI.h)})`}>
+        <StudyProps remiX={REMI.x} ground={REMI.y + REMI.h - 4} />
       </g>
 
       {/* hongos y matas de pasto al pie del tronco */}
@@ -132,6 +126,8 @@ export function RemiWelcome({ className }: { className?: string }) {
         </g>
       ))}
 
+      <Critters night={night} />
+
       {/* la mariposa vuela alrededor de Remi */}
       <g transform={`translate(${REMI.x + 80} ${REMI.y + 40})`}>
         <g className="rw-bfly-orbit">
@@ -148,7 +144,7 @@ export function RemiWelcome({ className }: { className?: string }) {
       </g>
 
       {/* hojas que caen despacio */}
-      {[[620, 0], [930, 3.2], [760, 6.4]].map(([x, d], i) => (
+      {[[620, 0], [930, 3.2], [760, 6.4], [540, 1.6], [860, 4.8], [700, 8]].map(([x, d], i) => (
         <path key={i} className="rw-leaf" d={`M${x} 70 q6 -7 12 0 q-6 7 -12 0Z`} fill={night ? "#4E7078" : "#8CBE6A"} style={{ animationDelay: `${d}s` }} />
       ))}
     </svg>

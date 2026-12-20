@@ -473,4 +473,25 @@ html.dark .tone-badge { color: rgb(var(--ink)); }
 @keyframes rw-firefly { 0% { transform: translate(0, 0); opacity: 0.1; } 50% { opacity: 1; } 100% { transform: translate(14px, -18px); opacity: 0.2; } }
 .rw-seed { animation: rw-seed 9s ease-in-out infinite; opacity: 0; }
 @keyframes rw-seed { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(160px, -140px); opacity: 0; } }
+/* copa de la portada: vaivén más marcado y hojitas que aletean */
+.rw-crown { transform-box: view-box; animation: rw-crown 5s ease-in-out infinite alternate; }
+@keyframes rw-crown { 0% { transform: rotate(-1.8deg) skewX(0.6deg); } 50% { transform: rotate(0.6deg) skewX(-0.4deg); } 100% { transform: rotate(2.2deg) skewX(0.8deg); } }
+.rw-flutter { animation: rw-flutter 1.8s ease-in-out infinite alternate; }
+@keyframes rw-flutter { from { transform: rotate(-22deg); } to { transform: rotate(26deg); } }
+.rw-lantern-glow { animation: rw-lantern 2.6s ease-in-out infinite alternate; }
+@keyframes rw-lantern { from { transform: scale(0.85); opacity: 0.25; } to { transform: scale(1.1); opacity: 0.45; } }
+/* mariposas pequeñas y abejas */
+.rw-fly-a { animation: rw-fly-a 12s ease-in-out infinite; }
+@keyframes rw-fly-a { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(60px, -40px); } 50% { transform: translate(130px, -10px); } 75% { transform: translate(60px, 20px); } }
+.rw-fly-b { animation: rw-fly-b 10s ease-in-out infinite; }
+@keyframes rw-fly-b { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-70px, -30px); } 60% { transform: translate(-20px, -70px); } 80% { transform: translate(30px, -20px); } }
+.rw-fly-c { animation: rw-fly-c 14s ease-in-out infinite; }
+@keyframes rw-fly-c { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(50px, -50px); } 45% { transform: translate(120px, -30px); } 70% { transform: translate(70px, 10px); } }
+.rw-bee { animation: rw-bee 4.2s ease-in-out infinite; }
+@keyframes rw-bee { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(14px, -10px); } 30% { transform: translate(26px, -2px); } 45% { transform: translate(18px, 8px); } 60% { transform: translate(4px, -6px); } 75% { transform: translate(-12px, 4px); } 90% { transform: translate(-6px, -8px); } }
+.rw-bee-wings { transform-box: fill-box; transform-origin: bottom; animation: rw-bee-wings 0.08s linear infinite alternate; }
+@keyframes rw-bee-wings { from { transform: scaleY(1); } to { transform: scaleY(0.4); } }
+.rw-pine { animation: rw-pine 6s ease-in-out infinite alternate; }
+@keyframes rw-pine { from { transform: skewX(-1deg); } to { transform: skewX(1.2deg); } }
+html.no-anim .rw-pine, html.no-anim .rw-crown, html.no-anim .rw-flutter, html.no-anim .rw-lantern-glow, html.no-anim .rw-fly-a, html.no-anim .rw-fly-b, html.no-anim .rw-fly-c, html.no-anim .rw-bee, html.no-anim .rw-bee-wings,
 html.no-anim .rw-bird, html.no-anim .rw-firefly, html.no-anim .rw-seed, html.no-anim .rw-bfly-orbit, html.no-anim .rw-zz, html.no-anim .rw-breathe, html.no-anim .rw-flower, html.no-anim .rw-bfly-path, html.no-anim .rw-bfly-flap, html.no-anim .rw-leaf, html.no-anim .rw-twinkle { animation: none; }
