@@ -42,12 +42,17 @@ type SectionKey = "leccion" | "lab" | "teoria" | "ejemplo" | "visual" | "videos"
  */
 const ORDER: SectionKey[] = ["leccion", "teoria", "lab", "ejemplo", "visual", "videos", "ejercicios"];
 
+/** Color de cada sección (índice de la paleta de la escena, ver globals.css). */
+const TONE: Record<SectionKey | "formulario", number> = { leccion: 1, formulario: 4, teoria: 2, lab: 6, ejemplo: 5, visual: 7, videos: 3, ejercicios: 1 };
+
 function Section({ icon, title, children, id }: { icon: ReactNode; title: string; children: ReactNode; id: string }) {
+  const tone = TONE[id as SectionKey] ?? 1;
   return (
-    <motion.section id={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="scroll-mt-24">
-      <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl">
-        <span className="text-accent-deep">{icon}</span> {title}
+    <motion.section id={id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className={`tone tone-${tone} scroll-mt-24`}>
+      <h2 className="mb-1.5 flex items-center gap-3 font-serif text-2xl">
+        <span className="tone-badge h-10 w-10 shrink-0">{icon}</span> {title}
       </h2>
+      <div className="tone-bar mb-4 ml-[3.25rem] w-40" />
       {children}
     </motion.section>
   );
@@ -127,7 +132,7 @@ export default function TopicPage() {
             </p>
           )}
           {topic.keyFormula && (
-            <div className="rounded-xl border border-accent/25 bg-ink/50 px-4 py-4 text-center font-serif text-xl text-accent-deep">{topic.keyFormula}</div>
+            <div className="tone-formula rounded-xl px-4 py-4 text-center font-serif text-xl">{topic.keyFormula}</div>
           )}
           <div className="prose-clara space-y-3">
             {topic.theory.map((p, i) => (
@@ -203,7 +208,7 @@ export default function TopicPage() {
         <ArrowLeft size={16} /> {subject.name}
       </Link>
 
-      <header className="mb-6">
+      <header className="tone-hero -mx-3 mb-6 rounded-3xl px-3 py-4">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="eyebrow">Tema {idx + 1}</span>
           {topic.hard && (
@@ -215,7 +220,7 @@ export default function TopicPage() {
           <span className="text-xs text-parchment-faint">{topic.minutes} min</span>
         </div>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="font-serif text-4xl leading-tight">{topic.title}</h1>
+          <h1 className="tone-title font-serif text-4xl leading-tight">{topic.title}</h1>
           <FocusToggle />
         </div>
         <p className="mt-2 text-lg text-parchment-dim">{topic.summary}</p>
@@ -236,11 +241,11 @@ export default function TopicPage() {
           {order.map((k) => (
             <Fragment key={k}>
               {k === "teoria" && getFormulario(topic.id) && (
-                <a href="#formulario" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1 text-sm text-parchment-dim hover:text-parchment">
+                <a href="#formulario" className={`tone-${TONE.formulario} tone-pill inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-sm`}>
                   <Sigma size={13} /> Fórmulas
                 </a>
               )}
-              <a href={`#${k}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-sm capitalize text-parchment-dim hover:text-parchment">
+              <a href={`#${k}`} className={`tone-${TONE[k]} tone-pill shrink-0 rounded-full px-3 py-1 text-sm capitalize`}>
                 {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: hasDraw ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
               </a>
             </Fragment>

@@ -44,7 +44,7 @@ function Block({ title, children, note, how, why, go }: { title: ReactNode; chil
   return (
     <section className="card overflow-hidden p-5">
       <div className="mb-3 flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-deep">
+        <span className="tone-badge h-11 w-11 shrink-0 rounded-full">
           <Sparkles size={20} />
         </span>
         <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ function Block({ title, children, note, how, why, go }: { title: ReactNode; chil
         <div className="mb-3 space-y-1.5 text-sm leading-relaxed">
           {how && (
             <p>
-              <b className="text-accent-deep">Qué hacer:</b> {how}
+              <b className="tone-text">Qué hacer:</b> {how}
             </p>
           )}
           {why && (
@@ -809,7 +809,11 @@ export function MethodBlocks({ where, extras, topic, subject, sections = [] }: {
             : "Usa estas actividades al terminar para comprobar que lo entendiste y para repasar."}
         </p>
       </div>
-      {list.map(([, node]) => node)}
+      {list.map(([k, node], i) => (
+        <div key={k} className={`tone tone-${((i + (where === "top" ? 2 : 4)) % 7) + 1}`}>
+          {node}
+        </div>
+      ))}
     </div>
   );
 }

@@ -351,14 +351,84 @@ html.dark .notebook-paper {
   100% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0); }
 }
 
-/* Remi en el columpio: vaivén desde la rama, al mismo ritmo que sus piernas (2,8 s) */
-.remi-swing { animation: remi-swing 2.8s ease-in-out infinite alternate; }
-.remi-swing-shadow { animation: remi-swing-shadow 2.8s ease-in-out infinite alternate; }
-@keyframes remi-swing { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
-@keyframes remi-swing-shadow { from { transform: translateX(26px) scaleX(0.85); } 50% { transform: translateX(0) scaleX(1.05); } to { transform: translateX(-26px) scaleX(0.85); } }
-/* Remi sin árbol: se mece sentado; regando: se inclina hacia el arbolito */
-.remi-idle { animation: remi-idle 3.2s ease-in-out infinite alternate; }
-.remi-pour { animation: remi-pour 2.6s ease-in-out infinite alternate; }
-@keyframes remi-idle { from { transform: rotate(-3.5deg) translateY(0); } 50% { transform: rotate(0deg) translateY(-1.5px); } to { transform: rotate(3.5deg) translateY(0); } }
-@keyframes remi-pour { from { transform: rotate(-1deg); } to { transform: rotate(5deg) translateY(-0.8px); } }
-html.no-anim .remi-swing, html.no-anim .remi-swing-shadow, html.no-anim .remi-idle, html.no-anim .remi-pour { animation: none; }
+/* Remi en el columpio: vaivén amplio desde la rama */
+.remi-swing { animation: remi-swing 2.4s ease-in-out infinite alternate; }
+.remi-swing-shadow { animation: remi-swing-shadow 2.4s ease-in-out infinite alternate; }
+@keyframes remi-swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes remi-swing-shadow { from { transform: translateX(44px) scaleX(0.8); } 50% { transform: translateX(0) scaleX(1.1); } to { transform: translateX(-44px) scaleX(0.8); } }
+/* Remi sin árbol: se mece sentado y cada tanto persigue la mariposa a saltitos, se da vuelta y vuelve */
+.remi-idle { animation: remi-idle 1.6s ease-in-out infinite alternate; }
+@keyframes remi-idle { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-1px); } }
+.remi-wander { animation: remi-wander 11s ease-in-out infinite; }
+@keyframes remi-wander {
+  0%, 22% { transform: translate(0, 0) scaleX(1); }
+  25% { transform: translate(7px, -7px) scaleX(1); }
+  28% { transform: translate(14px, 0) scaleX(1); }
+  31% { transform: translate(21px, -7px) scaleX(1); }
+  34% { transform: translate(28px, 0) scaleX(1); }
+  37% { transform: translate(35px, -6px) scaleX(1); }
+  40%, 47% { transform: translate(40px, 0) scaleX(1); }
+  50%, 60% { transform: translate(40px, 0) scaleX(-1); }
+  63% { transform: translate(33px, -7px) scaleX(-1); }
+  66% { transform: translate(26px, 0) scaleX(-1); }
+  69% { transform: translate(19px, -7px) scaleX(-1); }
+  72% { transform: translate(12px, 0) scaleX(-1); }
+  75% { transform: translate(5px, -6px) scaleX(-1); }
+  78%, 86% { transform: translate(0, 0) scaleX(-1); }
+  89%, 100% { transform: translate(0, 0) scaleX(1); }
+}
+.remi-bfly-path { animation: remi-bfly-path 11s ease-in-out infinite; }
+@keyframes remi-bfly-path {
+  0% { transform: translate(0, 0); } 8% { transform: translate(-14px, -10px); } 16% { transform: translate(-4px, -20px); } 22% { transform: translate(8px, -6px); }
+  30% { transform: translate(22px, -16px); } 38% { transform: translate(40px, -4px); } 46% { transform: translate(52px, -18px); }
+  54% { transform: translate(36px, -26px); } 62% { transform: translate(24px, -8px); } 70% { transform: translate(10px, -18px); }
+  80% { transform: translate(-6px, -4px); } 90% { transform: translate(-12px, -16px); } 100% { transform: translate(0, 0); }
+}
+.remi-bfly-path2 { animation: remi-bfly-path2 7s ease-in-out infinite; }
+@keyframes remi-bfly-path2 { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(20px, -12px); } 50% { transform: translate(40px, 2px); } 75% { transform: translate(16px, 8px); } }
+.remi-bfly-flap { transform-box: fill-box; transform-origin: center; animation: remi-flap 0.18s ease-in-out infinite alternate; }
+@keyframes remi-flap { from { transform: scaleX(1); } to { transform: scaleX(0.2); } }
+/* Remi regando: se inclina con la regadera, cambia el peso de un pie al otro y caen gotas */
+.remi-pour { animation: remi-pour 2.2s ease-in-out infinite alternate; }
+@keyframes remi-pour { from { transform: rotate(-3deg); } to { transform: rotate(8deg) translateY(-1px); } }
+.remi-step { animation: remi-step 0.9s ease-in-out infinite alternate; }
+@keyframes remi-step { from { transform: translate(-1.5px, 0) rotate(-2deg); } to { transform: translate(1.5px, -2px) rotate(2deg); } }
+.remi-drop { animation: remi-drop 1.4s ease-in infinite; opacity: 0; }
+@keyframes remi-drop { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.95; } 100% { transform: translateY(28px); opacity: 0; } }
+.remi-puddle { animation: remi-puddle 1.4s ease-in-out infinite alternate; }
+@keyframes remi-puddle { from { transform: scaleX(0.7); opacity: 0.25; } to { transform: scaleX(1.15); opacity: 0.55; } }
+html.no-anim .remi-swing, html.no-anim .remi-swing-shadow, html.no-anim .remi-idle, html.no-anim .remi-pour, html.no-anim .remi-wander, html.no-anim .remi-step,
+html.no-anim .remi-bfly-path, html.no-anim .remi-bfly-path2, html.no-anim .remi-bfly-flap, html.no-anim .remi-drop, html.no-anim .remi-puddle { animation: none; }
+
+/* ——— Colores de las secciones de cada tema: una paleta viva por escena ——— */
+html[data-scene="amanecer"] { --sec-1: 214 84 132; --sec-2: 232 112 82; --sec-3: 146 98 204; --sec-4: 206 148 40; --sec-5: 64 142 210; --sec-6: 38 160 130; --sec-7: 190 60 110; }
+html[data-scene="mediodia"] { --sec-1: 32 122 214; --sec-2: 14 158 168; --sec-3: 56 160 72; --sec-4: 222 150 20; --sec-5: 236 110 40; --sec-6: 222 76 96; --sec-7: 120 92 214; }
+html[data-scene="atardecer"] { --sec-1: 232 106 40; --sec-2: 204 62 120; --sec-3: 222 150 30; --sec-4: 136 78 190; --sec-5: 232 96 120; --sec-6: 190 96 50; --sec-7: 92 84 200; }
+html[data-scene="noche"] { --sec-1: 255 200 100; --sec-2: 110 176 255; --sec-3: 176 146 255; --sec-4: 100 220 180; --sec-5: 255 130 180; --sec-6: 255 160 80; --sec-7: 80 210 235; }
+html { --sec-1: var(--accent); --sec-2: var(--accent); --sec-3: var(--accent); --sec-4: var(--accent); --sec-5: var(--accent); --sec-6: var(--accent); --sec-7: var(--accent); }
+.tone-1 { --t: var(--sec-1); --t2: var(--sec-2); }
+.tone-2 { --t: var(--sec-2); --t2: var(--sec-3); }
+.tone-3 { --t: var(--sec-3); --t2: var(--sec-4); }
+.tone-4 { --t: var(--sec-4); --t2: var(--sec-5); }
+.tone-5 { --t: var(--sec-5); --t2: var(--sec-6); }
+.tone-6 { --t: var(--sec-6); --t2: var(--sec-7); }
+.tone-7 { --t: var(--sec-7); --t2: var(--sec-1); }
+/* insignia del título de cada sección */
+.tone-badge { display: grid; place-items: center; border-radius: 0.9rem; color: #fff; background: linear-gradient(135deg, rgb(var(--t)), rgb(var(--t2))); box-shadow: 0 6px 16px -6px rgb(var(--t) / 0.7); }
+html.dark .tone-badge { color: rgb(var(--ink)); }
+/* raya de color bajo el título */
+.tone-bar { height: 3px; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--t)), rgb(var(--t2)) 60%, transparent); }
+.tone-text { color: rgb(var(--t)); }
+/* tarjetas dentro de una sección: borde y degradado suave de su color */
+.tone .card, .tone .card-raised, .scene-page .tone .card, .scene-page .tone .card-raised {
+  border-color: rgb(var(--t) / 0.38);
+  background-image: linear-gradient(165deg, rgb(var(--t) / 0.15), rgb(var(--t2) / 0.06) 42%, transparent 75%);
+}
+/* fórmula clave destacada */
+.tone-formula { border: 1px solid rgb(var(--t) / 0.45); color: rgb(var(--t)); background: linear-gradient(135deg, rgb(var(--t) / 0.16), rgb(var(--t2) / 0.12)); }
+/* pastillas de navegación del tema */
+.tone-pill { border: 1px solid rgb(var(--t) / 0.4); background: rgb(var(--t) / 0.12); color: rgb(var(--t)); font-weight: 600; }
+.tone-pill:hover { background: rgb(var(--t) / 0.22); }
+/* encabezado del tema con manchas de color de la escena */
+.tone-hero { background: radial-gradient(120% 90% at 0% 0%, rgb(var(--sec-1) / 0.22), transparent 55%), radial-gradient(90% 80% at 100% 10%, rgb(var(--sec-3) / 0.2), transparent 60%), radial-gradient(80% 70% at 60% 100%, rgb(var(--sec-6) / 0.16), transparent 60%); }
+.tone-title { background: linear-gradient(90deg, rgb(var(--text)), rgb(var(--sec-1)) 72%, rgb(var(--sec-3))); -webkit-background-clip: text; background-clip: text; color: transparent; }

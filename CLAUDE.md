@@ -80,7 +80,11 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 **Lecciones con voz** (`src/lib/speech.ts`, `src/components/lesson/LessonPlayer.tsx`): `speakNatural` pone en cola trozos de hasta ~200 letras y devuelve un control con pausa propia (cancela y recuerda el trozo; al reanudar sigue desde ahí). No usar `speechSynthesis.pause`: falla con voces en línea. Se prefieren voces del dispositivo (responden al instante).
 
+**Citas:** 25 personas, 5 venezolanas (Simón Rodríguez, Andrés Bello, Simón Bolívar, Rómulo Gallegos, Arturo Uslar Pietri). Si falta un retrato, `Portrait` muestra las iniciales.
+
 **Inteligencias:** 7 (sin naturalista): espacial, lógica, lingüística, musical, corporal, interpersonal, intrapersonal. La musical agrega «Ponle ritmo» (versos con metrónomo y regla nemotécnica). El test tiene 11 preguntas.
+
+**Colores de los temas:** cada sección del tema tiene su color (`TONE` en la página del tema, clases `.tone-N`, `.tone-badge`, `.tone-pill` en globals.css) tomado de una paleta viva distinta por escena (`--sec-1` … `--sec-7`).
 
 **Colores:** la palabra destacada de los títulos (`em`) usa `--title-em`, distinto en cada escena. Los personajes de perfil solo usan el estilo «redondo».
 
@@ -114,7 +118,7 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 - Mascota: **Remi**, castor con casco amarillo (dibujos del usuario en `public/remi/*.svg`, recortados de su paquete de animación). Vive en la escena junto al árbol (`src/components/scene/Remi.tsx`, montado en `SceneBackdrop` entre las nubes y la copa):
   - etapa 0: sentado jugando con una mariposa (espejado hacia el lago; falta un dibujo de tres cuartos de espaldas);
   - etapa 1: riega el arbolito (falta la versión con abono);
-  - se mece (`.remi-idle`) o se inclina al regar (`.remi-pour`); a los dibujos se les quitó la regla de «reducir movimiento» del sistema para que siempre se muevan (la app usa su propio interruptor);
+  - sin árbol persigue a saltitos una mariposa propia (`.remi-wander`, `.remi-bfly-path`) y se mece (`.remi-idle`); al regar se inclina, cambia de pie y caen gotas (`.remi-pour`, `.remi-step`, `.remi-drop`); a los dibujos se les quitó la regla de «reducir movimiento» del sistema para que siempre se muevan (la app usa su propio interruptor);
   - en el celular la cita del día va debajo del paisaje para que se vean el árbol y Remi;
   - etapa 2: se columpia de la rama (`.remi-swing` en globals.css). El columpio pintado se borró de los fondos `*-2.webp` y `*-2-copa.webp`.
 

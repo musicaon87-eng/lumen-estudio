@@ -25,7 +25,7 @@ export function Remi({ scene, stage }: { scene: SceneName; stage: TreeStage }) {
   const style = { filter: [TINT[scene], glow].filter(Boolean).join(" ") };
 
   if (stage === 0) {
-    // Sentado en el pasto, mirando hacia el lago (de espaldas a la vista, en diagonal), con la mariposa.
+    // Sin árbol: juega con una mariposa. Cada tanto se levanta, la persigue dando saltitos, se da vuelta y vuelve.
     const k = 0.27;
     const w = 310 * k;
     const h = 340 * k;
@@ -33,29 +33,42 @@ export function Remi({ scene, stage }: { scene: SceneName; stage: TreeStage }) {
     const y = 402 - (362 - 40) * k;
     return (
       <g className="remi" style={style} aria-hidden>
-        <ellipse cx={750} cy={401} rx={25} ry={4} fill="#2E4A22" opacity={0.2} />
-        <g className="remi-idle" style={{ transformOrigin: "750px 402px" }}>
-          <g transform={`translate(${2 * x + w} 0) scale(-1 1)`}>
-            <image href={`${BASE}/remi/remi-mariposa.svg`} x={x} y={y} width={w} height={h} />
+        <g className="remi-wander" style={{ transformOrigin: "750px 402px" }}>
+          <ellipse className="remi-hop-shadow" cx={750} cy={401} rx={25} ry={4} fill="#2E4A22" opacity={0.2} style={{ transformOrigin: "750px 401px" }} />
+          <g className="remi-idle" style={{ transformOrigin: "750px 402px" }}>
+            <g transform={`translate(${2 * x + w} 0) scale(-1 1)`}>
+              <image href={`${BASE}/remi/remi-mariposa.svg`} x={x} y={y} width={w} height={h} />
+            </g>
           </g>
         </g>
+        <Butterfly x={772} y={352} path="remi-bfly-path" />
       </g>
     );
   }
 
   if (stage === 1) {
-    // Al lado del arbolito, inclinando la regadera hacia la base del tronco.
+    // Árbol creciendo: riega el arbolito; se inclina con la regadera, caen gotas y da pasitos de un pie al otro.
     const k = 0.27;
     const w = 330 * k;
     const h = 330 * k;
     const x = 750 - (333 - 30) * k;
     const y = 404 - (362 - 40) * k;
+    const spoutX = x + (333 - 30) * k;
+    const spoutY = y + (256 - 40) * k;
     return (
       <g className="remi" style={style} aria-hidden>
         <ellipse cx={705} cy={403} rx={23} ry={3.8} fill="#2E4A22" opacity={0.22} />
-        <g className="remi-pour" style={{ transformOrigin: "705px 404px" }}>
-          <image href={`${BASE}/remi/remi-riego.svg`} x={x} y={y} width={w} height={h} />
+        <g className="remi-step" style={{ transformOrigin: "705px 404px" }}>
+          <g className="remi-pour" style={{ transformOrigin: "705px 404px" }}>
+            <image href={`${BASE}/remi/remi-riego.svg`} x={x} y={y} width={w} height={h} />
+            {[0, 0.35, 0.7, 1.05].map((d, i) => (
+              <ellipse key={i} className="remi-drop" cx={spoutX + 1 + (i % 2) * 2} cy={spoutY} rx={1.7} ry={2.6} fill="#6FB8D6" style={{ animationDelay: `${d}s` }} />
+            ))}
+          </g>
         </g>
+        {/* charquito que brilla al pie del arbolito */}
+        <ellipse className="remi-puddle" cx={spoutX + 4} cy={404} rx={9} ry={1.8} fill="#7CC3DA" style={{ transformOrigin: `${spoutX + 4}px 404px` }} />
+        <Butterfly x={690} y={338} path="remi-bfly-path2" small />
       </g>
     );
   }
@@ -77,6 +90,24 @@ export function Remi({ scene, stage }: { scene: SceneName; stage: TreeStage }) {
       <g className="remi-swing" style={{ transformOrigin: pivot }}>
         <path d={`M${ropeL} ${top} L${ropeL} ${seatY + 2} M${ropeR} ${top} L${ropeR} ${seatY + 2}`} stroke="#7A4E32" strokeWidth={1.3} strokeLinecap="round" />
         <image href={`${BASE}/remi/remi-columpio.svg`} x={imgX} y={imgY} width={240 * k} height={290 * k} />
+      </g>
+    </g>
+  );
+}
+
+/** Mariposa propia de la escena: aletea y vuela en lazos alrededor de Remi. */
+function Butterfly({ x, y, path, small }: { x: number; y: number; path: string; small?: boolean }) {
+  const s = small ? 0.8 : 1.15;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g className={path}>
+        <g className="remi-bfly-flap">
+          <ellipse cx={-3.2} cy={-1.6} rx={3.4} ry={2.5} fill="#F59BC0" />
+          <ellipse cx={3.2} cy={-1.6} rx={3.4} ry={2.5} fill="#F59BC0" />
+          <ellipse cx={-2.4} cy={1.7} rx={2.2} ry={1.7} fill="#F7C65E" />
+          <ellipse cx={2.4} cy={1.7} rx={2.2} ry={1.7} fill="#F7C65E" />
+        </g>
+        <rect x={-0.55} y={-3} width={1.1} height={6} rx={0.55} fill="#5B3A2E" />
       </g>
     </g>
   );
