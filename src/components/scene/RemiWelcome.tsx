@@ -53,10 +53,10 @@ export function RemiWelcome({ className }: { className?: string }) {
       <BigPines scene={scene} />
 
       {/* «Lumen» grande, al fondo, ocupando la derecha */}
-      <text x={46} y={238} textAnchor="start" className="font-serif" fontSize={150} fontWeight={600} letterSpacing={-3} fill="#1B2440" opacity={0.18} filter={`url(#${id}-soft)`}>
+      <text x={46} y={240} textAnchor="start" style={{ fontFamily: "var(--font-elegant), Georgia, serif", fontStyle: "italic" }} fontSize={172} fontWeight={600} letterSpacing={1} fill="#1B2440" opacity={0.18} filter={`url(#${id}-soft)`}>
         Lumen
       </text>
-      <text x={40} y={232} textAnchor="start" className="font-serif" fontSize={150} fontWeight={600} letterSpacing={-3} fill={`url(#${id}-word)`}>
+      <text x={40} y={234} textAnchor="start" style={{ fontFamily: "var(--font-elegant), Georgia, serif", fontStyle: "italic" }} fontSize={172} fontWeight={600} letterSpacing={1} fill={`url(#${id}-word)`}>
         Lumen
       </text>
 

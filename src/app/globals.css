@@ -482,13 +482,13 @@ html.dark .tone-badge { color: rgb(var(--ink)); }
 @keyframes rw-lantern { from { transform: scale(0.85); opacity: 0.25; } to { transform: scale(1.1); opacity: 0.45; } }
 /* mariposas pequeñas y abejas */
 .rw-fly-a { animation: rw-fly-a 12s ease-in-out infinite; }
-@keyframes rw-fly-a { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(60px, -40px); } 50% { transform: translate(130px, -10px); } 75% { transform: translate(60px, 20px); } }
+@keyframes rw-fly-a { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(70px, -40px); } 40% { transform: translate(20px, -10px); } 60% { transform: translate(-90px, -35px); } 80% { transform: translate(-140px, 10px); } }
 .rw-fly-b { animation: rw-fly-b 10s ease-in-out infinite; }
-@keyframes rw-fly-b { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-70px, -30px); } 60% { transform: translate(-20px, -70px); } 80% { transform: translate(30px, -20px); } }
+@keyframes rw-fly-b { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-110px, -30px); } 50% { transform: translate(-180px, -60px); } 75% { transform: translate(-60px, -20px); } }
 .rw-fly-c { animation: rw-fly-c 14s ease-in-out infinite; }
-@keyframes rw-fly-c { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(50px, -50px); } 45% { transform: translate(120px, -30px); } 70% { transform: translate(70px, 10px); } }
+@keyframes rw-fly-c { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(60px, -40px); } 50% { transform: translate(-40px, -70px); } 75% { transform: translate(-100px, -10px); } }
 .rw-bee { animation: rw-bee 4.2s ease-in-out infinite; }
-@keyframes rw-bee { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(14px, -10px); } 30% { transform: translate(26px, -2px); } 45% { transform: translate(18px, 8px); } 60% { transform: translate(4px, -6px); } 75% { transform: translate(-12px, 4px); } 90% { transform: translate(-6px, -8px); } }
+@keyframes rw-bee { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-20px, -10px); } 30% { transform: translate(-46px, -2px); } 45% { transform: translate(-30px, 8px); } 60% { transform: translate(6px, -6px); } 75% { transform: translate(24px, 4px); } 90% { transform: translate(10px, -8px); } }
 .rw-bee-wings { transform-box: fill-box; transform-origin: bottom; animation: rw-bee-wings 0.08s linear infinite alternate; }
 @keyframes rw-bee-wings { from { transform: scaleY(1); } to { transform: scaleY(0.4); } }
 .rw-pine { animation: rw-pine 6s ease-in-out infinite alternate; }

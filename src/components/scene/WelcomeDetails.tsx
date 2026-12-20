@@ -8,13 +8,26 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** Textura de corteza sobre el tronco: vetas, nudos, luz a un lado y sombra al otro (recortada a la forma del tronco). */
 export function BarkTexture({ id, tree, scene }: { id: string; tree: { s: number; x: number; y: number }; scene: string }) {
   const night = scene === "noche";
-  // vetas verticales que siguen el tronco, de 840 a 990 y de 58 a 392
-  const veins = Array.from({ length: 22 }, (_, i) => {
-    const x = 846 + i * 6.6 + ((i * 37) % 5);
-    const w = 1.2 + ((i * 13) % 4) * 0.5;
-    const d = `M${x} 60 C${x + 4} 120 ${x - 5} 170 ${x + 2} 230 S${x - 6} 330 ${x + (i < 11 ? -8 : 10)} 392`;
-    return { d, w, dark: i % 3 !== 0 };
-  });
+  // vetas orgánicas: trazos cortos que serpentean y se cortan, como corteza real (nada de líneas rectas largas)
+  const rnd = (n: number) => {
+    const x = Math.sin(n * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const veins: { d: string; w: number; dark: boolean }[] = [];
+  for (let i = 0; i < 46; i++) {
+    const x0 = 846 + rnd(i) * 140;
+    const y0 = 62 + rnd(i + 99) * 300;
+    const len = 40 + rnd(i + 7) * 70;
+    const bend = (rnd(i + 3) - 0.5) * 22;
+    const lean = (x0 - 915) * 0.06;
+    veins.push({
+      d: `M${x0} ${y0} C${x0 + bend} ${y0 + len * 0.33} ${x0 - bend * 0.8 + lean} ${y0 + len * 0.66} ${x0 + bend * 0.4 + lean * 1.6} ${y0 + len}`,
+      w: 1 + rnd(i + 5) * 2.6,
+      dark: rnd(i + 11) > 0.3,
+    });
+  }
+  // grietas que se abren en forma de ojo
+  const eyes = Array.from({ length: 9 }, (_, i) => ({ x: 856 + rnd(i + 200) * 120, y: 90 + rnd(i + 300) * 260, h: 10 + rnd(i + 400) * 16 }));
   return (
     <g aria-hidden>
       <defs>
@@ -28,14 +41,17 @@ export function BarkTexture({ id, tree, scene }: { id: string; tree: { s: number
           <stop offset="1" stopColor="#2A1508" stopOpacity="0.45" />
         </linearGradient>
         <filter id={`${id}-grain`} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="3" seed="7" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.5 0.12" numOctaves="3" seed="7" />
           <feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.06  0 0 0 0.9 -0.32" />
         </filter>
       </defs>
       <g mask={`url(#${id}-trunk)`}>
         <rect x={820} y={40} width={200} height={360} filter={`url(#${id}-grain)`} opacity={0.75} />
         {veins.map((v, i) => (
-          <path key={i} d={v.d} stroke={v.dark ? "#3E2412" : "#C89A6A"} strokeOpacity={v.dark ? 0.42 : 0.28} strokeWidth={v.w} fill="none" strokeLinecap="round" />
+          <path key={i} d={v.d} stroke={v.dark ? "#3E2412" : "#C89A6A"} strokeOpacity={v.dark ? 0.34 : 0.24} strokeWidth={v.w} fill="none" strokeLinecap="round" />
+        ))}
+        {eyes.map((e, i) => (
+          <path key={i} d={`M${e.x} ${e.y} q4 ${e.h / 2} 0 ${e.h} q-4 ${-e.h / 2} 0 ${-e.h}Z`} fill="#3A2010" opacity={0.3} />
         ))}
         {/* nudos */}
         <g>
@@ -164,11 +180,9 @@ export function Critters({ night }: { night: boolean }) {
     { x: 300, y: 320, c: ["#9CC8F2", "#FFFFFF"], cls: "rw-fly-a", d: 0 },
     { x: 460, y: 300, c: ["#FFD36A", "#F59B5B"], cls: "rw-fly-b", d: -3 },
     { x: 140, y: 340, c: ["#C9A6F0", "#F7C6E6"], cls: "rw-fly-c", d: -1.5 },
-    { x: 560, y: 260, c: ["#FFFFFF", "#F7E08A"], cls: "rw-fly-a", d: -5 },
   ];
   const bees = [
     { x: 620, y: 352, d: 0 },
-    { x: 380, y: 362, d: -1.1 },
     { x: 980, y: 340, d: -2.2 },
   ];
   return (
@@ -213,19 +227,19 @@ export function BigPines({ scene }: { scene: string }) {
   };
   const [mid, light, dark] = pal[scene] ?? pal.mediodia;
   const trees = [
-    { x: 30, base: 372, h: 190, w: 70 },
-    { x: 92, base: 380, h: 150, w: 56 },
-    { x: 150, base: 368, h: 210, w: 76 },
-    { x: 226, base: 376, h: 130, w: 50 },
-    { x: 400, base: 352, h: 96, w: 38 },
-    { x: 440, base: 356, h: 78, w: 32 },
+    { x: 24, base: 336, h: 118, w: 44 },
+    { x: 66, base: 340, h: 92, w: 36 },
+    { x: 108, base: 334, h: 132, w: 48 },
+    { x: 160, base: 340, h: 84, w: 32 },
+    { x: 380, base: 330, h: 62, w: 24 },
+    { x: 408, base: 332, h: 50, w: 20 },
   ];
   return (
     <g aria-hidden>
       {trees.map((t, i) => {
         const tiers = 5;
         return (
-          <g key={i} className="rw-pine" style={{ transformOrigin: `${t.x}px ${t.base}px`, animationDelay: `${-i * 0.7}s` }}>
+          <g key={i} className="rw-pine" opacity={0.82} style={{ transformOrigin: `${t.x}px ${t.base}px`, animationDelay: `${-i * 0.7}s` }}>
             <rect x={t.x - t.w * 0.06} y={t.base - t.h * 0.12} width={t.w * 0.12} height={t.h * 0.14} fill="#5A3E2A" />
             {Array.from({ length: tiers }, (_, k) => {
               const top = t.base - t.h + (k * t.h * 0.78) / tiers;

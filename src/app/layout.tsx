@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Fraunces, Nunito } from "next/font/google";
+import { Caveat, Cormorant_Garamond, Fraunces, Nunito } from "next/font/google";
 import "./globals.css";
 import { PaintedBackground } from "@/components/PaintedBackground";
 import { ThemeSync, themeInitScript } from "@/components/ThemeSync";
@@ -8,6 +8,8 @@ import { ThemeSync, themeInitScript } from "@/components/ThemeSync";
 const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap", style: ["normal", "italic"], axes: ["SOFT", "opsz"] });
 const sans = Nunito({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap" });
+// Logo de la portada: Cormorant Garamond, una serif clásica y elegante.
+const elegant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-elegant", display: "swap", weight: ["500", "600"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "Lumen",
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${hand.variable}`}>
+    <html lang="es" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${hand.variable} ${elegant.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
