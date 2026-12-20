@@ -23,8 +23,11 @@ export const METODO_CALCULO: Record<string, TopicMethod> = {
     },
     challenge: "Calcula lím (x→2) de (x² − 4)/(x − 2). ¿Qué pasa si sustituyes directamente?",
     challengeAnswer: "Sustituir da 0/0 (indeterminación). Factorizando: (x − 2)(x + 2)/(x − 2) = x + 2, y en x = 2 el límite es 4.",
-    move: "Camina lentamente hacia una pared dando pasos cada vez más cortos, la mitad del anterior, sin tocarla. Tu posición «tiende» a la pared: eso es un límite. Luego acércate desde el otro lado de una puerta y compara.",
-    draw: "Dibuja la recta y = x + 3 y marca un círculo vacío en (3, 6). Señala con flechas cómo los valores se acercan a 6 desde la izquierda y la derecha: ese hueco es (x² − 9)/(x − 3).",
+    challengeSteps: ["Sustituimos x = 2 directamente: arriba 2² − 4 = 0 y abajo 2 − 2 = 0. Sale 0/0: una indeterminación, no la respuesta.", "El 0/0 avisa que arriba y abajo comparten un factor que vale 0 en x = 2. Lo buscamos factorizando: x² − 4 = (x − 2)(x + 2).", "Cancelamos (x − 2): es válido porque en el límite x se acerca a 2 sin ser 2, así que no dividimos entre cero. Queda x + 2.", "Sustituimos otra vez: 2 + 2 = 4. Comprobación: con x = 1,99 la fracción da 3,99 y con x = 2,01 da 4,01. El límite es 4."],
+    move: "1) Párate a unos 2 m de una pared. 2) Da un paso que cubra la mitad de la distancia que te falta; luego otro que cubra la mitad de lo que queda, y así 6 o 7 veces. 3) Observa que cada vez estás más cerca pero nunca la tocas. 4) Repite acercándote a la misma marca desde el lado contrario (por ejemplo, del otro lado de una puerta abierta).",
+    moveWhy: "Tu posición se acerca cada vez más a la pared aunque nunca llegues: eso es exactamente lo que describe un límite, el valor al que «tiende» algo sin necesidad de alcanzarlo. Acercarte desde los dos lados son los límites laterales: el límite existe solo si ambos caminos llevan al mismo lugar.",
+    draw: "1) Dibuja ejes x e y y la recta y = x + 3 (pasa por (0, 3) y (3, 6)). 2) En el punto (3, 6) dibuja un círculo vacío: ahí la fracción (x² − 9)/(x − 3) no existe porque daría 0/0. 3) Dibuja una flecha sobre la recta llegando al hueco desde la izquierda y otra desde la derecha. 4) Escribe al lado: «lím = 6».",
+    drawCheck: "Debe verse una recta inclinada con un único hueco en (3, 6) y dos flechas que apuntan a ese hueco desde lados opuestos. Lo importante es notar que la función no tiene valor en x = 3, pero ambas flechas señalan la misma altura, 6: el límite habla de hacia dónde va la curva, no de lo que pasa justo en el punto.",
   },
   "calc-derivadas": {
     terms: [
@@ -43,8 +46,11 @@ export const METODO_CALCULO: Record<string, TopicMethod> = {
     ],
     challenge: "Si f(x) = x², ¿cuál es la pendiente de la tangente en x = 5? ¿Y en x = −1?",
     challengeAnswer: "f′(x) = 2x, así que en x = 5 la pendiente es 10 y en x = −1 es −2 (la función decrece ahí).",
-    move: "Inclina un libro o una regla sobre una superficie curva (una pelota o una botella) para que solo la toque en un punto. Deslízalo por la curva y observa cómo cambia la inclinación: es la tangente en cada punto.",
-    draw: "Dibuja la parábola y = x². En x = 1 traza una secante hasta x = 3, luego otra hasta x = 2 y otra hasta x = 1,5. Observa cómo se acercan a la tangente de pendiente 2.",
+    challengeSteps: ["La pendiente de la tangente es la derivada. Para f(x) = x², la derivada es f′(x) = 2x (con la definición: [(x + h)² − x²]/h = 2x + h → 2x cuando h → 0).", "En x = 5: f′(5) = 2·5 = 10. La curva sube 10 unidades por cada unidad que avanza: está muy empinada.", "En x = −1: f′(−1) = 2·(−1) = −2. La pendiente es negativa, así que en ese punto la función baja.", "Tiene sentido con la gráfica de la parábola: a la izquierda del 0 desciende y a la derecha sube, cada vez más inclinada."],
+    move: "1) Toma una pelota o una botella y una regla (o un libro delgado). 2) Apoya la regla sobre la pelota de modo que la toque en un solo punto. 3) Muévela despacio por la superficie, siempre tocando un solo punto, y mira cómo cambia su inclinación. 4) Busca el punto más alto: ahí la regla queda horizontal.",
+    moveWhy: "La regla hace de recta tangente: en cada punto toma la inclinación exacta de la curva, que es lo que mide la derivada. Fíjate que la inclinación cambia según dónde la apoyes, y que en la cima queda horizontal: ahí la derivada vale cero, que es justo como se encuentran máximos y mínimos.",
+    draw: "1) Dibuja la parábola y = x² entre x = 0 y x = 3 y marca el punto P = (1, 1). 2) Une P con (3, 9): secante de pendiente (9 − 1)/2 = 4. 3) Une P con (2, 4): pendiente 3. 4) Une P con (1,5; 2,25): pendiente 2,5. 5) Dibuja la tangente en P con pendiente 2 (pasa por (0, −1) y (2, 3)).",
+    drawCheck: "Debes ver varias rectas que salen de P y se van «acostando» a medida que el segundo punto se acerca: sus pendientes bajan de 4 a 3 a 2,5 y se acercan a 2. La última, la tangente, toca la parábola solo en P. Eso es la derivada: el valor al que tienden las pendientes de las secantes cuando h → 0.",
   },
   "calc-reglas": {
     terms: [
@@ -68,8 +74,11 @@ export const METODO_CALCULO: Record<string, TopicMethod> = {
     },
     challenge: "Deriva f(x) = (2x + 1)³ y evalúa en x = 0.",
     challengeAnswer: "Por la cadena: f′(x) = 3(2x + 1)²·2 = 6(2x + 1)². En x = 0: 6.",
-    move: "Haz la regla de la cadena con muñecas rusas o con cajas una dentro de otra: abre la de afuera (deriva afuera), luego la de adentro (deriva adentro) y di en voz alta «multiplico» en cada paso.",
-    draw: "Haz un mapa con cinco cajas: potencia, constante, producto, cociente y cadena. En cada una escribe la fórmula y un ejemplo resuelto; une con flechas las que suelen usarse juntas.",
+    challengeSteps: ["f(x) = (2x + 1)³ es una función dentro de otra: afuera está «algo al cubo» y adentro está 2x + 1. Hay que usar la regla de la cadena.", "Derivamos la de afuera dejando intacto lo de adentro (regla de la potencia): 3(2x + 1)².", "Multiplicamos por la derivada de la de adentro: la derivada de 2x + 1 es 2. Entonces f′(x) = 3(2x + 1)²·2 = 6(2x + 1)².", "Evaluamos en x = 0: 6·(0 + 1)² = 6·1 = 6. Si olvidas el ·2 obtendrías 3: ese es el error típico."],
+    move: "1) Busca dos cajas o recipientes, uno dentro del otro (o una mano cerrada dentro de la otra). 2) Di en voz alta «derivo la de afuera» mientras abres la caja grande, sin tocar la de adentro. 3) Di «por la derivada de la de adentro» mientras abres la pequeña. 4) Repite con sen(3x): afuera «sen», adentro «3x».",
+    moveWhy: "Abrir las cajas en orden reproduce la regla de la cadena: primero se deriva la función de afuera dejando la de adentro tal cual, y luego se multiplica por la derivada de la de adentro. Lo que tienes que notar es que se abren LAS DOS cajas: si solo abres la de afuera, te falta el factor que olvida la mayoría (como el 3 en 3cos(3x)).",
+    draw: "Haz un mapa con cinco cajas: potencia, constante, producto, cociente y cadena. En cada una escribe: 1) la fórmula; 2) un ejemplo resuelto corto (por ejemplo x³ → 3x²; 5x² → 10x; x·sen x → sen x + x·cos x; 1/x → −1/x²; sen(3x) → 3cos(3x)); 3) una pista de cuándo usarla. Une con flechas las que se suelen combinar (por ejemplo cadena + potencia).",
+    drawCheck: "Al final debes tener cinco cajas con fórmula, ejemplo y pista, y algunas flechas entre ellas. Fíjate en que producto y cociente tienen dos términos (se deriva un factor a la vez), mientras que la cadena siempre termina multiplicando por la derivada de adentro. Si un ejemplo no cuadra, revísalo derivando por la definición.",
   },
   "calc-integrales": {
     terms: [
@@ -88,8 +97,11 @@ export const METODO_CALCULO: Record<string, TopicMethod> = {
     ],
     challenge: "Calcula ∫₁³ 2x dx y verifica el resultado con el área de un trapecio.",
     challengeAnswer: "Antiderivada x²: 9 − 1 = 8. Trapecio con alturas 2 y 6 y base 2: (2 + 6)/2 · 2 = 8.",
-    move: "Llena el área de una hoja con objetos rectangulares (cartas, notas adhesivas) debajo de una curva dibujada. Luego repite con objetos más delgados (palitos o tiras de papel) y compara cuánto espacio queda vacío.",
-    draw: "Dibuja y = x² entre 0 y 2. Primero aproxima el área con 2 rectángulos, luego con 4 (usa el extremo derecho). Calcula ambas sumas y compáralas con el valor real 8/3 ≈ 2,67.",
+    challengeSteps: ["Buscamos una antiderivada de 2x: una función cuya derivada sea 2x. Como (x²)′ = 2x, F(x) = x².", "Teorema Fundamental: ∫₁³ 2x dx = F(3) − F(1) = 3² − 1² = 9 − 1 = 8.", "Comprobación con geometría: bajo la recta y = 2x, entre x = 1 y x = 3, la figura es un trapecio con alturas f(1) = 2 y f(3) = 6, y base 3 − 1 = 2.", "Área del trapecio: (2 + 6)/2 · 2 = 8. Las dos formas coinciden: la integral es el área bajo la curva."],
+    move: "1) Dibuja una curva que suba suavemente en una hoja (como una colina). 2) Rellena el espacio entre la curva y el borde de abajo con 4 o 5 objetos rectangulares anchos (cartas o notas adhesivas), sin pasarte de la curva. 3) Mira cuánto espacio queda vacío. 4) Repite con tiras delgadas de papel (o palitos) y compara.",
+    moveWhy: "Cada objeto es un rectángulo de una suma de Riemann: su ancho es Δx y su altura la marca la curva. Con rectángulos anchos queda mucho espacio vacío (error); con tiras delgadas casi no queda, porque el error de cada franja se achica. La integral es lo que obtendrías con franjas infinitamente delgadas.",
+    draw: "1) Dibuja y = x² entre x = 0 y x = 2 (pasa por (0, 0), (1, 1), (2, 4)). 2) Aproxima el área con 2 rectángulos de ancho 1, usando la altura del extremo derecho: alturas 1 y 4 → suma 5. 3) Repite con 4 rectángulos de ancho 0,5: alturas 0,25; 1; 2,25; 4 → suma 0,5·7,5 = 3,75. 4) Compara con el valor real ∫₀² x² dx = 8/3 ≈ 2,67.",
+    drawCheck: "Con extremo derecho los rectángulos sobresalen por encima de la curva, por eso las dos sumas (5 y 3,75) son mayores que el área real 2,67. Lo clave es notar que con 4 rectángulos el exceso se achica bastante: al aumentar el número de franjas, la suma se acerca al valor exacto de la integral.",
   },
   "calc-aplicaciones": {
     terms: [
@@ -113,8 +125,11 @@ export const METODO_CALCULO: Record<string, TopicMethod> = {
     },
     challenge: "La suma de dos números positivos es 20. ¿Qué números hacen máximo su producto y cuál es ese producto?",
     challengeAnswer: "P = x(20 − x), P′ = 20 − 2x = 0 → x = 10. Los números son 10 y 10 y el producto máximo es 100.",
-    move: "Con una cuerda o un cordón cerrado forma rectángulos distintos sobre la mesa (muy alargado, medio, cuadrado). Estima el área de cada uno y comprueba con las manos que el cuadrado encierra más.",
-    draw: "Grafica A(x) = x(20 − x) para x entre 0 y 20. Marca el vértice en x = 10, dibuja la tangente horizontal ahí y escribe el signo de A′ a cada lado.",
+    challengeSteps: ["Llamamos x a un número; como suman 20, el otro es 20 − x. Lo que queremos maximizar es el producto: P(x) = x(20 − x) = 20x − x².", "Derivamos: P′(x) = 20 − 2x. En un máximo la tangente es horizontal, así que igualamos a cero: 20 − 2x = 0 → x = 10.", "Verificamos que sea máximo: P″(x) = −2 < 0, la curva es una «montaña», así que x = 10 es un máximo.", "Los números son 10 y 10, y el producto máximo es 10·10 = 100. Comprobación: 9·11 = 99 y 5·15 = 75, ambos menores."],
+    move: "1) Toma un cordón o una cuerda de unos 40 cm y átala formando un lazo cerrado. 2) Sobre la mesa forma un rectángulo muy alargado (por ejemplo 18 × 2 cm), luego uno medio (15 × 5) y luego un cuadrado (10 × 10). 3) Para cada uno calcula el área (36, 75 y 100 cm²) y fíjate en cuál cubre más mesa.",
+    moveWhy: "El largo de la cuerda no cambia (es la restricción: perímetro fijo), pero el área encerrada sí. Al ir del rectángulo alargado al cuadrado el área crece hasta un máximo y, si sigues deformándolo, vuelve a bajar. Ese punto más alto es justo el que la derivada encuentra cuando A′(x) = 0.",
+    draw: "1) Grafica A(x) = x(20 − x) con x de 0 a 20: calcula algunos puntos, A(0) = 0, A(5) = 75, A(10) = 100, A(15) = 75, A(20) = 0. 2) Marca el vértice (10, 100). 3) Dibuja ahí una tangente horizontal. 4) Escribe «A′ > 0» a la izquierda del vértice y «A′ < 0» a la derecha.",
+    drawCheck: "Debe quedar una parábola en forma de montaña, simétrica alrededor de x = 10, con su cima en 100. Fíjate en que a la izquierda la curva sube (derivada positiva), a la derecha baja (derivada negativa) y justo en la cima la tangente es plana: por eso igualar la derivada a cero encuentra el máximo.",
   },
   "calc-vectores3d": {
     terms: [
@@ -133,7 +148,10 @@ export const METODO_CALCULO: Record<string, TopicMethod> = {
     ],
     challenge: "¿Son perpendiculares a = (1, 2, 2) y b = (2, −1, 0)? ¿Cuál es el módulo de a?",
     challengeAnswer: "a·b = 2 − 2 + 0 = 0, así que sí son perpendiculares. |a| = √(1 + 4 + 4) = 3.",
-    move: "Usa la esquina de una habitación como origen: camina 2 pasos por una pared (x), 3 por la otra (y) y levanta el brazo (z). Luego señala con el brazo directo desde la esquina: ese es el vector. Prueba la mano derecha con pulgar, índice y medio.",
-    draw: "Dibuja los ejes x, y, z en perspectiva y ubica v = (2, 3, 6) trazando su caja punteada. Marca el triángulo del piso (√13) y el triángulo vertical que da |v| = 7.",
+    challengeSteps: ["Para saber si son perpendiculares calculamos el producto punto: a·b = aₓbₓ + a_yb_y + a_zb_z.", "Sustituimos: (1)(2) + (2)(−1) + (2)(0) = 2 − 2 + 0 = 0.", "Como a·b = |a||b|cos θ y ninguno es el vector cero, cos θ = 0 → θ = 90°: sí son perpendiculares.", "Módulo de a: |a| = √(1² + 2² + 2²) = √(1 + 4 + 4) = √9 = 3."],
+    move: "1) Ve a una esquina del piso de una habitación: ese es el origen (0, 0, 0). 2) Camina 2 pasos pegado a una pared (eje x) y luego 3 pasos paralelo a la otra pared (eje y). 3) Levanta el brazo hacia arriba (eje z). 4) Vuelve a la esquina y señala con el brazo estirado, en línea recta, el punto donde quedó tu mano: esa línea es el vector. 5) Con la mano derecha, pon el índice como a, el medio como b y mira hacia dónde apunta el pulgar: a × b.",
+    moveWhy: "Cada eje es una pared o el techo, y las componentes son cuánto avanzas en cada dirección; el vector es el atajo recto desde el origen hasta el punto final. Nota que el atajo es más corto que la suma de los pasos: por eso el módulo se calcula con Pitágoras y no sumando. La mano derecha muestra que el producto cruz apunta perpendicular a los dos vectores.",
+    draw: "1) Dibuja los ejes x, y, z en perspectiva (z hacia arriba, x hacia la derecha, y en diagonal hacia el fondo). 2) Ubica el punto (2, 3, 6) trazando con líneas punteadas la «caja» que forman sus componentes. 3) Pinta la diagonal del piso desde el origen hasta (2, 3, 0) y escribe √(4 + 9) = √13. 4) Desde ahí sube 6 hasta el punto y dibuja el vector v desde el origen; escribe |v| = √(13 + 36) = 7.",
+    drawCheck: "Deben verse dos triángulos rectángulos: uno acostado en el piso (catetos 2 y 3, hipotenusa √13 ≈ 3,6) y otro de pie (catetos √13 y 6, hipotenusa 7). Lo importante es notar que el módulo en 3D es simplemente Pitágoras aplicado dos veces, y que el vector es la diagonal de la caja.",
   },
 };

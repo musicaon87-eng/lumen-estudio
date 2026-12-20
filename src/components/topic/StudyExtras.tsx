@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, Copy, GraduationCap, Lightbulb, Sparkles, Mic, Pause, Play, Share2, Square, Volume2 } from "lucide-react";
+import { ArrowDown, Check, Copy, Eye, EyeOff, GraduationCap, Lightbulb, Sparkles, Mic, Pause, Play, Share2, Square, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 import { todayKey } from "@/lib/dates";
@@ -13,19 +13,69 @@ import type { Subject, Topic } from "@/lib/types";
 
 /* Bloques que cambian la clase según el método de estudio de la persona. */
 
-function Block({ title, children, note }: { title: ReactNode; children: ReactNode; note?: string }) {
+/** Nombres de las secciones del tema, para los botones «Ir a…». */
+const SECTION_NAME: Record<string, string> = {
+  lab: "al laboratorio",
+  visual: "al dibujo paso a paso",
+  leccion: "a la lección animada",
+  ejemplo: "al ejemplo práctico",
+  teoria: "a la teoría",
+  ejercicios: "a los ejercicios",
+  videos: "a los videos",
+};
+
+/** Baja suave hasta una sección del tema y la resalta un momento. */
+export function goToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.classList.add("section-flash");
+  window.setTimeout(() => el.classList.remove("section-flash"), 1600);
+}
+
+/** Primera sección que existe de la lista (por ejemplo: laboratorio, o si no hay, el dibujo). */
+function pick(sections: string[], wanted: string[]) {
+  return wanted.find((w) => sections.includes(w));
+}
+
+function Block({ title, children, note, how, why, go }: { title: ReactNode; children: ReactNode; note?: string; how?: string; why?: string; go?: string }) {
   return (
     <section className="card overflow-hidden p-5">
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-3 flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-deep">
           <Sparkles size={20} />
         </span>
-        <div className="min-w-0">
-          <h3 className="font-serif text-xl leading-tight">{title}</h3>
+        <div className="min-w-0 flex-1">
+          {go ? (
+            <button type="button" onClick={() => goToSection(go)} className="text-left">
+              <h3 className="font-serif text-xl leading-tight underline-offset-4 hover:underline">{title}</h3>
+            </button>
+          ) : (
+            <h3 className="font-serif text-xl leading-tight">{title}</h3>
+          )}
           {note && <p className="text-xs text-parchment-faint">{note}</p>}
         </div>
       </div>
+      {(how || why) && (
+        <div className="mb-3 space-y-1.5 text-sm leading-relaxed">
+          {how && (
+            <p>
+              <b className="text-accent-deep">Qué hacer:</b> {how}
+            </p>
+          )}
+          {why && (
+            <p className="text-parchment-dim">
+              <b className="text-parchment">Para qué te sirve:</b> {why}
+            </p>
+          )}
+        </div>
+      )}
       {children}
+      {go && (
+        <Button variant="secondary" className="mt-3" onClick={() => goToSection(go)}>
+          <ArrowDown size={16} /> Ir {SECTION_NAME[go] ?? "a la sección"}
+        </Button>
+      )}
     </section>
   );
 }
@@ -33,13 +83,19 @@ function Block({ title, children, note }: { title: ReactNode; children: ReactNod
 const COLORS = ["#3E7D6B", "#3F6B93", "#A97C24", "#8A5A9E", "#C0532F", "#4E8A8E"];
 
 /** Visual: mapa de ideas, un color por idea. */
-function ConceptMap({ topic }: { topic: Topic }) {
+function ConceptMap({ topic, go }: { topic: Topic; go?: string }) {
   const ideas = topic.theory.slice(0, 6).map((p) => {
     const s = sentences(p)[0];
     return s.length > 110 ? s.slice(0, 107) + "…" : s;
   });
   return (
-    <Block title={<>Mapa de <em>ideas</em></>} note="Un color por idea; el centro es el tema.">
+    <Block
+      title={<>Mapa de <em>ideas</em></>}
+      note="Visual · un color por idea"
+      how="Lee primero el centro (el tema) y después cada idea de color. Para cada una, piensa cómo se une con el centro y con la idea de al lado."
+      why="Ver todas las ideas juntas, cada una con su color, te ayuda a recordar el tema como un dibujo y no como una lista."
+      go={go}
+    >
       <div className="relative grid gap-3 sm:grid-cols-2">
         <div className="col-span-full mx-auto rounded-full bg-accent px-5 py-2 text-center font-serif text-lg text-on-accent">{topic.title}</div>
         {ideas.map((t, i) => (
@@ -70,8 +126,7 @@ function dialogueFor(topic: Topic): Line[] {
 }
 
 /** Cada personaje con su propia voz: el alumno más agudo y rápido; el profe más grave y pausado. */
-function speakLine(line: Line, onEnd: () => void) {
-  const synth = window.speechSynthesis;
+function lineUtterance(line: Line) {
   const voices = spanishVoices();
   const u = new SpeechSynthesisUtterance(line.text.replace(/·/g, " por ").replace(/\^2|²/g, " al cuadrado"));
   u.lang = voices[0]?.lang ?? "es-MX";
@@ -79,44 +134,53 @@ function speakLine(line: Line, onEnd: () => void) {
   if (v) u.voice = v;
   u.pitch = line.who === "alumno" ? 1.55 : 0.85;
   u.rate = line.who === "alumno" ? 1.18 : 1.02;
-  u.onend = onEnd;
-  u.onerror = onEnd;
-  synth.speak(u);
+  return u;
 }
 
 function Dialogue({ topic }: { topic: Topic }) {
   const lines = useMemo(() => dialogueFor(topic), [topic]);
   const [at, setAt] = useState(-1);
-  const [playing, setPlaying] = useState(false);
-  const stop = useRef(false);
+  const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
-  const playFrom = (i: number) => {
-    if (!hasSpeech() || i >= lines.length) {
-      setPlaying(false);
-      setAt(-1);
-      return;
-    }
-    setAt(i);
-    speakLine(lines[i], () => {
-      if (stop.current) return;
-      setTimeout(() => playFrom(i + 1), 220);
-    });
+  /** Pone en cola todas las líneas desde `from`: no hay espera entre una voz y la otra. */
+  const playFrom = (from: number) => {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    window.setTimeout(() => {
+      lines.slice(from).forEach((l, k) => {
+        const i = from + k;
+        const u = lineUtterance(l);
+        u.onstart = () => setAt(i);
+        if (i === lines.length - 1) {
+          u.onend = () => {
+            setState("idle");
+            setAt(-1);
+          };
+        }
+        synth.speak(u);
+      });
+    }, 30);
+    setState("playing");
   };
   const toggle = () => {
+    if (!hasSpeech()) return;
     const synth = window.speechSynthesis;
-    if (playing) {
-      stop.current = true;
-      synth.cancel();
-      setPlaying(false);
-    } else {
-      stop.current = false;
-      synth.cancel();
-      setPlaying(true);
-      playFrom(at < 0 ? 0 : at);
-    }
+    if (state === "playing") {
+      synth.pause();
+      setState("paused");
+    } else if (state === "paused") {
+      synth.resume();
+      setState("playing");
+    } else playFrom(0);
   };
+  const playing = state === "playing";
   return (
-    <Block title={<>La lección en <em>diálogo</em></>} note="Un alumno pregunta y el profe responde, cada uno con su voz.">
+    <Block
+      title={<>La lección en <em>diálogo</em></>}
+      note="Auditivo · cada personaje con su voz"
+      how="Toca «Escuchar el diálogo». Un alumno hace las preguntas que tú podrías hacer y el profe responde. La línea que suena se marca en el chat."
+      why="Escuchar el tema como conversación hace más fácil seguirlo y recordarlo que leerlo de corrido."
+    >
       <div className="space-y-2">
         {lines.map((l, i) => (
           <div key={i} className={clsx("flex items-end gap-2", l.who === "profe" && "flex-row-reverse")}>
@@ -126,14 +190,14 @@ function Dialogue({ topic }: { topic: Topic }) {
         ))}
       </div>
       <Button className="mt-4" onClick={toggle} disabled={!hasSpeech()}>
-        {playing ? <Pause size={16} /> : <Play size={16} />} {playing ? "Pausar" : at > 0 ? "Seguir escuchando" : "Escuchar el diálogo"}
+        {playing ? <Pause size={16} /> : <Play size={16} />} {playing ? "Pausar" : state === "paused" ? "Seguir escuchando" : "Escuchar el diálogo"}
       </Button>
     </Block>
   );
 }
 
 /** Te grabas explicando el tema y te escuchas. */
-function SpeakAloud() {
+function SpeakAloud({ topic }: { topic: Topic }) {
   const [state, setState] = useState<"idle" | "rec" | "done">("idle");
   const [url, setUrl] = useState<string | null>(null);
   const [secs, setSecs] = useState(0);
@@ -165,7 +229,12 @@ function SpeakAloud() {
     rec.current?.stop();
   };
   return (
-    <Block title={<>Explícalo en <em>voz alta</em></>} note="Te grabas, te escuchas y notas qué te falta.">
+    <Block
+      title={<>Explícalo en <em>voz alta</em></>}
+      note="Auditivo · te grabas y te escuchas"
+      how={`Graba 1 minuto explicando ${topic.title.toLowerCase()} sin mirar la teoría. Después escúchate: ¿dijiste las ideas clave (${keywords(topic, 4).join(", ")})? ¿Hubo una parte donde dudaste?`}
+      why="Al oírte notas al instante qué partes sabes y en cuáles te trabas: esas son las que tienes que repasar."
+    >
       {!can ? (
         <p className="text-sm text-parchment-dim">Tu navegador no permite grabar audio aquí.</p>
       ) : (
@@ -211,7 +280,12 @@ function SpokenSummary({ topic }: { topic: Topic }) {
     setOn(true);
   };
   return (
-    <Block title={<>Resumen <em>hablado</em></>} note={`Unos ${Math.max(1, Math.round(words / 150))} min para repasar escuchando.`}>
+    <Block
+      title={<>Resumen <em>hablado</em></>}
+      note={`Auditivo · unos ${Math.max(1, Math.round(words / 150))} min`}
+      how="Escúchalo al terminar el tema o antes de dormir, sin mirar la pantalla."
+      why="Repasar escuchando poco después de estudiar ayuda a que lo aprendido se quede."
+    >
       <Button onClick={toggle} disabled={!hasSpeech()}>
         {on ? <Pause size={16} /> : <Volume2 size={16} />} {on ? "Detener" : "Escuchar el resumen"}
       </Button>
@@ -221,17 +295,28 @@ function SpokenSummary({ topic }: { topic: Topic }) {
 
 // ------------------------------------------------------------------ lectura y escritura
 
-function Glossary({ topic }: { topic: Topic }) {
+function Glossary({ topic, go }: { topic: Topic; go?: string }) {
   const items = glossary(topic);
+  const [test, setTest] = useState(false);
+  const [shown, setShown] = useState<Record<string, boolean>>({});
   if (!items.length) return null;
   return (
-    <Block title={<>Definiciones <em>clave</em></>}>
+    <Block
+      title={<>Definiciones <em>clave</em></>}
+      note="Lectura y escritura"
+      how="Léelas una vez. Después toca «Ponerme a prueba»: se esconden las definiciones y tienes que decirlas tú antes de tocar cada término para revisarla."
+      why="Saber definir cada palabra con precisión es lo que te piden en las pruebas, y te ayuda a entender la teoría sin trabarte."
+      go={go}
+    >
+      <Button variant="secondary" className="mb-3" onClick={() => (setTest(!test), setShown({}))}>
+        {test ? <Eye size={16} /> : <EyeOff size={16} />} {test ? "Ver todas" : "Ponerme a prueba"}
+      </Button>
       <dl className="space-y-2">
         {items.map((g) => (
-          <div key={g.term} className="rounded-xl bg-surface-2 p-3 text-sm">
+          <button key={g.term} type="button" onClick={() => test && setShown({ ...shown, [g.term]: !shown[g.term] })} className="block w-full rounded-xl bg-surface-2 p-3 text-left text-sm">
             <dt className="font-semibold text-accent-deep">{g.term}</dt>
-            <dd className="mt-0.5 text-parchment-dim">{g.def}</dd>
-          </div>
+            <dd className="mt-0.5 text-parchment-dim">{!test || shown[g.term] ? g.def : "Toca para ver la definición cuando ya la hayas dicho."}</dd>
+          </button>
         ))}
       </dl>
     </Block>
@@ -252,7 +337,12 @@ function Cloze({ topic }: { topic: Topic }) {
   const [check, setCheck] = useState(false);
   const ok = [...blanks.entries()].filter(([i, w]) => (vals[i] ?? "").trim().toLowerCase() === w).length;
   return (
-    <Block title={<>Completa el <em>resumen</em></>} note={`Palabras que faltan: ${[...blanks.values()].sort().join(", ")}`}>
+    <Block
+      title={<>Completa el <em>resumen</em></>}
+      note="Lectura y escritura"
+      how={`Escribe en cada espacio la palabra que falta y toca «Revisar». Las palabras que faltan son: ${[...blanks.values()].sort().join(", ")}.`}
+      why="Para llenar los espacios tienes que entender la frase completa, no solo memorizarla."
+    >
       <p className="text-sm leading-8">
         {parts.map((w, i) =>
           blanks.has(i) ? (
@@ -297,7 +387,12 @@ function InYourWords({ topic, subject }: { topic: Topic; subject: Subject }) {
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
   return (
-    <Block title={<>Escríbelo con tus <em>palabras</em></>} note="Se guarda en tu Cuaderno, en el diario.">
+    <Block
+      title={<>Escríbelo con tus <em>palabras</em></>}
+      note="Lectura y escritura · se guarda en tu Cuaderno"
+      how={`Escribe 3 a 5 frases: qué es ${topic.title.toLowerCase()}, cómo funciona y un ejemplo. Sin copiar de la teoría.`}
+      why="Si puedes escribirlo con tus palabras, lo entendiste. Si te trabas, ya sabes qué parte repasar."
+    >
       <textarea value={text} onChange={(e) => (setText(e.target.value), setSaved(false))} rows={4} className="input w-full" placeholder={`Explica ${topic.title.toLowerCase()} como se lo contarías a un amigo…`} />
       <Button
         className="mt-3"
@@ -316,14 +411,20 @@ function InYourWords({ topic, subject }: { topic: Topic; subject: Subject }) {
 // ------------------------------------------------------------------ práctica
 
 /** Sesiones cortas: cada 12 minutos en el tema, la app sugiere una pausa para moverte. */
-function MoveBreaks() {
+function MoveBreaks({ go }: { go?: string }) {
   const [due, setDue] = useState(false);
   useEffect(() => {
     const t = window.setInterval(() => setDue(true), 12 * 60 * 1000);
     return () => window.clearInterval(t);
   }, []);
   return (
-    <Block title={due ? <>¡Hora de <em>moverte</em>!</> : <>Sesiones <em>cortas</em></>} note="Cada 12 minutos te aviso para una pausa activa de 1 minuto.">
+    <Block
+      title={due ? <>¡Hora de <em>moverte</em>!</> : <>Sesiones <em>cortas</em></>}
+      note="Práctica · bloques de 12 minutos"
+      how={go ? `Empieza tocando: ve ${SECTION_NAME[go]}, cambia los valores y mira qué pasa. La teoría viene después para explicarte lo que viste. Cada 12 minutos te aviso para pararte 1 minuto.` : "Estudia en bloques de 12 minutos. Cuando te avise, párate y muévete 1 minuto."}
+      why="Aprendes mejor haciendo y con pausas cortas: la atención se mantiene y lo que tocaste se recuerda más que lo que solo leíste."
+      go={go}
+    >
       {due ? (
         <div className="space-y-2 text-sm">
           <p>Párate, estira los brazos arriba 10 segundos, gira los hombros y camina un poco. Luego vuelve al laboratorio.</p>
@@ -332,7 +433,7 @@ function MoveBreaks() {
           </Button>
         </div>
       ) : (
-        <p className="text-sm text-parchment-dim">Empieza por el laboratorio y la pieza real; la teoría viene después para explicar lo que viste.</p>
+        null
       )}
     </Block>
   );
@@ -340,7 +441,7 @@ function MoveBreaks() {
 
 // ------------------------------------------------------------------ lógica
 
-function WhyItWorks({ topic }: { topic: Topic }) {
+function WhyItWorks({ topic, go }: { topic: Topic; go?: string }) {
   const deep = topic.deep ?? getTopicMethod(topic.id)?.why;
   const formula = topic.deep?.formula ?? topic.keyFormula;
   const steps = deep
@@ -348,7 +449,13 @@ function WhyItWorks({ topic }: { topic: Topic }) {
     : topic.theory.slice(0, 4);
   const [n, setN] = useState(1);
   return (
-    <Block title={<>¿Por qué <em>funciona</em>?</>} note="La idea se construye paso a paso.">
+    <Block
+      title={<>¿Por qué <em>funciona</em>?</>}
+      note="Lógico-matemática · paso a paso"
+      how="Lee un paso y, antes de tocar «Siguiente paso», intenta adivinar qué viene. Así construyes la idea tú mismo."
+      why="Si entiendes de dónde sale una fórmula ya no tienes que memorizarla: la puedes reconstruir cuando la necesites."
+      go={go}
+    >
       <ol className="space-y-2">
         {steps.slice(0, n).map((s, i) => (
           <li key={i} className="flex gap-3 rounded-xl bg-surface-2 p-3 text-sm">
@@ -370,37 +477,70 @@ function ProblemFirst({ topic }: { topic: Topic }) {
   const ex = topic.exercises[0];
   if (!ex) return null;
   return (
-    <Block title={<>Primero, el <em>problema</em></>} note="Intenta resolverlo antes de la teoría: descubre tú la regla.">
-      <p className="rounded-xl bg-surface-2 p-3 text-sm">{ex.prompt}</p>
-      <a href="#ejercicios" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-deep">
-        <Lightbulb size={16} /> Resolverlo en Ejercicios
-      </a>
+    <Block
+      title={<>Primero, el <em>problema</em></>}
+      note="Lógico-matemática"
+      how="Intenta resolverlo antes de leer la teoría, aunque no sepas la fórmula: prueba con lo que sabes. Después lee la teoría y compara."
+      why="Cuando primero chocas con el problema, la teoría responde una pregunta que ya tienes y se entiende mucho mejor."
+      go="ejercicios"
+    >
+      <p className="flex gap-2 rounded-xl bg-surface-2 p-3 text-sm">
+        <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent-deep" /> {ex.prompt}
+      </p>
     </Block>
   );
 }
 
 /** Práctica: una actividad corta con el cuerpo o con objetos a mano. */
-function HandsOn({ topic }: { topic: Topic }) {
+function HandsOn({ topic, go }: { topic: Topic; go?: string }) {
   const m = getTopicMethod(topic.id);
   const [done, setDone] = useState(false);
   if (!m) return null;
   return (
-    <Block title={<>Hazlo con las <em>manos</em></>} note="Un minuto o dos, con lo que tengas cerca.">
-      <p className="rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{m.move}</p>
-      <Button variant={done ? "secondary" : "primary"} className="mt-3" onClick={() => setDone(true)}>
-        <Check size={16} /> {done ? "¡Hecho!" : "Ya lo hice"}
-      </Button>
+    <Block
+      title={<>Hazlo con las <em>manos</em></>}
+      note="Práctica · 1 a 2 minutos con lo que tengas cerca"
+      how="Haz la actividad de abajo. Cuando termines, toca «Ya lo hice» y te explico qué acabas de demostrar."
+      why="Sentir la idea con el cuerpo la vuelve concreta: después, al leer la teoría, ya sabes de qué habla."
+      go={go}
+    >
+      <p className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{m.move}</p>
+      {!done ? (
+        <Button className="mt-3" onClick={() => setDone(true)}>
+          <Check size={16} /> Ya lo hice
+        </Button>
+      ) : (
+        <p className="mt-3 rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm leading-relaxed">
+          <b className="text-accent-deep">Lo que demostraste:</b> {m.moveWhy ?? "Relaciona lo que sentiste con la idea principal del tema y búscala en la teoría."}
+        </p>
+      )}
     </Block>
   );
 }
 
 /** Visual: dibujar el esquema o leer la gráfica. */
-function DrawIt({ topic }: { topic: Topic }) {
+function DrawIt({ topic, go }: { topic: Topic; go?: string }) {
   const m = getTopicMethod(topic.id);
+  const [check, setCheck] = useState(false);
   if (!m) return null;
   return (
-    <Block title={<>Dibúja<em>lo</em></>} note="Con lápiz y papel: ver la idea ayuda a recordarla.">
-      <p className="rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{m.draw}</p>
+    <Block
+      title={<>Dibúja<em>lo</em></>}
+      note="Visual · lápiz y papel"
+      how="Haz el dibujo de abajo en una hoja. Cuando termines, toca «Revisar mi dibujo» y compáralo."
+      why="Dibujar te obliga a ubicar cada parte: lo que dibujas se recuerda mucho mejor que lo que solo lees."
+      go={go}
+    >
+      <p className="whitespace-pre-line rounded-xl bg-surface-2 p-3 text-sm leading-relaxed">{m.draw}</p>
+      {!check ? (
+        <Button variant="secondary" className="mt-3" onClick={() => setCheck(true)}>
+          <Eye size={16} /> Revisar mi dibujo
+        </Button>
+      ) : (
+        <p className="mt-3 rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm leading-relaxed">
+          <b className="text-accent-deep">Así debería quedar:</b> {m.drawCheck ?? "Revisa que cada parte tenga su nombre y que las proporciones se parezcan a las de la lección."}
+        </p>
+      )}
     </Block>
   );
 }
@@ -419,7 +559,12 @@ function TeachFriend({ topic }: { topic: Topic }) {
     setAsked(qs);
   };
   return (
-    <Block title={<>Enséñaselo a un <em>compañero</em></>} note="Explícalo como si se lo contaras a alguien; él te hace preguntas.">
+    <Block
+      title={<>Enséñaselo a un <em>compañero</em></>}
+      note="Interpersonal"
+      how="Escribe la explicación como si se la contaras a un compañero que faltó a clase. Al tocar «Explicárselo», él te pregunta por lo que te faltó."
+      why="Enseñar es la mejor forma de descubrir qué no tienes claro: las preguntas te muestran los huecos."
+    >
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className="input w-full" placeholder="Mira: este tema trata de…" />
       <Button className="mt-3" disabled={text.trim().length < 20} onClick={ask}>
         Explicárselo
@@ -455,14 +600,32 @@ function ShareChallenge({ topic }: { topic: Topic }) {
     }
   };
   return (
-    <Block title={<>Reto para tus <em>compañeros</em></>}>
+    <Block
+      title={<>Reto para tus <em>compañeros</em></>}
+      note="Interpersonal"
+      how="Resuélvelo tú primero. Después compártelo con tus compañeros y compara cómo lo hizo cada uno."
+      why="Comparar caminos distintos para llegar a la misma respuesta te enseña más que resolverlo solo."
+    >
       <p className="rounded-xl bg-surface-2 p-3 text-sm">{ex.prompt}</p>
       {m && (
-        <button type="button" onClick={() => setShow(!show)} className="mt-2 text-xs font-semibold text-accent-deep">
-          {show ? `Respuesta: ${m.challengeAnswer}` : "Ver la respuesta (para ti)"}
-        </button>
+        <Button variant="secondary" className="mt-3" onClick={() => setShow(!show)}>
+          {show ? <EyeOff size={16} /> : <Eye size={16} />} {show ? "Ocultar la solución" : "Ver la solución explicada"}
+        </Button>
       )}
-      <br />
+      {m && show && (
+        <div className="mt-3 rounded-xl border border-accent/40 bg-accent-soft p-3 text-sm">
+          {m.challengeSteps?.length ? (
+            <ol className="mb-2 list-decimal space-y-1 pl-5">
+              {m.challengeSteps.map((st) => (
+                <li key={st}>{st}</li>
+              ))}
+            </ol>
+          ) : null}
+          <p>
+            <b className="text-accent-deep">Respuesta:</b> {m.challengeAnswer}
+          </p>
+        </div>
+      )}
       <Button variant="secondary" className="mt-3" onClick={share}>
         {done ? <Check size={16} /> : typeof navigator !== "undefined" && "share" in navigator ? <Share2 size={16} /> : <Copy size={16} />} {done ? "Listo para compartir" : "Compartir el reto"}
       </Button>
@@ -481,7 +644,12 @@ function Reflection({ topic, subject }: { topic: Topic; subject: Subject }) {
   const [saved, setSaved] = useState(false);
   const LABEL = ["", "Nada seguro", "Poco seguro", "Más o menos", "Seguro", "Muy seguro"];
   return (
-    <Block title={<>¿Qué <em>entendiste</em>?</>} note="Va a tu diario y decide qué repasar.">
+    <Block
+      title={<>¿Qué <em>entendiste</em>?</>}
+      note="Intrapersonal · va a tu diario"
+      how="Escribe lo más importante que te llevas y marca qué tan seguro te sientes. Si marcas poca seguridad, el tema queda para repasar."
+      why="Darte cuenta de cuánto entendiste te ayuda a decidir qué estudiar después, en vez de repasar todo igual."
+    >
       <textarea value={text} onChange={(e) => (setText(e.target.value), setSaved(false))} rows={3} className="input w-full" placeholder="Lo más importante que me llevo es…" />
       <label className="mt-3 block text-sm">
         ¿Qué tan seguro te sientes? <b>{LABEL[conf]}</b>
@@ -507,21 +675,23 @@ function Reflection({ topic, subject }: { topic: Topic; subject: Subject }) {
 // ------------------------------------------------------------------ dónde va cada bloque
 
 /** Bloques de arriba (antes de las secciones del tema) y de abajo (al terminar). */
-export function MethodBlocks({ where, extras, topic, subject }: { where: "top" | "bottom"; extras: Set<Extra>; topic: Topic; subject: Subject }) {
+export function MethodBlocks({ where, extras, topic, subject, sections = [] }: { where: "top" | "bottom"; extras: Set<Extra>; topic: Topic; subject: Subject; sections?: string[] }) {
+  const hands = pick(sections, ["lab", "visual", "ejemplo"]);
+  const theory = pick(sections, ["teoria"]);
   const top: [Extra, ReactNode][] = [
     ["problemaPrimero", <ProblemFirst key="p" topic={topic} />],
     ["dialogo", <Dialogue key="d" topic={topic} />],
-    ["pausas", <MoveBreaks key="m" />],
-    ["cuerpo", <HandsOn key="h" topic={topic} />],
-    ["mapa", <ConceptMap key="c" topic={topic} />],
-    ["glosario", <Glossary key="g" topic={topic} />],
+    ["pausas", <MoveBreaks key="m" go={hands} />],
+    ["cuerpo", <HandsOn key="h" topic={topic} go={hands} />],
+    ["mapa", <ConceptMap key="c" topic={topic} go={theory} />],
+    ["glosario", <Glossary key="g" topic={topic} go={theory} />],
   ];
   const bottom: [Extra, ReactNode][] = [
-    ["dibuja", <DrawIt key="di" topic={topic} />],
-    ["porque", <WhyItWorks key="w" topic={topic} />],
+    ["dibuja", <DrawIt key="di" topic={topic} go={pick(sections, ["visual", "lab"])} />],
+    ["porque", <WhyItWorks key="w" topic={topic} go={theory} />],
     ["completa", <Cloze key="z" topic={topic} />],
     ["tusPalabras", <InYourWords key="t" topic={topic} subject={subject} />],
-    ["voz", <SpeakAloud key="v" />],
+    ["voz", <SpeakAloud key="v" topic={topic} />],
     ["ensena", <TeachFriend key="b" topic={topic} />],
     ["reto", <ShareChallenge key="r" topic={topic} />],
     ["resumenHablado", <SpokenSummary key="s" topic={topic} />],
@@ -529,5 +699,28 @@ export function MethodBlocks({ where, extras, topic, subject }: { where: "top" |
   ];
   const list = (where === "top" ? top : bottom).filter(([k]) => extras.has(k));
   if (!list.length) return null;
-  return <div className="space-y-5">{list.map(([, node]) => node)}</div>;
+  return (
+    <div className="space-y-5">
+      <div>
+        <p className="eyebrow">{where === "top" ? "Tu clase personalizada" : "Para cerrar el tema"}</p>
+        <h2 className="font-serif text-2xl leading-tight">
+          {where === "top" ? (
+            <>
+              Hecho para tu forma de <em>aprender</em>
+            </>
+          ) : (
+            <>
+              Asegura lo que <em>aprendiste</em>
+            </>
+          )}
+        </h2>
+        <p className="mt-1 text-sm text-parchment-dim">
+          {where === "top"
+            ? "Estas actividades salen de tu test y de lo que elegiste en Ajustes. Cada una te dice qué hacer y para qué sirve; si nombra otra parte del tema, toca el título o el botón para ir directo."
+            : "Usa estas actividades al terminar para comprobar que lo entendiste y para repasar."}
+        </p>
+      </div>
+      {list.map(([, node]) => node)}
+    </div>
+  );
 }

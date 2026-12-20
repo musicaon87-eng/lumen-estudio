@@ -26,6 +26,7 @@ export const calculo: Subject = {
       exercises: [
         {
           id: "lim-1",
+          steps: ["Datos: queremos saber a qué valor se acerca (x² − 9)/(x − 3) cuando x se acerca a 3 (sin llegar a ser 3).", "Primero sustituimos x = 3: arriba 9 − 9 = 0 y abajo 3 − 3 = 0. Sale 0/0, que NO es un resultado: es una señal de que hay un factor escondido que se repite arriba y abajo.", "Factorizamos el numerador como diferencia de cuadrados: x² − 9 = (x − 3)(x + 3). Ahora la fracción es (x − 3)(x + 3)/(x − 3).", "Cancelamos (x − 3). Se puede porque en un límite x solo se acerca a 3, así que x − 3 nunca vale exactamente 0. Queda x + 3.", "Sustituimos de nuevo: 3 + 3 = 6. Comprobación rápida: con x = 3,01 la fracción original da 6,01, muy cerca de 6. El límite es 6."],
           type: "numeric",
           prompt: "Calcula lím (x→3) de (x² − 9)/(x − 3).",
           answer: 6,
@@ -38,6 +39,7 @@ export const calculo: Subject = {
         },
         {
           id: "lim-2",
+          steps: ["El límite pregunta a qué ÚNICO valor se acerca la función cuando x se acerca al punto, venga desde donde venga.", "Por la izquierda la función se acerca a 2 y por la derecha a 5: en la gráfica hay un salto, los dos lados no se encuentran.", "Como no hay un solo valor al que lleguen ambos lados, la respuesta correcta es «no existe».", "Promediar (3,5) no sirve porque la función nunca se acerca a 3,5; y ningún lado «manda» sobre el otro: los dos tienen que coincidir."],
           type: "choice",
           prompt: "Si el límite por la izquierda es 2 y por la derecha es 5, el límite…",
           options: [
@@ -78,6 +80,7 @@ export const calculo: Subject = {
       exercises: [
         {
           id: "der-1",
+          steps: ["Datos: f(x) = x² y nos piden la pendiente de la tangente en x = 3, es decir, f′(3).", "La derivada de x² es f′(x) = 2x (regla de la potencia: el 2 baja multiplicando y el exponente queda en 1).", "Si quieres verlo con la definición: [(3 + h)² − 9]/h = (6h + h²)/h = 6 + h, y cuando h → 0 queda 6.", "Evaluamos: f′(3) = 2·3 = 6. La tangente sube 6 unidades por cada unidad que avanza.", "Ojo: 9 es la altura f(3), no la pendiente. La pendiente dice qué tan inclinada está la curva, no qué tan alta."],
           type: "numeric",
           prompt: "Si f(x) = x², ¿cuál es la pendiente de la tangente en x = 3?",
           answer: 6,
@@ -90,6 +93,7 @@ export const calculo: Subject = {
         },
         {
           id: "der-2",
+          steps: ["s(t) dice dónde está la piedra en cada instante. Su derivada s′(t) mide qué tan rápido cambia esa posición.", "«Qué tan rápido cambia la posición» es justamente la velocidad, y como la derivada se calcula en un instante (h → 0), es la velocidad instantánea.", "La distancia total no es una derivada: se obtiene sumando (integrando) la rapidez en el tiempo.", "La aceleración es el cambio de la velocidad, o sea, derivar dos veces: s″(t). Por eso la correcta es «velocidad instantánea»."],
           type: "choice",
           prompt: "Una piedra tiene posición s(t). ¿Qué representa s′(t)?",
           options: [
@@ -100,6 +104,7 @@ export const calculo: Subject = {
         },
         {
           id: "der-3",
+          steps: ["La derivada f′(x) es la pendiente de la recta tangente en ese punto.", "Si f′(x) = 0, la tangente tiene pendiente cero: no sube ni baja, así que es horizontal.", "Una recta vertical tendría pendiente «infinita» (no definida), no cero; y la tangente sí existe, solo que está plana.", "Por eso estos puntos son candidatos a máximos o mínimos: en la cima o el fondo de una curva suave la tangente queda horizontal."],
           type: "choice",
           prompt: "En un punto donde f′(x) = 0, la recta tangente es…",
           options: [
@@ -126,6 +131,7 @@ export const calculo: Subject = {
       exercises: [
         {
           id: "reg-1",
+          steps: ["Datos: f(x) = 4x³. Nos piden la derivada evaluada en x = 1, o sea f′(1).", "Regla de la potencia: el exponente 3 baja multiplicando y se le resta 1 → x³ pasa a 3x².", "La constante 4 se queda multiplicando: f′(x) = 4·3x² = 12x².", "Evaluamos en x = 1: 12·1² = 12.", "Comprobación: f(1) = 4 es la altura, no la pendiente; la pendiente (12) es mayor porque x³ crece rápido."],
           type: "numeric",
           prompt: "Deriva f(x) = 4x³ y evalúa en x = 1.",
           answer: 12,
@@ -135,6 +141,7 @@ export const calculo: Subject = {
         },
         {
           id: "reg-2",
+          steps: ["sen(3x) es una función dentro de otra: afuera está sen( ) y adentro está 3x. Eso pide la regla de la cadena.", "Derivamos la de afuera dejando igual la de adentro: la derivada de sen es cos, así que queda cos(3x).", "Multiplicamos por la derivada de la de adentro: la derivada de 3x es 3.", "Resultado: 3cos(3x). «cos(3x)» olvida multiplicar por 3, y el signo menos solo aparece al derivar coseno, no seno."],
           type: "choice",
           prompt: "¿Cuál es la derivada de sen(3x)?",
           options: [
@@ -175,6 +182,7 @@ export const calculo: Subject = {
       exercises: [
         {
           id: "int-1",
+          steps: ["Datos: queremos el área bajo y = 3x² desde x = 0 hasta x = 2.", "Buscamos una antiderivada: una función cuya derivada sea 3x². Como la derivada de x³ es 3x², F(x) = x³.", "Teorema Fundamental: ∫₀² 3x² dx = F(2) − F(0) = 2³ − 0³ = 8 − 0.", "Resultado: 8. Comprobación: el área cabe en un rectángulo de 2 de ancho por 12 de alto (24) y es bastante menor porque la curva empieza en 0; 8 es razonable."],
           type: "numeric",
           prompt: "Calcula ∫₀² 3x² dx.",
           answer: 8,
@@ -187,6 +195,7 @@ export const calculo: Subject = {
         },
         {
           id: "int-2",
+          steps: ["En una suma de Riemann aproximamos el área con rectángulos; cada uno deja un pedacito que sobra o que falta.", "Si usamos más rectángulos, cada uno es más delgado y ese pedacito de error se achica.", "Por eso la suma se acerca cada vez más al área real (y en el límite, con infinitos rectángulos, es exactamente la integral).", "No «siempre aumenta»: si los rectángulos sobraban, la suma baja al refinar. Y la forma de la función sigue mandando: define la altura de cada rectángulo."],
           type: "choice",
           prompt: "Al aumentar el número de rectángulos en una suma de Riemann…",
           options: [
@@ -211,6 +220,7 @@ export const calculo: Subject = {
       exercises: [
         {
           id: "opt-1",
+          steps: ["Datos: 40 m de cerca forman el perímetro. Si los lados son x e y: 2x + 2y = 40, así que y = 20 − x.", "Lo que queremos maximizar es el área: A = x·y = x(20 − x) = 20x − x². Ahora depende de una sola variable.", "Derivamos e igualamos a cero: A′ = 20 − 2x = 0 → x = 10 m, y entonces y = 20 − 10 = 10 m.", "Verificamos que sea máximo: A″ = −2 < 0 (curva en forma de montaña), así que es un máximo.", "Área máxima: 10 · 10 = 100 m². Comprobación: un rectángulo de 5 × 15 da solo 75 m², menos que el cuadrado."],
           type: "numeric",
           prompt: "Con 40 m de cerca haces un rectángulo. ¿Cuál es el área máxima (m²)?",
           answer: 100,
@@ -245,6 +255,7 @@ export const calculo: Subject = {
       exercises: [
         {
           id: "v3d-1",
+          steps: ["Datos: v = (2, 3, 6). El módulo es el largo de la flecha.", "Fórmula: |v| = √(x² + y² + z²), que es Pitágoras aplicado en tres dimensiones.", "Sustituimos: √(2² + 3² + 6²) = √(4 + 9 + 36) = √49.", "Resultado: |v| = 7. Comprobación: el largo debe ser mayor que la componente más grande (6) y menor que la suma (11); 7 cumple."],
           type: "numeric",
           prompt: "¿Cuál es el módulo del vector v = (2, 3, 6)?",
           answer: 7,
@@ -257,6 +268,7 @@ export const calculo: Subject = {
         },
         {
           id: "v3d-2",
+          steps: ["Datos: a = (1, 2, 3) y b = (4, −1, 2). El producto punto multiplica componente con componente y suma.", "Fórmula: a·b = aₓbₓ + a_yb_y + a_zb_z.", "Sustituimos: 1·4 + 2·(−1) + 3·2 = 4 − 2 + 6.", "Resultado: 8. Como es positivo, los vectores forman un ángulo menor de 90° (apuntan más o menos hacia el mismo lado)."],
           type: "numeric",
           prompt: "Calcula a·b con a = (1, 2, 3) y b = (4, −1, 2).",
           answer: 8,
@@ -266,6 +278,7 @@ export const calculo: Subject = {
         },
         {
           id: "v3d-3",
+          steps: ["El producto punto también vale a·b = |a||b|cos θ, donde θ es el ángulo entre los vectores.", "Si ninguno es el vector cero, |a| y |b| no son 0. Para que el producto dé 0, tiene que ser cos θ = 0.", "cos θ = 0 ocurre cuando θ = 90°: los vectores son perpendiculares.", "Si fueran paralelos, cos θ sería 1 o −1 (el producto no se anula), y un vector consigo mismo da |a|², que es positivo."],
           type: "choice",
           prompt: "Si a·b = 0 (y ninguno es el vector cero), los vectores son…",
           options: [

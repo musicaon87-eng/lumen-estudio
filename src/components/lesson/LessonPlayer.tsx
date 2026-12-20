@@ -177,6 +177,52 @@ function Fx({ el, enter, children }: { el: SceneEl; enter: number; children: Rea
   return g;
 }
 
+/** Dónde va el nombre de cada elemento (pegado a él, del lado pedido). */
+function tagPos(el: SceneEl): { x: number; y: number; anchor: "start" | "middle" | "end" } | null {
+  if (!el.tag) return null;
+  if (el.tagX !== undefined && el.tagY !== undefined) return { x: el.tagX, y: el.tagY, anchor: "middle" };
+  const at = el.tagAt ?? "r";
+  let box: [number, number, number, number] | null = null; // x0, y0, x1, y1
+  if (el.t === "rect") box = [el.x, el.y, el.x + el.w, el.y + el.h];
+  else if (el.t === "circle") box = [el.cx - el.r, el.cy - el.r, el.cx + el.r, el.cy + el.r];
+  else if (el.t === "line") {
+    // en las líneas el nombre va junto a la punta
+    const ex = el.x2, ey = el.y2;
+    box = [ex - 2, ey - 2, ex + 2, ey + 2];
+  }
+  if (!box) return null;
+  const [x0, y0, x1, y1] = box;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  if (at === "l") return { x: x0 - 5, y: cy + 3.5, anchor: "end" };
+  if (at === "t") return { x: cx, y: y0 - 5, anchor: "middle" };
+  if (at === "b") return { x: cx, y: y1 + 11, anchor: "middle" };
+  return { x: x1 + 5, y: cy + 3.5, anchor: "start" };
+}
+
+function Tag({ el, color, delay, anim }: { el: SceneEl; color: string; delay: number; anim: boolean }) {
+  const p = tagPos(el);
+  if (!p) return null;
+  return (
+    <motion.text
+      initial={anim ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={{ delay: delay + 0.35, duration: 0.35 }}
+      x={p.x}
+      y={p.y}
+      textAnchor={p.anchor}
+      fontSize={9.5}
+      fontWeight={700}
+      fill={color}
+      stroke="rgb(var(--surface))"
+      strokeWidth={3}
+      strokeLinejoin="round"
+      style={{ paintOrder: "stroke" }}
+    >
+      {el.tag}
+    </motion.text>
+  );
+}
+
 function El(props: { el: SceneEl; fresh: boolean; i: number; still?: boolean; hl: SceneColor | null }) {
   const anim = props.fresh && !props.still;
   return (
@@ -209,6 +255,7 @@ function ElShape({ el, fresh, i, still, hl }: { el: SceneEl; fresh: boolean; i: 
           <rect x={el.x} y={el.y} width={el.w} height={el.h} rx={el.r ?? 6} fill={el.fill ? FILL[c] : "none"} stroke={COLOR[c]} strokeWidth={match ? 2.4 : 1.6} filter={el.fill && !match ? "url(#soft-shadow)" : undefined} />
           {el.fill && <rect x={el.x + 2} y={el.y + 2} width={el.w - 4} height={Math.min(8, el.h / 3)} rx={Math.max(2, (el.r ?? 6) - 2)} fill="#FFFFFF" opacity={0.28} />}
           {el.label && <BoxLabel x={el.x + el.w / 2} y={el.y + el.h / 2} w={el.w} h={el.h} text={el.label} color={COLOR[c]} />}
+          <Tag el={el} color={COLOR[c]} delay={delay} anim={anim} />
         </motion.g>
       );
     case "circle":
@@ -224,6 +271,7 @@ function ElShape({ el, fresh, i, still, hl }: { el: SceneEl; fresh: boolean; i: 
               {el.label}
             </text>
           )}
+          <Tag el={el} color={COLOR[c]} delay={delay} anim={anim} />
         </motion.g>
       );
     case "line": {
@@ -250,6 +298,7 @@ function ElShape({ el, fresh, i, still, hl }: { el: SceneEl; fresh: boolean; i: 
               {el.label}
             </motion.text>
           )}
+          <Tag el={el} color={COLOR[c]} delay={delay} anim={anim} />
         </motion.g>
       );
     }
@@ -268,6 +317,7 @@ function ElShape({ el, fresh, i, still, hl }: { el: SceneEl; fresh: boolean; i: 
             animate={{ pathLength: 1, opacity: 1 }}
             transition={{ delay, duration: 1.1, ease: "easeInOut" }}
           />
+          <Tag el={el} color={COLOR[c]} delay={delay} anim={anim} />
         </motion.g>
       );
     case "text":

@@ -25,6 +25,14 @@ export const METODO_CIRCUITOS: Record<string, TopicMethod> = {
     challengeAnswer: "I = P/V = 60/120 = 0,5 A.",
     move: "Usa una manguera o una botella con un agujero: aprieta la botella más fuerte (más voltaje) y mira cómo sale más agua por segundo (corriente). Tapa parte del agujero con el dedo (más resistencia) y observa que sale menos.",
     draw: "Dibuja la analogía del agua: un tanque alto (voltaje), una tubería con agua fluyendo (corriente), un estrechamiento (resistencia) y una rueda que gira (potencia). Rotula cada parte con su unidad.",
+    challengeSteps: [
+      "Datos: P = 60 W y V = 120 V. Buscas la corriente I.",
+      "Parte de P = V · I y despeja I dividiendo ambos lados por V: I = P / V.",
+      "Sustituye: I = 60 W / 120 V = 0,5 A.",
+      "Revisa: 0,5 A × 120 V = 60 W ✓. Medio ampere es normal para un foco doméstico.",
+    ],
+    moveWhy: "Apretar más fuerte la botella es como subir el voltaje: hay más empuje y sale más agua por segundo, que es la corriente. Tapar parte del agujero es agregar resistencia: con el mismo empuje sale menos agua. Así ves que la corriente depende de las dos cosas a la vez.",
+    drawCheck: "Debe verse el tanque alto rotulado «V (volt)», el agua moviéndose por el tubo con «I (ampere)», el estrechamiento con «R (ohm)» y la rueda con «P (watt)». Fíjate en que la rueda gira más rápido si hay más altura (V) o más caudal (I): por eso la potencia es P = V · I.",
   },
   "cir-ohm": {
     terms: [
@@ -45,6 +53,14 @@ export const METODO_CIRCUITOS: Record<string, TopicMethod> = {
     challengeAnswer: "La resistencia recibe 9 − 2 = 7 V. R = 7/0,02 = 350 Ω.",
     move: "Forma un triángulo con tres hojas o tarjetas en la mesa: V arriba, I y R abajo. Tapa una con la mano y di en voz alta la fórmula que queda. Repite rápido hasta hacerlo sin pensar.",
     draw: "Grafica V en el eje y contra I en el eje x para dos resistencias: 100 Ω y 200 Ω. Ambas son rectas que pasan por el origen; marca que la de 200 Ω tiene el doble de pendiente.",
+    challengeSteps: [
+      "La batería da 9 V y el LED se queda con 2 V. Como están en serie, la resistencia recibe el resto: 9 − 2 = 7 V.",
+      "En serie la corriente es la misma en todo el circuito: la del LED, 20 mA = 0,02 A.",
+      "Ley de Ohm despejada: R = V / I = 7 V / 0,02 A = 350 Ω.",
+      "En la práctica se elige el valor comercial siguiente hacia arriba (390 Ω): deja pasar un poco menos de corriente y protege mejor el LED.",
+    ],
+    moveWhy: "Tapar una letra del triángulo te muestra el despeje sin hacer álgebra: si tapas V queda I·R (están lado a lado, se multiplican); si tapas I queda V sobre R (se dividen). Repetirlo en voz alta fija las tres formas de la ley de Ohm para no confundirlas en el examen.",
+    drawCheck: "Deben quedar dos rectas que salen del origen (0, 0): con I = 0,1 A, la de 100 Ω llega a 10 V y la de 200 Ω a 20 V. La de 200 Ω es más empinada porque la pendiente de la gráfica V–I es justamente R. Que sean rectas muestra que V es proporcional a I.",
   },
   "cir-serie-paralelo": {
     terms: [
@@ -65,6 +81,15 @@ export const METODO_CIRCUITOS: Record<string, TopicMethod> = {
     challengeAnswer: "Serie: 30 + 60 = 90 Ω. Paralelo: 1/R = 1/30 + 1/60 = 3/60, R = 20 Ω.",
     move: "Con unos compañeros o con tus dedos simula personas cruzando una puerta: en serie, pasan una tras otra por dos puertas seguidas; en paralelo, abren dos puertas lado a lado. Cuenta cuántas pasan en 10 segundos en cada caso.",
     draw: "Dibuja una pila con dos focos en serie y otra con dos focos en paralelo. En cada foco anota la corriente y el voltaje si la pila es de 12 V y los focos son iguales.",
+    challengeSteps: [
+      "Serie: la corriente atraviesa las dos, así que los obstáculos se suman: R = 30 + 60 = 90 Ω.",
+      "Paralelo: se suman los inversos: 1/R = 1/30 + 1/60.",
+      "Usa denominador común 60: 1/30 = 2/60, entonces 1/R = 2/60 + 1/60 = 3/60 = 1/20, y al invertir R = 20 Ω.",
+      "Atajo para dos resistencias: (30 · 60) / (30 + 60) = 1800 / 90 = 20 Ω.",
+      "Revisa: en paralelo, 20 Ω es menor que la más pequeña (30 Ω) ✓; en serie, 90 Ω es mayor que la más grande ✓.",
+    ],
+    moveWhy: "Con dos puertas seguidas (serie), cada persona debe cruzar las dos y el paso se hace lento: los obstáculos se suman. Con dos puertas lado a lado (paralelo), el grupo se reparte y pasan más personas por segundo: la resistencia total baja. Las personas son la corriente y las puertas, las resistencias.",
+    drawCheck: "En serie, cada foco queda con 6 V y la misma corriente pasa por los dos: se reparten el voltaje. En paralelo, cada foco tiene los 12 V completos y la corriente de la pila se divide en dos ramas iguales. Nota que en paralelo los focos brillan más, porque cada uno recibe el doble de voltaje.",
   },
   "cir-kirchhoff": {
     terms: [
@@ -85,6 +110,14 @@ export const METODO_CIRCUITOS: Record<string, TopicMethod> = {
     challengeAnswer: "I = 12/6 = 2 A. En la de 4 Ω caen 8 V y en la de 2 Ω, 4 V. LVK: 12 − 4 − 8 = 0.",
     move: "Dibuja un nodo con tiza o cinta en el piso y usa monedas como cargas: mete 5 monedas por dos caminos de entrada y repártelas por los caminos de salida. Comprueba que siempre salen tantas como entraron.",
     draw: "Dibuja un circuito de dos mallas, marca los nodos con puntos gruesos, pon una flecha de corriente en cada rama y una flecha circular en cada malla. Escribe la ecuación LCK de un nodo y la LVK de cada malla.",
+    challengeSteps: [
+      "Las resistencias están en serie, así que la equivalente es 2 + 4 = 6 Ω.",
+      "Ley de Ohm para todo el circuito: I = V / R = 12 V / 6 Ω = 2 A (la misma corriente en las dos).",
+      "Caída en cada una (V = I·R): en la de 4 Ω, 2 · 4 = 8 V; en la de 2 Ω, 2 · 2 = 4 V.",
+      "Comprueba con LVK recorriendo la malla: subes 12 V en la batería y bajas 4 V y 8 V: +12 − 4 − 8 = 0 ✓.",
+    ],
+    moveWhy: "Las monedas son la carga: no aparecen ni desaparecen en el nodo, solo cambian de camino. Por eso el total que sale siempre es igual al que entra, que es exactamente la ley de nodos (LCK). Si contaras distinto, sería como si el cable fabricara o guardara electrones, y eso no pasa.",
+    drawCheck: "Deben verse los nodos como puntos gruesos donde se unen tres o más cables, una flecha de corriente con nombre (I₁, I₂, I₃) en cada rama y una flecha circular dentro de cada malla. En el nodo la LCK queda del tipo I₁ = I₂ + I₃, y en cada malla las subidas y caídas de voltaje suman cero. Nota que la rama compartida aparece en las dos ecuaciones de malla.",
   },
   "cir-rc": {
     terms: [
@@ -105,5 +138,13 @@ export const METODO_CIRCUITOS: Record<string, TopicMethod> = {
     challengeAnswer: "τ = 1000 Ω · 0,001 F = 1 s. Se considera cargado en 5τ = 5 s.",
     move: "Pon un vaso con un hoyito en el fondo bajo un chorro suave y constante: el nivel sube rápido al principio y cada vez más lento, porque mientras más agua hay, más sale por el hoyo, hasta que se estabiliza. Cuenta en voz alta los segundos hasta que llegue a unos dos tercios de su nivel final: ese sería tu τ.",
     draw: "Grafica V(t) para la carga con V₀ = 10 V. Marca en el eje t los valores τ, 2τ, 3τ, 5τ y en el eje V los puntos 6,3 V, 8,6 V, 9,5 V y 9,9 V; une con una curva suave.",
+    challengeSteps: [
+      "Pasa a unidades base: R = 1 kΩ = 1000 Ω y C = 1000 µF = 1000 × 10⁻⁶ F = 0,001 F.",
+      "Constante de tiempo: τ = R · C = 1000 Ω · 0,001 F = 1 s.",
+      "En 1τ (1 s) el capacitor llega al 63 % de la tensión de la fuente.",
+      "Se considera cargado en 5τ = 5 · 1 s = 5 s (≈ 99 %).",
+    ],
+    moveWhy: "El chorro constante hace de fuente y el hoyito hace de freno: el nivel sube rápido al principio y cada vez más lento, igual que el voltaje del capacitor. Mientras más se acerca al nivel final, más despacio cambia, por eso nunca llega exactamente al tope. El tiempo hasta unos dos tercios del nivel final es tu «τ» de agua.",
+    drawCheck: "La curva debe empezar en 0 V muy empinada y aplanarse acercándose a 10 V sin tocarlo nunca: 6,3 V en τ, 8,6 V en 2τ, 9,5 V en 3τ y 9,9 V en 5τ. Fíjate en que en cada τ el capacitor gana el 63 % de lo que le faltaba: por eso los saltos se hacen cada vez más chicos.",
   },
 };

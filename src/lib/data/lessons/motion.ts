@@ -8,19 +8,27 @@ import type { LessonScene, SceneColor, SceneEl, TopicExtras } from "@/lib/types"
  */
 type Line = Extract<SceneEl, { t: "line" }>;
 
+/** Solo por flechas con nombre: el punto que viaja lleva ese nombre pegado (y la flecha ya no lo repite fija). */
 function travelers(els: SceneEl[]): SceneEl[] {
-  const arrows = els.filter(
-    (e): e is Line & { fx?: SceneEl["fx"] } =>
-      e.t === "line" && !!e.arrow && !e.dash && e.c !== "lavender" && e.c !== "gold" && Math.hypot(e.x2 - e.x1, e.y2 - e.y1) >= 28,
-  );
-  return arrows.slice(0, 2).map((a, k) => ({
-    t: "circle" as const,
-    cx: a.x1,
-    cy: a.y1,
-    r: 3.2,
-    c: (a.c ?? "dim") as SceneColor,
-    fx: { dx: (a.x2 - a.x1) * 0.82, dy: (a.y2 - a.y1) * 0.82, dur: 1.5, ease: "linear" as const, loop: true, delay: 0.6 + k * 0.4 },
-  }));
+  const out: SceneEl[] = [];
+  els.forEach((e, i) => {
+    if (out.length >= 2 || e.t !== "line" || !e.arrow || e.dash || e.c === "lavender" || e.c === "gold") return;
+    const a = e as Line;
+    const name = (a.tag ?? a.label ?? "").trim();
+    if (!/[\p{L}\p{N}]/u.test(name) || Math.hypot(a.x2 - a.x1, a.y2 - a.y1) < 28) return;
+    els[i] = { ...a, label: undefined, tag: undefined };
+    out.push({
+      t: "circle" as const,
+      cx: a.x1,
+      cy: a.y1,
+      r: 3.2,
+      c: (a.c ?? "dim") as SceneColor,
+      tag: name,
+      tagAt: Math.abs(a.x2 - a.x1) >= Math.abs(a.y2 - a.y1) ? "t" : "r",
+      fx: { dx: (a.x2 - a.x1) * 0.82, dy: (a.y2 - a.y1) * 0.82, dur: 1.8, ease: "linear" as const, loop: true, delay: 0.6 + out.length * 0.4 },
+    });
+  });
+  return out;
 }
 
 function keyElement(els: SceneEl[]): number {

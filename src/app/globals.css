@@ -335,3 +335,14 @@ html.dark .notebook-paper {
 .font-serif { font-variation-settings: "SOFT" 100; font-weight: 580; letter-spacing: -0.01em; }
 .font-serif em, h1 em, h2 em { font-style: italic; font-weight: 500; color: rgb(var(--terra)); }
 html.dark .font-serif em, html.dark h1 em, html.dark h2 em { color: rgb(var(--terra-deep)); }
+
+/* Al saltar a una sección desde un bloque personalizado, la sección se ilumina un momento. */
+.section-flash {
+  animation: section-flash 1.5s ease-out;
+  border-radius: 1.25rem;
+}
+@keyframes section-flash {
+  0% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0); }
+  20% { box-shadow: 0 0 0 6px rgb(var(--accent) / 0.35); }
+  100% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0); }
+}

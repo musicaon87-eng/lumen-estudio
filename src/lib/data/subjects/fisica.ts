@@ -22,6 +22,7 @@ export const fisica: Subject = {
       exercises: [
         {
           id: "uni-1",
+          steps: ["Datos: 72 km/h. Queremos m/s, así que hay que cambiar kilómetros a metros y horas a segundos.", "Factores de conversión (valen 1): 1000 m / 1 km y 1 h / 3600 s.", "Multiplicamos: 72 km/h × (1000 m / 1 km) × (1 h / 3600 s). Los km y las h se cancelan y queda m/s.", "Cuenta: 72 000 / 3600 = 20 m/s.", "Comprobación: el número en m/s debe ser MENOR que en km/h (un segundo es mucho más corto que una hora). Atajo: dividir entre 3,6."],
           type: "numeric",
           prompt: "Convierte 72 km/h a m/s.",
           answer: 20,
@@ -32,6 +33,7 @@ export const fisica: Subject = {
         },
         {
           id: "uni-2",
+          steps: ["Datos: vector de 10 N que forma 90° con el eje x (apunta derecho hacia arriba).", "La componente x es la «sombra» del vector sobre el eje x: Fx = F·cos θ.", "Sustituimos: Fx = 10 N · cos 90° = 10 · 0.", "Resultado: 0 N. Tiene sentido: un vector vertical no empuja nada hacia los lados; toda su fuerza está en y (Fy = 10 N)."],
           type: "numeric",
           prompt: "Un vector de 10 N forma 90° con el eje x. ¿Cuánto vale su componente x?",
           answer: 0,
@@ -57,6 +59,7 @@ export const fisica: Subject = {
       exercises: [
         {
           id: "cin-1",
+          steps: ["Datos: parte del reposo (v₀ = 0), a = 2 m/s², t = 5 s. Nos piden la distancia x.", "Como la aceleración es constante, es MRUV: x = v₀t + ½at².", "Con v₀ = 0 queda x = ½·a·t² = ½ · 2 m/s² · (5 s)² = ½ · 2 · 25.", "Resultado: x = 25 m (las unidades: m/s² · s² = m).", "Comprobación: la velocidad final es v = a·t = 10 m/s; la velocidad promedio es (0 + 10)/2 = 5 m/s, y 5 m/s · 5 s = 25 m. Coincide."],
           type: "numeric",
           prompt: "Un auto parte del reposo con a = 2 m/s². ¿Qué distancia recorre en 5 s?",
           answer: 25,
@@ -100,6 +103,7 @@ export const fisica: Subject = {
       exercises: [
         {
           id: "new-1",
+          steps: ["Datos: m = 20 kg, empuje 60 N hacia adelante y fricción 20 N hacia atrás.", "Diagrama de cuerpo libre: en horizontal hay dos fuerzas opuestas; peso y normal se anulan en vertical.", "Fuerza neta: ΣF = 60 N − 20 N = 40 N (la fricción resta porque se opone al movimiento).", "Segunda ley: a = ΣF / m = 40 N / 20 kg = 2 m/s².", "Comprobación: si no hubiera fricción daría 3 m/s²; con fricción tiene que salir menos, y 2 es menos. Bien."],
           type: "numeric",
           prompt: "Empujas una caja de 20 kg con 60 N y la fricción es 20 N. ¿Aceleración (m/s²)?",
           answer: 2,
@@ -113,6 +117,7 @@ export const fisica: Subject = {
         },
         {
           id: "new-2",
+          steps: ["Un par acción-reacción son las dos fuerzas de UNA misma interacción, y siempre actúan sobre cuerpos distintos.", "El peso del libro es la Tierra atrayendo al libro. Su pareja es el libro atrayendo a la Tierra: misma interacción (gravedad), cuerpos distintos.", "La normal NO es el par: es otra interacción (libro–mesa) y actúa sobre el mismo libro. Que se equilibre con el peso es la 1ª ley (reposo), no la 3ª.", "Y «no tiene par» es falso: según la 3ª ley, toda fuerza tiene su pareja."],
           type: "choice",
           prompt: "Un libro en reposo sobre la mesa: el par acción-reacción del peso es…",
           options: [
@@ -148,6 +153,7 @@ export const fisica: Subject = {
       exercises: [
         {
           id: "ene-1",
+          steps: ["Datos: h = 5 m, g = 10 m/s², sin fricción, parte del reposo. Nos piden v al llegar al suelo.", "Sin fricción la energía mecánica se conserva: la energía potencial de arriba se vuelve cinética abajo: mgh = ½mv².", "La masa aparece en los dos lados y se cancela: v = √(2gh).", "Sustituimos: v = √(2 · 10 m/s² · 5 m) = √(100 m²/s²) = 10 m/s.", "Comprobación con cinemática: tarda t = √(2h/g) = 1 s y v = g·t = 10 m/s. Coincide."],
           type: "numeric",
           prompt: "Una pelota cae desde 5 m (sin fricción, g = 10 m/s²). ¿Velocidad al llegar al suelo (m/s)?",
           answer: 10,
@@ -184,6 +190,7 @@ export const fisica: Subject = {
       exercises: [
         {
           id: "ter-1",
+          steps: ["Datos: m = 2 kg de agua, c = 4,186 kJ/kg·°C, de 20 °C a 70 °C (no hay cambio de fase).", "Fórmula: Q = m·c·ΔT, donde ΔT es cuánto SUBE la temperatura: 70 − 20 = 50 °C.", "Sustituimos: Q = 2 kg · 4,186 kJ/kg·°C · 50 °C (kg y °C se cancelan, queda kJ).", "Resultado: Q = 418,6 kJ.", "Comprobación: subir 1 kg un grado cuesta ~4,2 kJ; aquí son 2 kg y 50 grados: 4,2 · 100 ≈ 420 kJ. Coincide."],
           type: "numeric",
           prompt: "¿Cuánto calor (en kJ) necesitas para calentar 2 kg de agua de 20 °C a 70 °C? (c = 4,186 kJ/kg·°C)",
           answer: 418.6,
@@ -195,6 +202,7 @@ export const fisica: Subject = {
         },
         {
           id: "ter-2",
+          steps: ["Cuando el agua llega a 100 °C empieza un cambio de fase: de líquido a vapor.", "Durante el cambio de fase, la energía que entra se usa en separar las moléculas (calor latente), no en agitarlas más rápido.", "Como la temperatura mide la agitación de las partículas y esa agitación no aumenta, la temperatura se queda en 100 °C hasta que se evapora toda el agua.", "No puede bajar porque está recibiendo energía, y no sube porque esa energía se gasta en el cambio de fase."],
           type: "choice",
           prompt: "Mientras el agua hierve a 100 °C y sigues calentando, su temperatura…",
           options: [

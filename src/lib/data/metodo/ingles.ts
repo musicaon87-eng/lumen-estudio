@@ -26,6 +26,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«En realidad, la medición no se puede medir con este calibre» (o «no es medible con este instrumento»).",
     move: "Busca 5 objetos de tu escritorio y nómbralos en inglés en voz alta mientras los tocas (ruler, wire, screen, battery, screw). Para cada uno di también un verbo relacionado: «I measure with the ruler».",
     draw: "Dibuja un árbol de palabras: en la raíz escribe «measure», y en tres ramas «measurement (sustantivo)», «measurable (adjetivo)» y «measuring tape (objeto)». Haz otro árbol para «calculate».",
+    challengeSteps: [
+      "Separa las palabras clave: «actually», «measurement», «measurable» y «gauge».",
+      "«Actually» es un falso amigo: significa «en realidad», no «actualmente» (eso sería «currently»).",
+      "Familia de measure: «measurement» es el sustantivo (la medición) y «measurable» el adjetivo (medible: -able = que se puede).",
+      "«Gauge» aquí es el instrumento indicador o calibre. Uniendo todo: «En realidad, la medición no es medible con este calibre».",
+    ],
+    moveWhy: "Tocar el objeto mientras dices su nombre une la palabra con algo concreto, y así se recuerda mucho mejor que leyendo una lista. Al agregar un verbo de la misma familia («I measure with the ruler») practicas justo lo que enseña el tema: una raíz te da varias palabras.",
+    drawCheck: "Debe quedar «measure» en el tronco y en cada rama una palabra de la familia con su tipo: measurement (sustantivo), measurable (adjetivo), measuring tape (objeto). Fíjate en que todas comparten la raíz «measur-» y solo cambia el final: -ment forma sustantivos y -able adjetivos. En el árbol de «calculate» deberían salir calculation, calculable y calculator.",
   },
 
   "ing-present": {
@@ -52,6 +60,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«The sensor measures the temperature and sends a signal to the controller».",
     move: "Actúa un proceso con las manos mientras lo narras en inglés: «The pump takes water… it moves the water… it sends it to the tank». Exagera la -s cada vez que la digas, golpeando la mesa con el dedo.",
     draw: "Dibuja un diagrama de bloques de un sistema simple (sensor → controller → motor) y escribe bajo cada flecha una frase en present simple: «The sensor detects…», «The controller sends…», «The motor turns…».",
+    challengeSteps: [
+      "Busca el sujeto: «The sensor» es una sola cosa = it (tercera persona singular).",
+      "Regla: con it, los verbos en present simple llevan -s.",
+      "Hay dos verbos con ese mismo sujeto: measure → measures y send → sends.",
+      "Resultado: «The sensor measures the temperature and sends a signal to the controller.» = «El sensor mide la temperatura y envía una señal al controlador».",
+    ],
+    moveWhy: "Al narrar mientras actúas cada paso, vives el proceso como algo que se repite siempre, que es justo para lo que sirve el present simple. Golpear la mesa en cada -s te obliga a notarla: olvidarla es el error más común al describir procesos con «it».",
+    drawCheck: "Deben quedar tres bloques unidos por flechas y bajo cada flecha una frase con el verbo terminado en -s: «The sensor detects the heat», «The controller sends a signal», «The motor turns the fan». Fíjate en que cada sujeto es una sola cosa (it), por eso todos los verbos llevan -s.",
   },
 
   "ing-pasiva": {
@@ -73,6 +89,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«The sensor was calibrated (by the technician)».",
     move: "Toma un objeto y haz algo con él mientras lo describes en activa («I lift the bottle») y luego en pasiva («The bottle is lifted»). Repite con 3 acciones: open, move, turn.",
     draw: "Dibuja dos filas de cajas: activa [The team] → [tested] → [the motor], y pasiva [The motor] → [was tested] → [by the team]. Une con flechas curvas los elementos que cambian de lugar.",
+    challengeSteps: [
+      "Partes de la activa: sujeto «The technician», verbo «calibrated» (pasado) y objeto «the sensor».",
+      "El objeto pasa adelante y se vuelve el sujeto: «The sensor…».",
+      "El verbo original está en pasado y el nuevo sujeto es singular → be en pasado singular: «was».",
+      "Agrega el participio (calibrated) y, si quieres, quién lo hizo con by: «The sensor was calibrated (by the technician).» = «El sensor fue calibrado (por el técnico)».",
+    ],
+    moveWhy: "Al decir «I lift the bottle» tú eres el protagonista; al decir «The bottle is lifted» el protagonista pasa a ser la botella, aunque la acción sea la misma. Eso es la voz pasiva: el foco cambia a lo que recibe la acción, y por eso es tan usada en informes técnicos.",
+    drawCheck: "Las flechas curvas deben cruzarse: [the motor] sube del final al inicio y [The team] baja al final como [by the team]. Fíjate en que el verbo cambia de «tested» a «was tested»: aparece be en pasado y el verbo principal queda en participio.",
   },
 
   "ing-manuales": {
@@ -100,6 +124,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«Absolute Maximum Ratings» para el voltaje límite y «Pin Configuration» para las conexiones.",
     move: "Toma cualquier manual o envase con texto en inglés y pon un cronómetro de 60 segundos: recorre con el dedo solo títulos, tablas y negritas. Al terminar, di en voz alta de qué trata y dónde está cada sección.",
     draw: "Dibuja el «mapa» de un datasheet como una columna de bloques: Features → Pin Configuration → Absolute Maximum Ratings → Electrical Characteristics → Typical Application. Al lado de cada uno anota qué pregunta responde.",
+    challengeSteps: [
+      "Primera necesidad: el voltaje máximo antes de dañarse. Es un límite de daño, no de uso normal.",
+      "Esos límites están en «Absolute Maximum Ratings» (no en «Recommended Operating Conditions», que es el rango de uso normal).",
+      "Segunda necesidad: cómo conectar las patas. Cada pin y su función están en «Pin Configuration» (o «Pinout»).",
+      "Con skimming vas directo a esos dos títulos sin leer el resto del documento.",
+    ],
+    moveWhy: "En 60 segundos no alcanzas a leer todo, así que te obligas a hacer skimming: mirar solo títulos, tablas y negritas. Si después puedes decir de qué trata y dónde está cada parte, comprobaste que esa mirada rápida basta para ubicar la información, igual que en un datasheet.",
+    drawCheck: "Debe quedar una columna de 5 bloques en orden, cada uno con su pregunta: Features (¿qué hace?), Pin Configuration (¿qué es cada pin?), Absolute Maximum Ratings (¿qué no debo superar?), Electrical Characteristics (¿cómo se comporta?) y Typical Application (¿cómo lo conecto?). Fíjate en que casi todos los datasheets siguen ese orden, por eso conviene memorizarlo.",
   },
 
   "ing-comparatives": {
@@ -126,6 +158,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«more powerful than» y «the best».",
     move: "Compara tres objetos que tengas a mano levantándolos: di «The phone is heavier than the pen», «The book is the heaviest» y «The pen is as light as the eraser». Ordénalos en la mesa según lo que dijiste.",
     draw: "Haz una tabla de tres columnas (adjetivo, comparativo, superlativo) con fast, light, efficient, reliable, good y bad. Colorea de un color los que usan -er/-est y de otro los que usan more/most.",
+    challengeSteps: [
+      "Primera frase: comparas dos motores → comparativo.",
+      "«Powerful» es largo (tres sílabas) → more … than: «Motor A is more powerful than motor B» (2 kW > 1 kW ✓).",
+      "Segunda frase: «of the three» indica un grupo de tres o más → superlativo.",
+      "«Good» es irregular: good → better → the best. «Copper is the best conductor of the three.»",
+    ],
+    moveWhy: "Levantar los objetos te da el dato real (cuál pesa más) antes de decir la frase, como cuando comparas fichas técnicas. Ordenarlos en la mesa muestra la diferencia: «heavier than» compara dos, «the heaviest» elige el extremo de un grupo y «as light as» marca igualdad.",
+    drawCheck: "Debe quedar: fast → faster → the fastest; light → lighter → the lightest; efficient → more efficient → the most efficient; reliable → more reliable → the most reliable; good → better → the best; bad → worse → the worst. Los cortos (fast, light) quedan de un color y los largos (efficient, reliable) de otro; good y bad conviene marcarlos aparte porque son irregulares.",
   },
 
   "ing-past-perfect": {
@@ -147,6 +187,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«finished» (hay fecha: last Monday) y «have already tested» (resultado actual, sin fecha).",
     move: "Haz algo y luego descríbelo: cierra un cuaderno y di «I have closed the notebook» (resultado visible ahora). Después di cuándo lo hiciste: «I closed it ten seconds ago». Repite con 3 acciones.",
     draw: "Dibuja una línea de tiempo con «ahora» a la derecha. Marca un punto fijo para el past simple («yesterday») y una flecha que llega hasta «ahora» para el present perfect («already»). Escribe un ejemplo en cada uno.",
+    challengeSteps: [
+      "Primera parte: «last Monday» es una fecha concreta → past simple: finish → finished.",
+      "Segunda parte: no hay fecha y «already» indica un resultado que importa ahora → present perfect.",
+      "Sujeto «we» → have + participio, con already entre los dos: «have already tested».",
+      "Frase completa: «We finished the wiring last Monday, and we have already tested the motor.» = «Terminamos el cableado el lunes pasado y ya probamos el motor».",
+    ],
+    moveWhy: "Al cerrar el cuaderno y decir «I have closed the notebook», el resultado está a la vista: el cuaderno está cerrado ahora, y eso es present perfect. Al agregar «ten seconds ago» le pones fecha y debes cambiar a past simple. La actividad muestra que lo que decide el tiempo verbal es si dices o no cuándo pasó.",
+    drawCheck: "Debe verse una línea con «now» a la derecha, un punto aislado en el pasado con «yesterday» (past simple: la acción queda encerrada en ese momento) y una flecha que sale del pasado y llega hasta «now» (present perfect: conecta con el presente). Fíjate en que solo el punto lleva fecha; la flecha no.",
   },
 
   "ing-future": {
@@ -168,6 +216,13 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«will» (decisión en el momento) y «are going to» (plan ya decidido).",
     move: "Abre tu agenda o calendario del teléfono y di en voz alta tres planes reales con going to o present continuous. Luego mira alrededor, toma una decisión espontánea («I will drink some water») y hazla.",
     draw: "Dibuja un diagrama de decisión: «¿Ya estaba planeado o hay evidencia?» → Sí → going to; No → «¿Es decisión del momento, promesa u opinión?» → will. Agrega una rama para planes con fecha → present continuous.",
+    challengeSteps: [
+      "Primera frase: el teléfono suena y decides en ese instante → decisión del momento → will: «I will answer it!».",
+      "Segunda frase: «it is in the schedule» indica un plan ya decidido → going to.",
+      "Sujeto «we» → are going to + verbo base: «We are going to replace the pump next week».",
+    ],
+    moveWhy: "Los planes de tu agenda ya estaban decididos antes de hablar, por eso van con going to (o present continuous si tienen fecha y hora). La decisión de tomar agua nace en ese momento, por eso va con will. Lo que manda no es qué tan lejos está el futuro, sino cuándo se tomó la decisión.",
+    drawCheck: "El diagrama debe empezar con la pregunta del plan o la evidencia: el «sí» lleva a going to y el «no» a la segunda pregunta, que termina en will. La rama extra para planes con fecha y hora lleva a present continuous («We are meeting the client on Friday»). Fíjate en que el diagrama pregunta cómo y cuándo se decidió, no la fecha del futuro.",
   },
 
   "ing-modals": {
@@ -190,6 +245,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«Operators must wear gloves and the panel should be cleaned daily».",
     move: "Recorre tu pieza o sala y dicta en voz alta una regla de seguridad para 4 objetos usando un modal distinto en cada uno: must (enchufe), must not (ventana), should (escritorio), can (silla). Señala el objeto al decirla.",
     draw: "Dibuja cuatro señales de seguridad: círculo azul (must), círculo rojo tachado (must not), triángulo amarillo (may: posible peligro) y un cuadro verde (should). Escribe debajo una frase en inglés para cada una.",
+    challengeSteps: [
+      "Regla: después de un modal va el verbo en forma base, sin to y sin -s.",
+      "Primer error: «must to wear» lleva «to» → se quita: «must wear».",
+      "Segundo error: «should is cleaned» conjuga be después del modal. Como es pasiva (el panel es limpiado), va modal + be + participio: «should be cleaned».",
+      "Frase correcta: «Operators must wear gloves and the panel should be cleaned daily.» = «Los operarios deben usar guantes y el panel debería limpiarse a diario».",
+    ],
+    moveWhy: "Al señalar cada objeto y dictar su regla, unes cada modal con una fuerza distinta: must obliga (el enchufe), must not prohíbe (la ventana), should recomienda (el escritorio) y can da permiso o capacidad (la silla). Es lo mismo que hace un manual de seguridad: el modal elegido dice qué tan seria es la regla.",
+    drawCheck: "Deben quedar 4 señales, cada una con su frase: azul «You must wear goggles», roja tachada «You must not smoke», amarilla «The surface may be hot» y verde «You should clean the filter». Fíjate en que todas usan modal + verbo base, y en que los colores siguen la fuerza: azul y rojo son obligatorios; amarillo y verde, no.",
   },
 
   "ing-conditionals": {
@@ -211,6 +274,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "«is» y «will return»: «If the battery is below 10 %, the robot will return to its base».",
     move: "Haz experimentos de causa y efecto con objetos y nárralos: suelta un lápiz y di «If you drop a pencil, it falls» (zero). Luego toma un vaso con agua y di «If I tilt the glass, the water will spill» (first), sin derramarlo.",
     draw: "Dibuja una tabla de tres filas (zero, first, second) con columnas «estructura», «uso» y «ejemplo técnico». Dibuja al lado de cada fila un ícono: un matraz (hecho), una flecha al futuro (posible) y una nube de pensamiento (hipotético).",
+    challengeSteps: [
+      "Pista: «posibilidad real» → first conditional.",
+      "Estructura: If + presente, will + verbo base.",
+      "Parte del if: the battery (it) + be en presente → «is». Resultado: will + return → «will return».",
+      "«If the battery is below 10 %, the robot will return to its base.» = «Si la batería está bajo el 10 %, el robot volverá a su base». Ojo: nunca «will be» en la parte del if.",
+    ],
+    moveWhy: "Soltar el lápiz muestra un hecho que siempre se cumple (la gravedad), por eso va en zero conditional: presente + presente. Inclinar el vaso sin derramarlo muestra algo que de verdad podría pasar pero aún no pasa: eso es first conditional, con will. Sentir la diferencia entre «siempre pasa» y «podría pasar» es la clave para elegir el tipo.",
+    drawCheck: "La tabla debe quedar: zero = If + present, present (hechos: «If water reaches 0 °C, it freezes»); first = If + present, will + verbo (posible: «If the voltage drops, the system will stop»); second = If + past, would + verbo (imaginario: «If we had more budget, we would buy a 3D printer»). Fíjate en que, al bajar por la tabla, el verbo se va «hacia el pasado» y la situación se vuelve menos real.",
   },
 
   "ing-prepositions": {
@@ -233,6 +304,14 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "on, at, in; y «therefore».",
     move: "Toma un lápiz y una caja o taza y muévelo mientras dices la preposición: in the cup, on the cup, under the cup, next to the cup, between the cup and the phone. Hazlo dos veces más rápido.",
     draw: "Dibuja una pirámide invertida del tiempo: arriba la parte ancha «in» (meses, años), al medio «on» (días, fechas) y abajo la punta «at» (horas exactas). Escribe dos ejemplos en cada nivel.",
+    challengeSteps: [
+      "«Monday» es un día → on (los días son como una superficie): on Monday.",
+      "«10:00» es una hora exacta → at (un punto en el reloj): at 10:00.",
+      "«room 3» es un espacio cerrado que contiene la reunión → in: in room 3.",
+      "«The test failed; ___, we repeated it»: repetirla es consecuencia de que falló → therefore (por lo tanto).",
+    ],
+    moveWhy: "Mover el lápiz de verdad te hace ver cada preposición como una posición en el espacio: dentro (in), encima (on), debajo (under), al lado (next to), entre dos cosas (between). Cuando la preposición es una imagen y no una palabra suelta, la eliges sin traducir; hacerlo cada vez más rápido la vuelve automática.",
+    drawCheck: "La parte ancha de arriba es «in» con períodos largos (in May, in 2025), el medio es «on» con días o fechas (on Monday, on March 3rd) y la punta es «at» con horas exactas (at 9:00, at noon). Fíjate en que mientras más corto y preciso es el tiempo, más «puntiaguda» es la preposición.",
   },
 
   "ing-emails": {
@@ -255,5 +334,13 @@ export const METODO_INGLES: Record<string, TopicMethod> = {
     challengeAnswer: "Por ejemplo: «Dear Dr. Smith, Could you please send me the file? Best regards, Ana».",
     move: "Usa los dedos de una mano para recitar la estructura de un correo: pulgar Subject, índice Greeting, medio Purpose, anular Request, meñique Closing. Luego dicta en voz alta un correo completo tocando cada dedo.",
     draw: "Dibuja un sobre abierto y dentro un correo en bloques de colores: Subject, Greeting, Purpose, Details, Request, Closing. Escribe en cada bloque una frase útil en inglés.",
+    challengeSteps: [
+      "Cambia «hi» por un saludo formal con título y apellido: «Dear Dr. Smith,».",
+      "Convierte la orden «send me» en una petición cortés: «Could you please send me the file?».",
+      "Quita las abreviaturas de chat: «pls» → please.",
+      "Cierra con una despedida formal y tu nombre: «Best regards, Ana».",
+    ],
+    moveWhy: "Cada dedo es una parte del correo, así que tu mano se vuelve una lista que no se olvida. Dictar un correo completo tocando los dedos en orden te obliga a no saltarte nada: muchos correos fallan porque no tienen un asunto claro o no dicen qué se pide.",
+    drawCheck: "Deben verse 6 bloques en orden, de arriba hacia abajo, cada uno con una frase: Subject «Quotation request», Greeting «Dear Mr. Lee,», Purpose «I am writing to…», Details «We need 10 sensors…», Request «Could you please confirm…?» y Closing «Best regards,». Fíjate en que el pedido concreto va casi al final, después de explicar el propósito.",
   },
 };

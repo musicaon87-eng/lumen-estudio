@@ -201,61 +201,60 @@ export function speakNatural(text: string, { voice, slow, keywords = [], intro, 
   // Pequeña variación de una frase a otra para que no suene plano
   const wave = [0, 0.08, -0.04, 0.1, 0.02, -0.06, 0.05];
 
-  const speakNext = () => {
+  // Todas las frases se ponen en la cola del motor de voz de una vez: así no hay espera entre una y otra
+  // (con voces en línea, esperar a que termine cada frase para pedir la siguiente se nota mucho).
+  const speakAll = () => {
     if (stopped) return;
-    if (i >= parts.length) {
-      onWord?.(null);
-      onEnd?.();
-      return;
-    }
-    const k = i++;
-    const part = parts[k];
-    const { s, start } = part;
-    const { spoken, map } = toSpoken(s);
-    const u = new SpeechSynthesisUtterance(spoken.trim() ? spoken : s);
-    const lead = spoken.length - spoken.trimStart().length;
-    u.lang = voice?.lang ?? "es-MX";
-    if (voice) u.voice = voice;
-    let pitch = basePitch + wave[k % wave.length];
-    let rate = baseRate + wave[(k + 2) % wave.length] / 2;
-    if (part.kind === "question") pitch += 0.15;
-    if (part.kind === "exclaim") {
-      pitch += 0.18;
-      rate += 0.06;
-    } else if (part.kind === "keyword") {
-      pitch += 0.12;
-      rate -= 0.02;
-    } else if (part.kind === "intro") {
-      pitch += 0.15;
-      rate += 0.02;
-    }
-    u.pitch = Math.min(1.55, Math.max(0.85, pitch));
-    u.rate = Math.min(1.32, Math.max(0.8, rate));
-    u.volume = 1;
-    if (start >= 0) {
-      u.onboundary = (e) => {
-        if (e.name && e.name !== "word") return;
-        const a = map[Math.min(map.length - 1, e.charIndex + lead)] ?? 0;
-        const len = e.charLength || spoken.slice(e.charIndex).search(/[\s,.;:]|$/);
-        const b = map[Math.min(map.length - 1, e.charIndex + lead + Math.max(1, len))] ?? a + 1;
-        onWord?.([start + a, start + Math.max(a + 1, b)]);
-      };
-    }
-    u.onend = () => {
-      if (stopped) return;
-      // Pausas como al hablar: breve antes de la palabra clave, más larga tras punto
-      const nextKw = parts[i]?.kind === "keyword";
-      const pause = part.kind === "intro" ? (slow ? 280 : 140) : nextKw ? (slow ? 240 : 110) : /[.!?]\s*$/.test(s) ? (slow ? 480 : 230) : slow ? 260 : 110;
-      timer = setTimeout(speakNext, pause);
-    };
-    u.onerror = () => {
-      if (!stopped) timer = setTimeout(speakNext, 50);
-    };
-    synth.speak(u);
+    parts.forEach((part, k) => {
+      const { s, start } = part;
+      const { spoken, map } = toSpoken(s);
+      const u = new SpeechSynthesisUtterance(spoken.trim() ? spoken : s);
+      const lead = spoken.length - spoken.trimStart().length;
+      u.lang = voice?.lang ?? "es-MX";
+      if (voice) u.voice = voice;
+      let pitch = basePitch + wave[k % wave.length];
+      let rate = baseRate + wave[(k + 2) % wave.length] / 2;
+      if (part.kind === "question") pitch += 0.15;
+      if (part.kind === "exclaim") {
+        pitch += 0.18;
+        rate += 0.06;
+      } else if (part.kind === "keyword") {
+        pitch += 0.12;
+        rate -= 0.02;
+      } else if (part.kind === "intro") {
+        pitch += 0.15;
+        rate += 0.02;
+      }
+      u.pitch = Math.min(1.55, Math.max(0.85, pitch));
+      u.rate = Math.min(1.32, Math.max(0.8, rate));
+      u.volume = 1;
+      if (start >= 0) {
+        u.onboundary = (e) => {
+          if (stopped || (e.name && e.name !== "word")) return;
+          const a = map[Math.min(map.length - 1, e.charIndex + lead)] ?? 0;
+          const len = e.charLength || spoken.slice(e.charIndex).search(/[\s,.;:]|$/);
+          const b = map[Math.min(map.length - 1, e.charIndex + lead + Math.max(1, len))] ?? a + 1;
+          onWord?.([start + a, start + Math.max(a + 1, b)]);
+        };
+      }
+      if (k === parts.length - 1) {
+        u.onend = () => {
+          if (stopped) return;
+          onWord?.(null);
+          onEnd?.();
+        };
+        u.onerror = (e) => {
+          if (!stopped && e.error !== "interrupted" && e.error !== "canceled") onEnd?.();
+        };
+      }
+      synth.speak(u);
+    });
+    i = parts.length;
   };
 
   synth.cancel();
-  timer = setTimeout(speakNext, 220);
+  // Chrome a veces ignora un speak() pegado a cancel(): basta un instante.
+  timer = setTimeout(speakAll, 30);
   return () => {
     stopped = true;
     if (timer) clearTimeout(timer);

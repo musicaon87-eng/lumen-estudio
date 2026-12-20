@@ -24,6 +24,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ipp-1",
         type: "choice",
+        steps: [
+          "Busca la palabra pista: «last Monday» es un momento concreto y ya terminado.",
+          "Regla: si dices cuándo pasó, la acción queda encerrada en ese momento → past simple.",
+          "install + ed = installed → «We installed the new firmware last Monday.» = «Instalamos el firmware nuevo el lunes pasado».",
+          "«have installed» falla porque el present perfect nunca va con una fecha concreta; «install» está en presente y la acción ya ocurrió.",
+        ],
         prompt: "«We ___ the new firmware last Monday.»",
         options: [
           { text: "installed", correct: true, why: "«last Monday» es un momento concreto y terminado → past simple." },
@@ -34,6 +40,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ipp-2",
         type: "choice",
+        steps: [
+          "No hay fecha, y a tu jefe le importa el resultado ahora: ¿el informe ya está enviado o no?",
+          "Pasado sin fecha con un resultado que importa hoy → present perfect (have + participio). «Already» (ya) refuerza esa idea.",
+          "send → sent (participio irregular) → «Yes, I have already sent it.» = «Sí, ya lo envié».",
+          "«sent» se oye en inglés americano informal, pero no es lo estándar en un contexto formal; «have sent yesterday» mezcla present perfect con una fecha, y eso nunca se hace.",
+        ],
         prompt: "Tu jefe pregunta si ya enviaste el informe. Respondes: «Yes, I ___ it.»",
         options: [
           { text: "sent", why: "En inglés americano se oye, pero sin fecha y con el resultado importando ahora, lo estándar (sobre todo en textos formales) es present perfect." },
@@ -44,6 +56,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ipp-3",
         type: "choice",
+        steps: [
+          "Palabras pista: «since 2019» (desde 2019), y el paréntesis aclara que la máquina sigue funcionando.",
+          "Algo que empezó en el pasado y continúa hasta hoy → present perfect con since.",
+          "Sujeto singular (the machine = it) → has + participio: «The machine has worked since 2019.» = «La máquina funciona desde 2019».",
+          "«worked» diría que ya dejó de funcionar; «works» no se combina con since: en español decimos «funciona desde», pero en inglés se usa present perfect.",
+        ],
         prompt: "«The machine ___ since 2019.» (sigue funcionando)",
         options: [
           { text: "worked", why: "Past simple diría que ya dejó de funcionar." },
@@ -75,6 +93,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ifu-1",
         type: "choice",
+        steps: [
+          "Lee la situación: el teléfono suena y decides contestar en ese mismo instante. No había un plan previo.",
+          "Regla: decisión tomada en el momento → will + verbo base.",
+          "«I will answer it.» = «Yo contesto».",
+          "«am going to» es para planes decididos antes; «answer» solo no expresa la decisión de hacerlo ahora.",
+        ],
         prompt: "El teléfono suena y decides contestar: «I ___ answer it.»",
         options: [
           { text: "will", correct: true, why: "Decisión tomada en el momento → will." },
@@ -85,6 +109,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ifu-2",
         type: "choice",
+        steps: [
+          "Pista: «el cronograma ya está aprobado» → es un plan decidido de antemano.",
+          "Regla: plan decidido antes → be going to + verbo base.",
+          "Sujeto «we» → are: «We are going to install the sensors in March.» = «Vamos a instalar los sensores en marzo».",
+          "«will» no es un error grave, pero suena a decisión del momento; «going to» sin «are» está incompleto: siempre necesita el verbo be.",
+        ],
         prompt: "El cronograma ya está aprobado: «We ___ install the sensors in March.»",
         options: [
           { text: "will", why: "Funciona, pero para un plan ya decidido suena más natural going to." },
@@ -117,6 +147,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "imo-1",
         type: "choice",
+        steps: [
+          "El paréntesis lo dice: es obligatorio. Desconectar la energía antes de abrir es una regla de seguridad.",
+          "Escala de los modales: must = obligación, should = recomendación, may = posibilidad o permiso.",
+          "La obligación pide must: «You must disconnect the power before opening.» = «Debes desconectar la energía antes de abrir».",
+          "«should» lo dejaría como un simple consejo y «may» diría que puedes hacerlo si quieres: en una etiqueta de seguridad eso sería peligroso.",
+        ],
         prompt: "Etiqueta de seguridad: «You ___ disconnect the power before opening.» (es obligatorio)",
         options: [
           { text: "should", why: "Should es solo una recomendación; aquí es obligatorio." },
@@ -127,6 +163,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "imo-2",
         type: "choice",
+        steps: [
+          "Regla de los modales: después de can, must, should o may va el verbo en forma base.",
+          "Forma base significa sin «to» delante y sin -s al final, aunque el sujeto sea «it» (the motor).",
+          "Por eso la correcta es «The motor can run at 3000 rpm.» = «El motor puede girar a 3000 rpm».",
+          "«can to run» falla por el «to» y «cans» falla porque los modales nunca llevan -s.",
+        ],
         prompt: "¿Cuál es correcta?",
         options: [
           { text: "The motor can to run at 3000 rpm.", why: "Después de un modal no va «to»." },
@@ -159,6 +201,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ico-1",
         type: "choice",
+        steps: [
+          "Analiza la situación: que la temperatura supere 80 °C es algo que de verdad puede pasar.",
+          "Posibilidad real → first conditional: If + presente, will + verbo base.",
+          "La parte del if ya está en presente (exceeds); en el resultado va «will turn»: «If the temperature exceeds 80 °C, the fan will turn on.» = «Si la temperatura supera 80 °C, el ventilador se encenderá».",
+          "«would turn» es para situaciones imaginarias (second conditional) y «turned» no sirve para el resultado de una condición futura.",
+        ],
         prompt: "«If the temperature exceeds 80 °C, the fan ___ on.»",
         options: [
           { text: "will turn", correct: true, why: "Posibilidad real futura → first conditional: will + verbo." },
@@ -169,6 +217,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ico-2",
         type: "choice",
+        steps: [
+          "Pista: «no tengo uno». La situación es imaginaria, no real.",
+          "Situación imaginaria → second conditional: If + pasado, would + verbo base. La segunda mitad ya trae «would map».",
+          "El pasado de have es had: «If I had a drone, I would map the whole campus.» = «Si tuviera un dron, mapearía todo el campus».",
+          "«have» sería para una situación real (first conditional, que usa will) y «will have» nunca va en la parte del if.",
+        ],
         prompt: "«If I ___ a drone, I would map the whole campus.» (no tengo uno)",
         options: [
           { text: "have", why: "Have sería first conditional (situación real)." },
@@ -179,6 +233,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ico-3",
         type: "choice",
+        steps: [
+          "Mezclar un ácido y una base siempre produce sal y agua: es un hecho científico.",
+          "Hechos que siempre se cumplen → zero conditional: If + presente, presente.",
+          "Sujeto plural (they) → verbo sin -s: «If you mix an acid and a base, they form salt and water.» = «Si mezclas un ácido y una base, forman sal y agua».",
+          "«would form» lo volvería hipotético y «formed» lo pondría en el pasado, cuando es una verdad general.",
+        ],
         prompt: "«If you mix an acid and a base, they ___ salt and water.»",
         options: [
           { text: "form", correct: true, why: "Hecho científico que siempre ocurre → zero conditional: present, present." },
@@ -210,6 +270,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ipr-1",
         type: "choice",
+        steps: [
+          "Piensa en la imagen: un lado del panel es una superficie, no un recipiente ni un punto.",
+          "Regla: at = punto, on = superficie, in = dentro de algo cerrado.",
+          "Además, «on the left / right side» es una expresión fija: «The fuse is on the left side of the panel.» = «El fusible está en el lado izquierdo del panel».",
+          "«in» indicaría que está dentro de algo; «at» se usa para un punto preciso (at the corner, at the station).",
+        ],
         prompt: "«The fuse is ___ the left side of the panel.»",
         options: [
           { text: "in", why: "In es para dentro de un espacio cerrado." },
@@ -220,6 +286,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "ipr-2",
         type: "choice",
+        steps: [
+          "Mira la relación entre las dos ideas: la prueba falló → por eso hay que revisar el diseño. La segunda es consecuencia de la primera.",
+          "Conector de consecuencia: therefore (por lo tanto). La causa sería because y el contraste, however.",
+          "«The test failed; therefore, the design must be revised.» = «La prueba falló; por lo tanto, hay que revisar el diseño».",
+          "«however» (sin embargo) anunciaría algo contrario y «although» (aunque) introduce una concesión: ninguno expresa consecuencia.",
+        ],
         prompt: "«The test failed; ___, the design must be revised.»",
         options: [
           { text: "however", why: "However muestra contraste, y aquí hay una consecuencia." },
@@ -251,6 +323,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "iem-1",
         type: "choice",
+        steps: [
+          "Situación: un proveedor que no conoces → necesitas registro formal y un propósito claro.",
+          "Un buen inicio tiene saludo formal (Dear + Mr./Ms. + apellido) y la frase de propósito «I am writing to…».",
+          "Por eso: «Dear Mr. Lee, I am writing to request a quotation for…» = «Estimado Sr. Lee: le escribo para solicitar una cotización de…».",
+          "«Hey! What's up?» es de chat entre amigos, y «Send me the price» es una orden directa sin saludo: suena descortés.",
+        ],
         prompt: "¿Cuál es el mejor inicio para un correo a un proveedor que no conoces?",
         options: [
           { text: "Hey! What's up?", why: "Demasiado informal para un contacto profesional." },
@@ -261,6 +339,12 @@ export const INGLES_EXTRA_TOPICS: Topic[] = [
       {
         id: "iem-2",
         type: "choice",
+        steps: [
+          "Buscas la fórmula fija para avisar que va un archivo adjunto.",
+          "En correos profesionales se usa «Please find attached…» (literalmente: «por favor encuentre adjunto…»).",
+          "«Please find attached the report.» = «Le adjunto el informe».",
+          "«I attach you the report» es un calco del español («te adjunto»), y «Here go the report» tiene un error de concordancia (sería «Here is») y es informal.",
+        ],
         prompt: "Para decir «te adjunto el informe» escribes:",
         options: [
           { text: "Please find attached the report.", correct: true, why: "Frase estándar en correos profesionales." },

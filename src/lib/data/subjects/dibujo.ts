@@ -29,6 +29,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "lin-1",
+          steps: ["Piensa qué es un eje: una línea imaginaria que pasa por el centro del agujero; no es un borde que puedas tocar.", "Las líneas gruesas continuas se reservan para aristas y contornos visibles, o sea, bordes reales que se ven: el eje no es eso.", "La discontinua indica aristas ocultas (bordes reales tapados): tampoco es el caso.", "Para ejes de simetría y centros de circunferencias la norma ISO 128 usa línea fina de trazo y punto. Respuesta: trazo y punto fina."],
           type: "choice",
           prompt: "¿Qué línea usas para el eje de un agujero?",
           options: [
@@ -64,6 +65,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "hex-1",
+          steps: ["Dato: Ø 60 mm. El símbolo Ø indica diámetro, es decir, la circunferencia completa de lado a lado.", "Radio = diámetro ÷ 2 = 60 ÷ 2 = 30 mm.", "En el hexágono inscrito, el centro y dos vértices seguidos forman un triángulo equilátero (ángulo central 360° ÷ 6 = 60°), así que el lado es igual al radio.", "Resultado: lado = 30 mm. Con el compás abierto 30 mm recorres la circunferencia y marcas los 6 vértices."],
           type: "numeric",
           prompt: "Una circunferencia tiene Ø 60 mm. ¿Cuánto mide el lado del hexágono inscrito (mm)?",
           answer: 30,
@@ -102,6 +104,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "pro-1",
+          steps: ["Recuerda cómo funciona el sistema europeo (ISO-E): el objeto queda entre tu ojo y el plano donde se proyecta.", "Para obtener la planta miras la pieza desde arriba; su sombra cae en el plano que está debajo.", "Al «abrir la caja», ese plano baja y la planta queda DEBAJO del alzado, alineada con él en el ancho.", "Encima del alzado iría en el sistema americano (ISO-A) y a los lados van los perfiles. Respuesta: debajo del alzado."],
           type: "choice",
           prompt: "En el sistema europeo, ¿dónde se ubica la planta?",
           options: [
@@ -112,6 +115,7 @@ export const dibujo: Subject = {
         },
         {
           id: "pro-2",
+          steps: ["Una arista oculta es un borde real de la pieza que, desde esa vista, queda tapado por otra parte.", "Si no la dibujas, quien lea el plano no sabrá que existe (un agujero, un escalón…): se pierde información.", "El trazo y punto está reservado para ejes y centros, que no son bordes reales.", "La norma usa línea discontinua de trazos cortos para lo oculto. Respuesta: con línea discontinua."],
           type: "choice",
           prompt: "Una arista que existe pero queda tapada en esa vista se dibuja…",
           options: [
@@ -138,6 +142,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "aco-1",
+          steps: ["Pregúntate qué pasa si una medida aparece dos veces y alguien corrige solo una: el plano queda contradictorio.", "Por eso la regla es que cada medida se escribe una sola vez, en la vista donde mejor se entiende.", "Tampoco se escribe «mm»: en planos ISO todas las cotas se entienden en milímetros por defecto.", "Respuesta: cada medida se indica una sola vez."],
           type: "choice",
           prompt: "¿Cuál es una regla correcta de acotación?",
           options: [
@@ -171,6 +176,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "iso-1",
+          steps: ["Dato: en el isométrico los tres ejes forman 120° entre sí y uno de ellos es vertical.", "El eje vertical forma 90° con la horizontal.", "Entre el vertical y cada eje inclinado hay 120°. Si a esos 120° les quitas los 90° que separan al vertical de la horizontal, queda 120° − 90° = 30° entre el eje inclinado y la horizontal.", "Resultado: 30°. Por eso se trazan con la escuadra de 30°-60° apoyada en la regla horizontal."],
           type: "numeric",
           prompt: "¿Qué ángulo forman con la horizontal los ejes inclinados del isométrico (°)?",
           answer: 30,
@@ -203,6 +209,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "cor-1",
+          steps: ["Imagina el corte: un plano atraviesa la pieza y retiras la parte de delante.", "Solo las superficies de material macizo que toca ese plano quedan «al descubierto»: esas se rayan.", "Los agujeros son aire: no se rayan. Lo que no toca el plano se dibuja con líneas normales, sin rayado.", "Respuesta: las superficies de material que toca el plano de corte."],
           type: "choice",
           prompt: "En una vista en corte, ¿qué se raya?",
           options: [
@@ -213,6 +220,7 @@ export const dibujo: Subject = {
         },
         {
           id: "cor-2",
+          steps: ["El rayado debe distinguirse con claridad de las aristas (que suelen ser horizontales o verticales).", "Una inclinación que no coincide con ninguna arista habitual es 45°, la que da la escuadra que parte el ángulo recto a la mitad.", "Se trazan líneas finas, paralelas y a la misma distancia, a 45° de la horizontal o del eje de la pieza.", "Resultado: 45°."],
           type: "numeric",
           prompt: "¿A cuántos grados se dibuja normalmente el rayado de un corte?",
           answer: 45,
@@ -246,6 +254,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "esc-1",
+          steps: ["Datos: medida real = 400 mm; escala 1:5 (1 mm del papel representa 5 mm reales).", "Operación: medida en el plano = medida real × escala = 400 × 1/5.", "400 ÷ 5 = 80 mm.", "Resultado: dibujas 80 mm, pero la cota sigue diciendo 400, porque la cota siempre es la medida real."],
           type: "numeric",
           prompt: "Una pieza mide 400 mm de largo. ¿Cuántos mm mide en el plano a escala 1:5?",
           answer: 80,
@@ -256,6 +265,7 @@ export const dibujo: Subject = {
         },
         {
           id: "esc-2",
+          steps: ["Datos: escala 1:2 y 35 mm medidos en el papel.", "A 1:2 cada mm del papel vale 2 mm reales: la pieza real es el doble del dibujo.", "Medida real = 35 × 2 = 70 mm.", "La cota muestra la medida real: escribes 70 (sin «mm»). 35 es lo dibujado y 17,5 sale de dividir al revés."],
           type: "choice",
           prompt: "Dibujas una pieza a escala 1:2 y una arista mide 35 mm en el papel. ¿Qué número escribes en la cota?",
           options: [
@@ -266,6 +276,7 @@ export const dibujo: Subject = {
         },
         {
           id: "esc-3",
+          steps: ["Datos: placa de 600 × 350 mm; espacio útil ≈ 267 × 160 mm.", "Prueba 1:1 → 600 × 350: no cabe. Prueba 1:2 → 300 × 175 mm: 300 > 267 y 175 > 160, se sale.", "Prueba 1:5 → 600 ÷ 5 = 120 mm y 350 ÷ 5 = 70 mm: cabe y deja espacio para cotas.", "1:10 también cabe (60 × 35 mm) pero queda diminuta. Se elige la escala normalizada más grande que quepa: 1:5."],
           type: "choice",
           prompt: "Reto: una placa de 600 × 350 mm debe caber en un A4 horizontal (área útil ≈ 267 × 160 mm sin contar el cajetín). ¿Qué escala normalizada eliges?",
           options: [
@@ -300,6 +311,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "con-1",
+          steps: ["Datos: segmento AB = 100 mm, así que la mitad es 50 mm.", "Los arcos desde A y desde B solo se cortan en dos puntos si el radio es MAYOR que la mitad del segmento.", "Con 40 mm (menor que 50) los arcos no se tocan; con 50 mm se tocan en un solo punto (el medio) y no alcanza para trazar una recta.", "Con 70 mm se cortan arriba y abajo: uniendo esos dos cortes con la regla obtienes la mediatriz. Respuesta: 70 mm."],
           type: "choice",
           prompt: "Para trazar la mediatriz de un segmento de 100 mm, ¿qué abertura de compás sirve?",
           options: [
@@ -310,6 +322,7 @@ export const dibujo: Subject = {
         },
         {
           id: "con-2",
+          steps: ["Datos: segmento de 84 mm, 7 partes iguales.", "Con Tales marcas 7 tramos iguales en una semirrecta auxiliar, unes la última marca con el extremo B y trazas paralelas por las demás marcas.", "Las paralelas reparten el segmento en partes iguales: 84 ÷ 7 = 12 mm.", "Resultado: 12 mm cada parte (y no hizo falta medirlos con la regla)."],
           type: "numeric",
           prompt: "Divides un segmento de 84 mm en 7 partes iguales con Tales. ¿Cuánto mide cada parte (mm)?",
           answer: 12,
@@ -319,6 +332,7 @@ export const dibujo: Subject = {
         },
         {
           id: "con-3",
+          steps: ["Datos: AB = 100 mm, 3 partes; en la auxiliar marcaste 3 tramos de 15 mm.", "Los 15 mm solo aseguran que los tramos auxiliares sean iguales; su tamaño no cambia el resultado.", "Unes la tercera marca con B y trazas paralelas por las otras dos: cortan AB en 3 partes iguales.", "Cada parte mide 100 ÷ 3 ≈ 33,33 mm."],
           type: "numeric",
           prompt: "Reto: para dividir AB = 100 mm en 3 partes marcas en la auxiliar 3 tramos de 15 mm. ¿Cuánto mide cada parte sobre AB (mm)?",
           answer: 33.33,
@@ -354,6 +368,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "tan-1",
+          steps: ["Piensa en una rueda apoyada en el suelo: el suelo es la recta tangente y el rayo que llega al punto de apoyo es el radio.", "Si el radio no fuera perpendicular, habría un punto de la recta más cerca del centro que T: ese punto estaría dentro del círculo y la recta cortaría en dos puntos.", "Por eso, en el punto de tangencia, recta y radio forman ángulo recto.", "Resultado: 90°. En la práctica trazas la tangente con la escuadra apoyada perpendicular al radio."],
           type: "numeric",
           prompt: "¿Qué ángulo forman la recta tangente y el radio en el punto de tangencia (°)?",
           answer: 90,
@@ -363,6 +378,7 @@ export const dibujo: Subject = {
         },
         {
           id: "tan-2",
+          steps: ["Datos: R₁ = 30 mm, R₂ = 18 mm, tangentes exteriores (una fuera de la otra, tocándose).", "El punto de tangencia está sobre la recta que une los centros: de O₁ a T hay R₁ y de T a O₂ hay R₂.", "Distancia entre centros = R₁ + R₂ = 30 + 18 = 48 mm.", "Resultado: 48 mm. (Si fueran interiores se restaría: 30 − 18 = 12 mm.)"],
           type: "numeric",
           prompt: "Dos circunferencias de R 30 y R 18 mm son tangentes exteriores. ¿A qué distancia están sus centros (mm)?",
           answer: 48,
@@ -373,6 +389,7 @@ export const dibujo: Subject = {
         },
         {
           id: "tan-3",
+          steps: ["Datos: circunferencias R 25 (centro O₁) y R 15 (centro O₂); arco de enlace R 40, tangente por fuera a las dos.", "Tangencia exterior ⇒ la distancia entre centros es la suma de radios.", "Distancia de O₁ al centro del arco = 25 + 40 = 65 mm (y de O₂: 15 + 40 = 55 mm).", "Con el compás: arco de R 65 desde O₁ y arco de R 55 desde O₂; su corte es el centro del enlace. Respuesta: 65 mm."],
           type: "numeric",
           prompt: "Reto: enlazas por fuera dos circunferencias R 25 y R 15 con un arco de R 40. ¿A qué distancia de O₁ (centro de la R 25) está el centro del arco (mm)?",
           answer: 65,
@@ -406,6 +423,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "pol-1",
+          steps: ["La vuelta completa alrededor del centro mide 360°.", "En un pentágono regular los 5 vértices dividen la circunferencia en 5 arcos iguales.", "Ángulo central = 360° ÷ 5 = 72°.", "Resultado: 72° (por eso una brida de 5 pernos los lleva cada 72°)."],
           type: "numeric",
           prompt: "¿Cuánto mide el ángulo central de un pentágono regular (°)?",
           answer: 72,
@@ -415,6 +433,7 @@ export const dibujo: Subject = {
         },
         {
           id: "pol-2",
+          steps: ["Fórmula del ángulo interior: (n − 2) · 180° ÷ n, porque un polígono de n lados se parte en (n − 2) triángulos.", "Con n = 8: (8 − 2) · 180° = 6 · 180° = 1080° de suma total.", "Repartido entre 8 ángulos iguales: 1080° ÷ 8 = 135°.", "Resultado: 135°. Ojo: 45° es el ángulo central (360° ÷ 8), no el interior."],
           type: "numeric",
           prompt: "¿Cuánto mide el ángulo interior de un octógono regular (°)?",
           answer: 135,
@@ -425,6 +444,7 @@ export const dibujo: Subject = {
         },
         {
           id: "pol-3",
+          steps: ["Dato: cuadrado de lado a = 80 mm.", "Cada arco desde una esquina tiene radio igual a media diagonal: a·√2 ÷ 2 ≈ 56,57 mm, y recorta las esquinas del cuadrado.", "Lo que queda como lado del octógono es a · (√2 − 1) = 80 · 0,4142.", "Resultado: ≈ 33,1 mm."],
           type: "numeric",
           prompt: "Reto: construyes un octógono dentro de un cuadrado de 80 mm. ¿Cuánto mide su lado (mm, 1 decimal)?",
           answer: 33.1,
@@ -459,6 +479,7 @@ export const dibujo: Subject = {
       exercises: [
         {
           id: "cab-1",
+          steps: ["Datos: profundidad real 80 mm; coeficiente de reducción 0,5.", "Profundidad dibujada = profundidad real × coeficiente = 80 × 0,5.", "80 × 0,5 = 40 mm, medidos sobre la línea oblicua a 45°.", "Resultado: 40 mm en el dibujo, pero la cota sigue diciendo 80."],
           type: "numeric",
           prompt: "Una pieza tiene 80 mm de profundidad. ¿Cuántos mm la dibujas en caballera con coeficiente 0,5?",
           answer: 40,
@@ -468,6 +489,7 @@ export const dibujo: Subject = {
         },
         {
           id: "cab-2",
+          steps: ["En la caballera el plano del dibujo es paralelo a la cara frontal de la pieza.", "Todo lo que es paralelo al plano del dibujo se ve con sus medidas y ángulos reales: verdadera magnitud.", "La cara superior se deforma en un romboide por las fugas a 45°; y «ninguna» describe al isométrico, no a la caballera.", "Respuesta: la frontal."],
           type: "choice",
           prompt: "¿Qué cara se ve en verdadera magnitud en la perspectiva caballera?",
           options: [
@@ -478,6 +500,7 @@ export const dibujo: Subject = {
         },
         {
           id: "cab-3",
+          steps: ["Datos: profundidad 60 mm, coeficiente 0,5, fuga a 45°.", "Reduce: 60 × 0,5 = 30 mm, que es la longitud sobre la línea inclinada.", "Proyecta sobre la horizontal: 30 · cos 45° = 30 · 0,7071 ≈ 21,21 mm.", "Resultado: 21,21 mm a la derecha (y otros 21,21 mm hacia arriba, porque a 45° sen = cos)."],
           type: "numeric",
           prompt: "Reto: profundidad real 60 mm, coeficiente 0,5 y fugas a 45°. ¿Cuántos mm te desplazas en horizontal desde el vértice frontal hasta el posterior (2 decimales)?",
           answer: 21.21,

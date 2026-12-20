@@ -26,6 +26,14 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     challengeAnswer: "3.5, 3 y 1.",
     move: "Toma tres o cuatro vasos o cajas y pégales un papel con un nombre (edad, nombre, aprobado). Mete dentro un papel con un valor de distinto tipo (19, «Ana», True). Luego «reasigna» una variable cambiando el papel de adentro.",
     draw: "Dibuja una tabla de dos columnas «nombre → valor (tipo)» con 4 variables: edad, altura, nombre y aprobado. Dibuja una flecha desde cada nombre a su caja en memoria.",
+    challengeSteps: [
+      "print(7 / 2): la barra sola es la división normal y en Python 3 siempre da un float: 3.5.",
+      "print(7 // 2): la doble barra es la división entera; dice cuántas veces cabe el 2 completo en 7: 3.",
+      "print(7 % 2): el residuo; 2 · 3 = 6 y sobra 7 − 6 = 1.",
+      "Comprobación: 2 · (7 // 2) + 7 % 2 = 2 · 3 + 1 = 7 ✓. Por eso n % 2 sirve para saber si un número es par (da 0) o impar (da 1).",
+    ],
+    moveWhy: "Cada vaso es una variable: el papel de afuera es su nombre y el de adentro, su valor. Al «reasignar» sacas el papel viejo y pones otro: la variable conserva el nombre, pero el valor anterior se pierde, igual que al escribir edad = 20 después de edad = 19. Los papeles de distinto tipo (número, texto, True) muestran que el tipo depende del valor guardado, no del nombre.",
+    drawCheck: "Deben quedar 4 filas, por ejemplo: edad → 19 (int), altura → 1.75 (float), nombre → \"Ana\" (str) y aprobado → True (bool). Nota que solo el texto lleva comillas, que el decimal usa punto y que True va con mayúscula y sin comillas: escrito \"True\" sería un str.",
   },
 
   "pro-condicionales": {
@@ -53,6 +61,14 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     challengeAnswer: "B. 15 es mayor que 10 pero es impar, así que falla el primer if y se cumple el elif.",
     move: "Juega a «semáforo humano»: un compañero dice un número del 1 al 7 como nota. Si es 4 o más, levanta ambos brazos (aprobado); si es entre 3 y 3.9, levanta uno (examen); si no, cruza los brazos (reprobado).",
     draw: "Dibuja un diagrama de flujo con rombos para las condiciones: nota >= 4 → «Aprobado»; si no, nota >= 3 → «Examen»; si no → «Reprobado». Marca cada salida con Sí/No.",
+    challengeSteps: [
+      "x = 15. Evalúa la condición del if por partes: x > 10 → True; x % 2 == 0 → 15 % 2 = 1, y 1 == 0 es False.",
+      "True and False = False, así que el bloque del if (print(\"A\")) se salta.",
+      "Python pasa al elif: x > 10 → True, y se ejecuta print(\"B\").",
+      "Como ya entró a una rama, el else ni siquiera se revisa. Se imprime solo B.",
+    ],
+    moveWhy: "Tu cuerpo hace de if, elif y else: con cada nota revisas las condiciones en orden y reaccionas solo con la primera que se cumpla. Con un 5 levantas ambos brazos y ya no preguntas si es mayor que 3: así funcionan los elif, que solo se revisan si lo anterior fue falso. Los brazos cruzados son el else, lo que queda cuando nada se cumplió.",
+    drawCheck: "Deben quedar dos rombos en cascada: el primero, «nota >= 4», con Sí → Aprobado y No → segundo rombo; el segundo, «nota >= 3», con Sí → Examen y No → Reprobado. Nota que el segundo rombo no necesita preguntar «nota < 4», porque solo se llega a él si la primera condición fue falsa.",
   },
 
   "pro-bucles": {
@@ -79,6 +95,14 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     challengeAnswer: "10, porque suma 1 + 2 + 3 + 4 (el 5 no se incluye).",
     move: "Haz un for con el cuerpo: «for i in range(5): sentadilla». Cuenta en voz alta desde 0 hasta 4 mientras haces 5 sentadillas. Luego haz un while: aplaude mientras no hayas llegado a 10 aplausos.",
     draw: "Dibuja el diagrama de flujo de un while: inicio → rombo «¿condición?» → Sí → bloque → flecha de regreso al rombo; No → fin. Marca con rojo dónde se actualiza la variable para evitar el bucle infinito.",
+    challengeSteps: [
+      "Antes del bucle, total = 0. range(1, 5) dará i = 1, 2, 3, 4 (el 5 no se incluye).",
+      "i = 1 → total = 0 + 1 = 1. i = 2 → total = 1 + 2 = 3.",
+      "i = 3 → total = 3 + 3 = 6. i = 4 → total = 6 + 4 = 10.",
+      "El range se acaba, el bucle termina y print(total) muestra 10.",
+    ],
+    moveWhy: "Con las sentadillas ves que range(5) hace 5 repeticiones aunque el último número que dices es 4, porque empieza en 0. Con los aplausos haces un while: antes de cada aplauso preguntas «¿llevo menos de 10?» y cada aplauso cambia la cuenta. Si no contaras, la condición nunca cambiaría: sería un bucle infinito.",
+    drawCheck: "El diagrama debe tener un ciclo cerrado: rombo → Sí → bloque → flecha que vuelve al rombo, y una sola salida por el No hacia «fin». La marca roja va dentro del bloque, en la línea que cambia la variable de la condición (por ejemplo x += 1). Nota que, si borras esa línea, el camino del Sí se repite para siempre.",
   },
 
   "pro-funciones": {
@@ -106,6 +130,14 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     challengeAnswer: "Primero 8 (el print de adentro) y luego None, porque la función no tiene return.",
     move: "Sé una «función humana»: un compañero te pasa dos objetos (argumentos), tú los juntas y le devuelves el resultado en la mano (return). Luego hazlo solo mostrándolo sin entregarlo (print) y nota la diferencia.",
     draw: "Dibuja una función como una máquina: entrada con flechas b y h, una caja con «b * h / 2» y una salida con la flecha return. Al lado dibuja una pantalla con print para comparar.",
+    challengeSteps: [
+      "Se llama doble(4): el parámetro x vale 4 y se ejecuta print(x * 2), que muestra 8 en pantalla.",
+      "La función llega a su final sin ningún return, así que devuelve None automáticamente.",
+      "Ese None es lo que se guarda en y (y = None).",
+      "print(y) muestra None. En pantalla se ve 8 y luego None. Para que y valga 8 habría que escribir return x * 2.",
+    ],
+    moveWhy: "Cuando le dejas el resultado en la mano a tu compañero (return), él puede guardarlo o usarlo para otra cosa; cuando solo se lo muestras (print), lo ve pero se queda con las manos vacías. En el código pasa lo mismo: print muestra un valor en pantalla, pero solo return lo entrega para guardarlo en una variable.",
+    drawCheck: "La máquina debe tener dos flechas de entrada rotuladas b y h (los parámetros), la caja con b * h / 2 y una flecha de salida rotulada return que llega a una variable, por ejemplo resultado = 6.0. La pantalla del print va al lado, sin flecha hacia ninguna variable. Nota que solo la flecha de return «sale» de la máquina con un valor que se puede usar.",
   },
 
   "pro-recursion": {
@@ -127,6 +159,15 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     challengeAnswer: "10, porque f(4) = 4 + 3 + 2 + 1 + 0.",
     move: "Haz una muñeca rusa con objetos: apila 4 vasos o cajas una dentro de otra. Ábrelas una por una diciendo «llamo a f(n − 1)» y, al llegar a la más pequeña (caso base), ciérralas en orden inverso diciendo el resultado.",
     draw: "Dibuja la pila de llamadas de factorial(4) como una torre de bloques: factorial(4) abajo y factorial(1) arriba. Luego, con flechas hacia abajo, escribe los valores que se devuelven: 1, 2, 6, 24.",
+    challengeSteps: [
+      "f(4) no es el caso base: devuelve 4 + f(3) y queda esperando ese resultado.",
+      "Lo mismo sigue: f(3) = 3 + f(2); f(2) = 2 + f(1); f(1) = 1 + f(0).",
+      "f(0) es el caso base: devuelve 0 sin volver a llamarse.",
+      "Se desapila: f(1) = 1 + 0 = 1; f(2) = 2 + 1 = 3; f(3) = 3 + 3 = 6; f(4) = 4 + 6 = 10.",
+      "Comprobación: f(n) suma 1 + 2 + … + n, y 1 + 2 + 3 + 4 = 10 ✓.",
+    ],
+    moveWhy: "Cada vaso que abres es una llamada nueva con un problema más pequeño, y los que ya abriste quedan esperando sobre la mesa: eso es la pila de llamadas. El vaso más pequeño ya no se abre: es el caso base. Al cerrarlos en orden inverso, cada uno usa el resultado del que tenía adentro, igual que f(1) le entrega su valor a f(2).",
+    drawCheck: "La torre debe tener factorial(4) en la base y factorial(1) arriba. Las flechas de regreso bajan desde arriba con 1, 2, 6, 24: cada valor es el anterior multiplicado por el n de su bloque (1 · 2 = 2, 2 · 3 = 6, 6 · 4 = 24). Nota que el último bloque en apilarse es el primero en responder.",
   },
 
   "pro-arreglos": {
@@ -154,5 +195,13 @@ export const METODO_PROGRAMACION: Record<string, TopicMethod> = {
     challengeAnswer: "a[1:3] = [20, 30], a[-2] = 40 y len(a) = 5.",
     move: "Pon 5 objetos en fila sobre la mesa y numéralos con papelitos desde 0. Señala el elemento [-1], luego haz «append» poniendo uno al final y «pop» quitándolo. Por último, separa con las manos el slicing [1:3].",
     draw: "Dibuja una fila de 5 casillas con los valores 10, 20, 30, 40, 50. Escribe arriba los índices 0 a 4 y abajo los negativos −5 a −1. Encierra en un rectángulo el tramo [1:3].",
+    challengeSteps: [
+      "Índices: a[0] = 10, a[1] = 20, a[2] = 30, a[3] = 40, a[4] = 50. Desde el final: a[-1] = 50, a[-2] = 40.",
+      "a[1:3] toma desde el índice 1 hasta antes del 3, o sea, los índices 1 y 2 → [20, 30].",
+      "a[-2] cuenta desde el final: −1 es el último (50) y −2 el penúltimo → 40.",
+      "len(a) cuenta los elementos: 5. Ojo: el último índice es 4 = len − 1.",
+    ],
+    moveWhy: "Al numerar desde 0 ves que el índice es la distancia desde el comienzo de la fila, y que el último objeto lleva el 4 aunque haya 5 (len − 1). append y pop solo tocan el final de la fila, y al separar [1:3] con las manos notas que el objeto con el papelito 3 queda fuera del corte.",
+    drawCheck: "Sobre 10, 20, 30, 40, 50 deben ir 0, 1, 2, 3, 4, y debajo −5, −4, −3, −2, −1: cada casilla tiene dos nombres. El rectángulo de [1:3] encierra solo 20 y 30. Nota que, en una misma casilla, el índice positivo menos el negativo siempre da 5 = len(a).",
   },
 };

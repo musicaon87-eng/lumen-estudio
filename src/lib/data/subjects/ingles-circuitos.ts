@@ -24,6 +24,12 @@ export const ingles: Subject = {
         {
           id: "voc-1",
           type: "choice",
+          steps: [
+            "Busca la palabra clave: «tighten». Viene de «tight», que significa ajustado o apretado.",
+            "El final -en convierte un adjetivo en verbo: tight (apretado) → tighten (apretar), igual que short (corto) → shorten (acortar).",
+            "«Bolt» es perno. Juntando: «Tighten the bolt» = «Aprieta el perno».",
+            "Las otras fallan: aflojar es «loosen» (justo lo contrario, de loose = suelto) y retirar es «remove».",
+          ],
           prompt: "«Tighten the bolt» significa…",
           options: [
             { text: "Afloja el perno", why: "Aflojar es «loosen»." },
@@ -48,6 +54,12 @@ export const ingles: Subject = {
         {
           id: "pre-1",
           type: "choice",
+          steps: [
+            "Mira el sujeto: «The sensor» es una sola cosa, así que equivale a «it» (tercera persona singular).",
+            "Regla del present simple: con he, she o it el verbo lleva -s al final.",
+            "measure + s = measures → «The sensor measures the temperature.» = «El sensor mide la temperatura».",
+            "«measure» falla porque le falta la -s; «measuring» falla porque una forma en -ing sola no es un verbo conjugado (haría falta «is measuring»).",
+          ],
           prompt: "Completa: «The sensor ___ the temperature.»",
           options: [
             { text: "measure", why: "Falta la -s de tercera persona singular." },
@@ -78,6 +90,13 @@ export const ingles: Subject = {
         {
           id: "pas-1",
           type: "choice",
+          steps: [
+            "Identifica las partes de la activa: sujeto «Engineers», verbo «test» (en presente) y objeto «the bridge».",
+            "En la pasiva el objeto pasa adelante y se vuelve el sujeto: «The bridge…».",
+            "Agrega be en el mismo tiempo que el verbo original: test está en presente y «the bridge» es singular → «is».",
+            "Agrega el participio (test → tested) y, si quieres, quién lo hizo con «by»: «The bridge is tested by engineers.» = «El puente es probado por ingenieros».",
+            "Las otras fallan: «The bridge tested engineers» cambia el sentido (el puente probaría a los ingenieros) y «was test» pasa a pasado y usa el verbo base en vez del participio.",
+          ],
           prompt: "Pasa a pasiva: «Engineers test the bridge.»",
           options: [
             { text: "The bridge is tested by engineers.", correct: true, why: "be (is, presente) + participio (tested)." },
@@ -102,6 +121,12 @@ export const ingles: Subject = {
         {
           id: "man-1",
           type: "choice",
+          steps: [
+            "Traduce por partes: «Absolute» = absoluto, «Maximum» = máximo, «Ratings» = valores límite.",
+            "Son los valores que, si los superas aunque sea un instante, pueden dañar el componente para siempre.",
+            "Por eso no son valores para trabajar: el uso normal aparece en otra sección, «Recommended Operating Conditions».",
+            "Respuesta: límites que no debes superar. La otra opción confunde el límite de daño con el rango de uso normal.",
+          ],
           prompt: "«Absolute Maximum Ratings» indica…",
           options: [
             { text: "Los valores recomendados de operación", why: "Esos están en «Recommended Operating Conditions»." },
@@ -126,6 +151,12 @@ export const ingles: Subject = {
         {
           id: "cmp-1",
           type: "choice",
+          steps: [
+            "Compara los datos: 3 kW es más que 2 kW, así que el motor B es el más potente de los dos.",
+            "«Powerful» tiene tres sílabas (pow-er-ful): es un adjetivo largo, y los largos forman el comparativo con more … than.",
+            "Frase: «Motor B is more powerful than Motor A.» = «El motor B es más potente que el motor A».",
+            "«powerfuller» no existe (los largos no llevan -er) y «the most powerful» es superlativo: sirve para el mayor de un grupo de tres o más y no va con «than».",
+          ],
           prompt: "Motor A: 2 kW. Motor B: 3 kW. «Motor B is ___ Motor A.»",
           options: [
             { text: "more powerful than", correct: true, why: "«Powerful» es largo: more … than." },
@@ -136,6 +167,12 @@ export const ingles: Subject = {
         {
           id: "cmp-2",
           type: "choice",
+          steps: [
+            "La pista es «than»: estás comparando dos cosas, así que necesitas un comparativo.",
+            "«Light» (liviano) tiene una sílaba: es un adjetivo corto, por eso se le agrega -er.",
+            "light + er = lighter → «This cable is lighter than copper.» = «Este cable es más liviano que el cobre».",
+            "«more light» falla porque more se usa con adjetivos largos; «lightest» es superlativo (y además necesitaría «the»).",
+          ],
           prompt: "Completa: «This cable is ___ (light) than copper.»",
           options: [
             { text: "lighter", correct: true, why: "Adjetivo corto: light + er." },
@@ -172,6 +209,12 @@ export const circuitos: Subject = {
         {
           id: "mag-1",
           type: "numeric",
+          steps: [
+            "Datos: V = 12 V e I = 2 A. Piden la potencia P en watts.",
+            "Fórmula: P = V · I (energía que lleva cada carga × cargas por segundo = energía por segundo).",
+            "Sustituye: P = 12 V · 2 A = 24 W.",
+            "Revisa el sentido: 24 W es típico de una lámpara de 12 V. Si hubieras dividido (12 / 2 = 6) tendrías ohms, no watts.",
+          ],
           prompt: "Una lámpara de 12 V consume 2 A. ¿Potencia (W)?",
           answer: 24,
           unit: "W",
@@ -203,6 +246,13 @@ export const circuitos: Subject = {
         {
           id: "ohm-1",
           type: "numeric",
+          steps: [
+            "Datos: V = 11 V y R = 220 Ω. Piden I en miliamperes.",
+            "Ley de Ohm despejada: I = V / R (tapa la I en el triángulo y queda V sobre R).",
+            "Sustituye: I = 11 V / 220 Ω = 0,05 A.",
+            "Pasa a mA multiplicando por 1000: 0,05 A × 1000 = 50 mA.",
+            "Revisa el sentido: con cientos de ohms y pocos volts la corriente es de decenas de mA. Si te dieron miles, multiplicaste en vez de dividir.",
+          ],
           prompt: "Una resistencia de 220 Ω tiene 11 V. ¿Corriente en mA?",
           answer: 50,
           unit: "mA",
@@ -239,6 +289,13 @@ export const circuitos: Subject = {
         {
           id: "sp-1",
           type: "numeric",
+          steps: [
+            "Datos: R₁ = R₂ = 100 Ω, conectadas en paralelo (dos caminos entre los mismos nodos).",
+            "Fórmula de paralelo: 1/R_eq = 1/R₁ + 1/R₂ (se suman los inversos porque cada camino extra deja pasar más corriente).",
+            "Sustituye: 1/R_eq = 1/100 + 1/100 = 2/100 = 0,02 (1/Ω).",
+            "Invierte: R_eq = 1 / 0,02 = 50 Ω. Atajo: n resistencias iguales en paralelo dan R/n = 100/2 = 50 Ω.",
+            "Revisa: en paralelo R_eq siempre es menor que la más pequeña (50 < 100 ✓). 200 Ω sería la conexión en serie.",
+          ],
           prompt: "Dos resistencias de 100 Ω en paralelo. ¿R equivalente (Ω)?",
           answer: 50,
           unit: "Ω",
@@ -270,6 +327,13 @@ export const circuitos: Subject = {
         {
           id: "kir-1",
           type: "numeric",
+          steps: [
+            "Datos: entran 3 A y 2 A; salen I₁ = 1 A e I₂ (desconocida).",
+            "Ley de nodos (LCK): todo lo que entra = todo lo que sale, porque la carga no se acumula en el nodo.",
+            "Plantea: 3 A + 2 A = 1 A + I₂ → 5 A = 1 A + I₂.",
+            "Despeja: I₂ = 5 A − 1 A = 4 A.",
+            "Revisa: salen 1 + 4 = 5 A, lo mismo que entra ✓.",
+          ],
           prompt: "A un nodo entran 3 A y 2 A; sale una corriente I₁ = 1 A y otra I₂. ¿I₂ (A)?",
           answer: 4,
           unit: "A",
@@ -302,6 +366,12 @@ export const circuitos: Subject = {
         {
           id: "rc-1",
           type: "numeric",
+          steps: [
+            "Datos: R = 10 kΩ = 10 000 Ω; C = 100 µF = 100 × 10⁻⁶ F = 0,0001 F.",
+            "Fórmula: τ = R · C (ohms por faradios da segundos).",
+            "Sustituye: τ = 10 000 Ω · 0,0001 F = 1 s.",
+            "Revisa: si no conviertes µF a faradios te da 1 000 000, un tiempo absurdo. 1 s es razonable para un temporizador simple.",
+          ],
           prompt: "R = 10 kΩ y C = 100 µF. ¿Cuánto vale τ en segundos?",
           answer: 1,
           unit: "s",
@@ -312,6 +382,12 @@ export const circuitos: Subject = {
         {
           id: "rc-2",
           type: "choice",
+          steps: [
+            "Fórmula de carga: V(t) = V₀ · (1 − e^(−t/τ)), con V₀ = 10 V.",
+            "En t = 1τ el exponente es −1: V = 10 · (1 − e^(−1)) = 10 · (1 − 0,368) = 10 · 0,632 ≈ 6,3 V.",
+            "Por eso se dice que en una constante de tiempo el capacitor llega al 63 %.",
+            "10 V falla porque solo se acerca a ese valor después de unos 5τ; 5 V (el 50 %) se alcanza antes, en t ≈ 0,69τ.",
+          ],
           prompt: "Con una fuente de 10 V, ¿qué voltaje tiene el capacitor después de 1τ?",
           options: [
             { text: "10 V", why: "Solo se acerca a 10 V después de unos 5τ." },

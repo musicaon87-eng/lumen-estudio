@@ -1,5 +1,7 @@
 "use client";
 
+import { SceneStill } from "@/components/scene/SceneStill";
+
 import clsx from "clsx";
 import { BellRing, Check, Ear, Eye, Hand, LogOut, NotebookText, RotateCcw } from "lucide-react";
 import Link from "next/link";
@@ -12,7 +14,7 @@ import { Sheet } from "@/components/Sheet";
 import { STRENGTH_METHOD, STYLE_METHOD } from "@/lib/studyMethod";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
 import { useApp } from "@/lib/store";
-import { SCENES, SCENE_ORDER, sceneSrc } from "@/lib/scene";
+import { SCENES, SCENE_ORDER } from "@/lib/scene";
 import type { Intelligence, VarkStyle } from "@/lib/types";
 
 const VARK_ICONS: Record<VarkStyle, typeof Eye> = { V: Eye, A: Ear, R: NotebookText, K: Hand };
@@ -128,8 +130,7 @@ export default function Ajustes() {
                   aria-pressed={on}
                   className={clsx("overflow-hidden rounded-2xl border text-left transition", on ? "border-accent ring-2 ring-accent/40" : "border-line hover:border-accent/60")}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={sceneSrc(id, 2)} alt="" className="aspect-[2/1] w-full object-cover object-right" />
+                  <SceneStill scene={id} stage={2} className="block aspect-[2/1] w-full" />
                   <span className="flex items-center justify-between gap-2 bg-surface p-3">
                     <span>
                       <span className={clsx("block text-sm", on ? "font-semibold text-accent-deep" : "font-medium")}>{info.label}</span>

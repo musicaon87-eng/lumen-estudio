@@ -30,6 +30,8 @@ export type Exercise =
       type: "choice";
       prompt: string;
       options: ChoiceOption[];
+      /** Resolución explicada paso a paso (se muestra al resolverlo o al pedirla). */
+      steps?: string[];
     }
   | {
       id: string;
@@ -41,6 +43,8 @@ export type Exercise =
       hint: string;
       why: string;
       commonMistakes?: { value: number; why: string }[];
+      /** Resolución explicada paso a paso (se muestra al resolverlo o al pedirla). */
+      steps?: string[];
     };
 
 export interface DeepExplanation {
@@ -197,7 +201,16 @@ export type SceneEl = (
   | { t: "line"; x1: number; y1: number; x2: number; y2: number; c?: SceneColor; arrow?: boolean; dash?: boolean; label?: string; w?: number }
   | { t: "path"; d: string; c?: SceneColor; fill?: boolean; dash?: boolean; w?: number }
   | { t: "text"; x: number; y: number; s: string; c?: SceneColor; size?: number; anchor?: "start" | "middle" | "end"; bold?: boolean }
-) & { fx?: SceneFx };
+) & {
+  fx?: SceneFx;
+  /** Nombre que va pegado al lado del elemento, en su mismo color, y se mueve con él. */
+  tag?: string;
+  /** Lado donde va el nombre: derecha (r, por defecto), izquierda (l), arriba (t) o abajo (b). */
+  tagAt?: "r" | "l" | "t" | "b";
+  /** Posición exacta del nombre (para trazos «path», que no tienen caja). */
+  tagX?: number;
+  tagY?: number;
+};
 
 export interface LessonScene {
   title: string;

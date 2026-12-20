@@ -18,8 +18,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Una pieza tiene un agujero pasante que no se ve desde el alzado. ¿Con qué tipo de línea dibujas el contorno del agujero en esa vista y con cuál su eje?",
     challengeAnswer: "El contorno del agujero con línea discontinua (arista oculta) y su eje con línea fina de trazo y punto.",
+    challengeSteps: ["Piensa qué es el contorno del agujero: un borde real de la pieza, es decir, una arista.", "Desde el alzado ese borde queda tapado por el material de delante: es una arista oculta, y las ocultas se dibujan con línea discontinua de trazos cortos.", "El eje del agujero no es un borde físico, es la línea imaginaria que pasa por su centro: se dibuja con línea fina de trazo y punto.", "Comprueba la jerarquía: el contorno exterior de la pieza va con gruesa continua, el agujero con discontinua y el eje con trazo y punto que sobresale unos 3 mm."],
     move: "Toma una caja o un libro y míralo de frente. Señala con el dedo las aristas que ves (línea continua gruesa) y luego toca por detrás las que existen pero no ves (serían discontinuas). Por último, pasa el dedo por el centro imaginario de la caja: ese sería el eje.",
+    moveWhy: "Con la caja estás separando tres ideas que el plano distingue con líneas distintas: lo que ves (aristas visibles), lo que existe pero está tapado (aristas ocultas) y lo que no es material sino una referencia (el eje). Si en el dibujo las confundes, el taller fabricaría una pieza diferente.",
     draw: "En una hoja, dibuja un rectángulo de 60 × 40 mm con línea gruesa y un agujero oculto en su centro: dos líneas discontinuas paralelas separadas 10 mm. Añade el eje del agujero con trazo y punto fino, sobresaliendo 3 mm del contorno, y una cota del ancho con línea fina.",
+    drawCheck: "Debes ver de inmediato el rectángulo grueso, y después, más suaves, las dos discontinuas del agujero, el eje de trazo y punto y la cota fina. Revisa que las discontinuas tengan trazos de largo parecido, que el eje cruce el agujero y salga un poco del contorno, y que las líneas finas se noten claramente más delgadas que las gruesas (proporción 2:1).",
   },
 
   "dib-hexagono": {
@@ -39,8 +42,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Construyes un hexágono regular inscrito en una circunferencia de radio 30 mm. ¿Cuánto mide su perímetro y, aproximadamente, su área?",
     challengeAnswer: "Perímetro = 6 · 30 = 180 mm. Área = (3√3/2) · 30² ≈ 2,598 · 900 ≈ 2338 mm².",
+    challengeSteps: ["Perímetro: el hexágono tiene 6 lados y, por estar inscrito, cada lado mide lo mismo que el radio: 30 mm.", "Perímetro = 6 × 30 = 180 mm.", "Área: el hexágono se parte en 6 triángulos equiláteros de lado 30 mm, cada uno de área (√3/4)·30² ≈ 0,433 × 900 ≈ 389,7 mm².", "Área total = 6 × 389,7 ≈ 2338 mm², que es lo mismo que (3√3/2)·r²."],
     move: "Busca seis monedas iguales y colócalas alrededor de una séptima igual, todas tocándose. Verás que encajan exactamente: los centros de las seis forman un hexágono regular cuyo lado es igual a la distancia al centro, igual que el radio.",
+    moveWhy: "Las seis monedas encajan sin huecos alrededor de la central porque la distancia entre centros vecinos es igual a la distancia al centro (dos radios). Eso es justo la propiedad del hexágono inscrito: el lado mide lo mismo que el radio, por eso el compás no cambia de abertura.",
     draw: "Con el compás traza una circunferencia de radio 40 mm. Sin cambiar la abertura, apoya el compás en un punto de la circunferencia y marca arcos sucesivos alrededor: obtendrás seis puntos. Únelos con regla y comprueba con la regla que cada lado mide 40 mm.",
+    drawCheck: "Deben salir seis puntos sobre la circunferencia y el último arco debe caer justo en el punto de partida; si sobra o falta un poco, la abertura del compás se movió. Al unirlos, los seis lados medirán 40 mm (igual que el radio) y los ángulos interiores se verán iguales, de 120°.",
   },
 
   "dib-proyecciones": {
@@ -61,8 +67,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Una pieza en forma de bloque mide 40 mm de ancho, 30 mm de alto y 20 mm de profundidad. ¿Qué dos medidas ves en la planta y cuáles en el perfil?",
     challengeAnswer: "Planta: ancho × profundidad (40 × 20). Perfil: profundidad × alto (20 × 30).",
+    challengeSteps: ["Ubica las tres medidas: ancho 40 (izquierda-derecha), alto 30 (arriba-abajo) y profundidad 20 (delante-atrás).", "La planta es la vista desde arriba: desde ahí ves el ancho y la profundidad, pero no la altura. Planta = 40 × 20.", "El perfil es la vista desde un lado: ves la profundidad y la altura, pero no el ancho. Perfil = 20 × 30.", "Comprueba la regla de alineación: alzado (40 × 30) y planta comparten el ancho 40; alzado y perfil comparten el alto 30; planta y perfil comparten la profundidad 20."],
     move: "Toma una taza o una caja pequeña y ponla sobre la mesa. Mírala con un ojo cerrado exactamente de frente (alzado), luego agáchate o súbete para verla justo desde arriba (planta) y después desde su izquierda (perfil). Nota qué medidas se repiten entre una vista y otra.",
+    moveWhy: "Al mirar la taza de frente, desde arriba y desde un lado estás haciendo con los ojos lo mismo que las proyecciones: cada vista pierde una dirección (de frente no ves la profundidad, desde arriba no ves la altura). Notarás que cada medida aparece en dos vistas, y por eso las vistas se dibujan alineadas.",
     draw: "Dibuja las tres vistas en sistema europeo de un bloque en L (por ejemplo 50 × 30 × 20 mm con un escalón de 25 × 15 mm). Coloca la planta debajo del alzado, el perfil izquierdo a su derecha, y traslada la profundidad con una línea a 45°.",
+    drawCheck: "El alzado debe quedar arriba a la izquierda, la planta justo debajo con el mismo ancho, y el perfil a la derecha con la misma altura; traza líneas finas de referencia para comprobar que los bordes coinciden. La profundidad de la planta debe llegar al perfil girando en la línea a 45°, y el escalón de la L tiene que verse en las tres vistas en el mismo lugar.",
   },
 
   "dib-acotacion": {
@@ -87,8 +96,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     },
     challenge: "Tienes que acotar un agujero de 12 mm de diámetro y una esquina redondeada de 5 mm de radio. ¿Qué escribes en cada cota y desde dónde se sitúa el agujero?",
     challengeAnswer: "Ø12 para el agujero y R5 para el redondeo. La posición del agujero se acota desde su eje (centro).",
+    challengeSteps: ["Agujero: es una forma circular completa, así que se acota su diámetro con el símbolo Ø delante: Ø12 (sin escribir «mm»).", "Esquina redondeada: es solo un trozo de circunferencia, así que se acota su radio con R delante: R5.", "Posición del agujero: se acota desde su eje (el centro), porque es el punto donde el taller apoya la broca.", "Por eso pones dos cotas de posición desde los bordes de referencia hasta el centro del agujero, cada una una sola vez."],
     move: "Toma un objeto rectangular (un celular o un libro) y mide con la regla su ancho y su alto. Dilo en voz alta solo en milímetros, sin decir «mm», y señala con los dedos dónde irían las dos líneas auxiliares y la línea de cota de cada medida.",
+    moveWhy: "Al medir y decir solo el número en milímetros practicas la convención del plano: la unidad se sobreentiende. Al señalar con los dedos las auxiliares y la línea de cota, entiendes que la cota tiene partes: las auxiliares salen del objeto y la línea con flechas va entre ellas.",
     draw: "Dibuja una placa de 80 × 50 mm con un agujero de Ø10 cuyo centro está a 20 mm del borde izquierdo y a 25 mm del inferior. Acótala completa: ancho, alto, diámetro del agujero y su posición desde el eje, sin repetir ninguna medida.",
+    drawCheck: "Debes tener cuatro medidas: 80 (ancho), 50 (alto), Ø10 (agujero) y dos cotas de posición (20 y 25) que llegan al eje del agujero, no a su borde. Comprueba que cada medida aparece una sola vez, que las cifras van encima de las líneas de cota sin «mm», que las auxiliares sobresalen unos 2 mm y que todas las líneas de cota son finas.",
   },
 
   "dib-isometrico": {
@@ -108,8 +120,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "En un dibujo isométrico simplificado, ¿qué ángulo forman con la horizontal los ejes de ancho y profundidad, y cuánto mide en el papel una arista real de 50 mm paralela a un eje?",
     challengeAnswer: "Forman 30° con la horizontal, y la arista se dibuja de 50 mm (medida real, sin reducción).",
+    challengeSteps: ["En el isométrico los tres ejes están a 120° entre sí y uno es vertical (90° sobre la horizontal).", "Los ejes de ancho y profundidad quedan a 120° − 90° = 30° de la horizontal, uno hacia cada lado.", "En el dibujo simplificado no se aplica la reducción de 0,816: las medidas sobre los ejes van a tamaño real.", "Por eso una arista de 50 mm paralela a un eje se dibuja de 50 mm."],
     move: "Pon una caja sobre la mesa y gírala hasta tener una esquina vertical justo delante de ti. Mírala un poco desde arriba, de modo que veas tres caras a la vez (la de arriba y dos laterales): desde la esquina más cercana, las dos aristas de la base suben inclinadas hacia los lados, como los ejes a 30°.",
+    moveWhy: "Cuando miras una caja desde una esquina y un poco desde arriba ves tres caras a la vez, como en el isométrico. Las aristas de la base se alejan inclinadas hacia los dos lados, parecido a los ejes a 30°, y la arista de la esquina queda vertical, como el eje del alto.",
     draw: "Con escuadra y cartabón (el de 30°), dibuja en isométrico un cubo de 40 mm y luego recórtale una esquina de 20 × 20 × 20 mm. Lleva todas las medidas sobre los ejes y no dibujes aristas ocultas.",
+    drawCheck: "El cubo debe tener todas sus aristas verticales realmente verticales y las demás a 30°, todas de 40 mm, con las paralelas de la pieza paralelas también en el dibujo. La esquina recortada aparece como un hueco con tres caras pequeñas de 20 mm, cada arista paralela a un eje; no debe haber ninguna línea discontinua.",
   },
 
   "dib-cortes": {
@@ -129,8 +144,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Cortas por la mitad un tubo de pared gruesa con el plano A–A. En el dibujo del corte, ¿qué zonas rayas, con qué inclinación, y qué pasa con el hueco central?",
     challengeAnswer: "Se rayan solo las dos paredes macizas, con líneas finas a 45° paralelas y equidistantes; el hueco central no se raya.",
+    challengeSteps: ["Imagina el plano A–A pasando por el eje del tubo: corta las dos paredes y atraviesa el hueco central.", "Las paredes son material macizo que toca el plano: se rayan.", "El rayado es con líneas finas a 45°, paralelas y a la misma distancia, con la misma inclinación en las dos paredes porque son la misma pieza.", "El hueco central es aire: no se raya y queda en blanco entre las dos paredes rayadas."],
     move: "Corta por la mitad una fruta o un pan (con cuidado y ayuda si hace falta) o imagina cortar una goma de borrar. Observa la cara cortada: lo macizo es lo que rayarías y los huecos quedarían en blanco. Señala con el dedo la dirección en la que mirarías (las flechas del plano A–A).",
+    moveWhy: "Al cortar el pan o la fruta ves la cara cortada, donde se nota claramente dónde hay material y dónde hay huecos. Eso es lo que muestra un corte: en el plano, lo macizo se raya y lo hueco queda en blanco. Las flechas del plano A–A indican hacia dónde miras después de quitar la mitad de delante.",
     draw: "Dibuja el alzado de una arandela (diámetro exterior 40 mm, agujero de Ø16, espesor 6 mm) en corte A–A. Raya con línea fina a 45° solo el material, deja el agujero sin rayar e indica el plano de corte en la planta con trazo y punto, flechas y letras.",
+    drawCheck: "En el corte deben verse dos franjas rayadas de 12 mm de ancho ((40 − 16) ÷ 2) separadas por el agujero en blanco de 16 mm, todas con rayado fino a 45° en la misma dirección. En la planta, el plano de corte cruza la arandela por el centro con trazo y punto, extremos gruesos, flechas que apuntan hacia donde miras y la letra A en cada extremo.",
   },
 
   "dib-escalas": {
@@ -151,8 +169,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Una pieza de 300 mm se dibuja a escala 1:5. ¿Cuánto mide en el papel? Y si otra pieza mide 25 mm en un dibujo a escala 2:1, ¿cuánto mide en realidad?",
     challengeAnswer: "300 / 5 = 60 mm en el papel. 25 / 2 = 12,5 mm de medida real.",
+    challengeSteps: ["Escala 1:5 significa que 1 mm del papel representa 5 mm reales: es una reducción.", "Medida en el papel = 300 × 1/5 = 60 mm.", "Escala 2:1 significa que 2 mm del papel representan 1 mm real: es una ampliación, el dibujo es el doble de la pieza.", "Medida real = 25 ÷ 2 = 12,5 mm. En las dos piezas la cota escribe la medida real (300 y 12,5)."],
     move: "Toma una hoja A4 y dóblala por la mitad: tendrás un A5 con la misma forma. Mide con la regla el lado largo y el corto de cada una y divide: en ambas obtendrás cerca de 1,41, que es √2.",
+    moveWhy: "Al doblar el A4 obtienes un A5 con la misma forma porque la serie A mantiene la proporción 1 : √2 (unas 1,41 veces). Por eso se puede ampliar o reducir de un formato a otro sin deformar el dibujo, que es la misma idea de escala: cambiar el tamaño sin cambiar la forma.",
     draw: "Mide tu escritorio o una puerta y dibuja su contorno en una hoja A4 a una escala normalizada que quepa (por ejemplo 1:10 o 1:20). Traza el recuadro (20 mm a la izquierda, 10 mm en los demás bordes), escribe las cotas con la medida real y anota la escala en un cajetín.",
+    drawCheck: "El contorno debe caber cómodamente dentro del recuadro, sin tocar el cajetín. Comprueba que la medida dibujada multiplicada por la escala da la real (a 1:10, 12 cm en el papel son 120 cm reales), que las cotas muestran la medida real, que el margen izquierdo es de 20 mm y los demás de 10 mm, y que la escala aparece escrita una sola vez en el cajetín.",
   },
 
   "dib-construcciones": {
@@ -172,8 +193,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Quieres trazar la mediatriz de un segmento de 70 mm. ¿Qué radio deben superar los arcos? Y si divides ese segmento en 5 partes iguales con Tales, ¿cuánto mide cada parte?",
     challengeAnswer: "Los arcos deben tener radio mayor que 35 mm. Cada parte mide 70 / 5 = 14 mm.",
+    challengeSteps: ["Para la mediatriz, los arcos desde cada extremo deben cortarse en dos puntos, y eso solo pasa si el radio supera la mitad del segmento.", "La mitad de 70 mm es 35 mm: el radio debe ser mayor que 35 mm (por ejemplo, 45 mm).", "Con Tales marcas 5 tramos iguales en una semirrecta auxiliar, unes la última marca con el otro extremo y trazas paralelas por las demás.", "Las paralelas reparten el segmento en partes iguales: 70 ÷ 5 = 14 mm cada una."],
     move: "Toma una tira de papel, marca sus extremos y dóblala de modo que un extremo caiga justo sobre el otro. El pliegue es la mediatriz. Luego dobla una esquina de una hoja llevando un lado sobre el otro: ese pliegue es la bisectriz del ángulo recto.",
+    moveWhy: "Al doblar la tira para que coincidan los extremos, cada punto del pliegue queda a la misma distancia de los dos extremos: esa es la definición de mediatriz. Al llevar un lado de la esquina sobre el otro, el pliegue reparte el ángulo en dos iguales: esa es la bisectriz. El compás logra lo mismo con arcos iguales.",
     draw: "Con regla y compás, traza un segmento de 80 mm y su mediatriz; dibuja un ángulo de 70° y su bisectriz; por último, divide otro segmento de 65 mm en 5 partes iguales con el teorema de Tales. Deja visibles los arcos de construcción con línea fina.",
+    drawCheck: "La mediatriz debe cruzar el segmento de 80 mm justo a 40 mm de cada extremo y formar 90° con él; la bisectriz debe dejar dos ángulos de 35°. En el segmento de 65 mm deben quedar 5 partes de 13 mm, con las paralelas realmente paralelas. Los arcos de construcción deben verse finos y el resultado en línea más marcada.",
   },
 
   "dib-tangencias": {
@@ -193,8 +217,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Dos circunferencias tienen radios de 20 mm y 12 mm. ¿A qué distancia deben estar sus centros para ser tangentes exteriores? ¿Y para ser tangentes interiores?",
     challengeAnswer: "Exteriores: 20 + 12 = 32 mm. Interiores: 20 − 12 = 8 mm.",
+    challengeSteps: ["El punto de tangencia está siempre en la recta que une los centros.", "Tangentes exteriores (se tocan por fuera): de un centro a T hay R₁ y de T al otro centro hay R₂, así que d = 20 + 12 = 32 mm.", "Tangentes interiores (la pequeña dentro de la grande, tocándose): el radio menor queda dentro del mayor, así que d = 20 − 12 = 8 mm.", "Comprueba: si d está entre 8 y 32 mm, las circunferencias se cortan en dos puntos; si es mayor que 32, no se tocan."],
     move: "Haz rodar una moneda alrededor de otra igual sin que se separen. Fíjate en que el punto de contacto siempre está en la línea que une los dos centros. Luego apoya una regla sobre la moneda: solo la toca en un punto, y el radio hacia ese punto forma 90° con la regla.",
+    moveWhy: "Al rodar una moneda alrededor de otra ves que el contacto siempre ocurre en la línea que une los centros, por eso la distancia entre centros es la suma de los radios. Con la regla apoyada compruebas que la tangente toca en un solo punto y forma 90° con el radio: son las dos reglas que usas para construir cualquier enlace.",
     draw: "Dibuja dos rectas que formen 90° y enlázalas con un arco de R15. Traza dos paralelas a 15 mm para hallar el centro, baja perpendiculares para marcar T₁ y T₂, traza el arco entre ellos y repasa las rectas solo hasta esos puntos.",
+    drawCheck: "El arco de R15 debe empezar y terminar en T₁ y T₂ sin escalón ni pico: la recta debe «continuar» en el arco suavemente. Revisa que el centro esté a 15 mm de las dos rectas, que T₁ y T₂ sean los pies de las perpendiculares desde el centro, y que las rectas se repasen solo hasta esos puntos (no hasta la esquina).",
   },
 
   "dib-poligonos": {
@@ -215,8 +242,11 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Para un pentágono regular, calcula el ángulo central y el ángulo interior. ¿Cuánto vale su lado si está inscrito en una circunferencia de R = 50 mm?",
     challengeAnswer: "Ángulo central = 360° / 5 = 72°. Ángulo interior = 3 · 180° / 5 = 108°. Lado = 2 · 50 · sen 36° ≈ 58,8 mm.",
+    challengeSteps: ["Ángulo central = 360° ÷ 5 = 72°, porque los 5 vértices reparten la vuelta completa en partes iguales.", "Ángulo interior = (5 − 2) · 180° ÷ 5 = 540° ÷ 5 = 108° (el pentágono se divide en 3 triángulos).", "Lado = 2R · sen(180° ÷ 5) = 2 · 50 · sen 36°.", "sen 36° ≈ 0,5878, así que lado ≈ 100 × 0,5878 ≈ 58,8 mm."],
     move: "Busca una tapa redonda o un plato y marca con lápiz en su borde cinco puntos «a ojo» igual de separados. Luego mide con una tira de papel la distancia entre puntos vecinos: si no son iguales, el pentágono no es regular. Corrige hasta que coincidan.",
+    moveWhy: "Al repartir cinco puntos «a ojo» y medirlos con la tira, descubres que los vértices de un polígono regular deben dividir la circunferencia en arcos exactamente iguales (de 72° en el pentágono). Por eso se necesita una construcción exacta con compás y no basta con el ojo.",
     draw: "Con compás, traza una circunferencia de R40 y construye el pentágono inscrito exacto (mediatriz del radio OA → M, arco de centro M y radio MC → N, lado CN). Al lado, dibuja un cuadrado de 60 mm y obtén el octógono con arcos desde cada esquina.",
+    drawCheck: "El pentágono debe cerrar: al llevar el lado CN cinco veces desde C, el último arco debe caer justo en C; si no, revisa el punto M y el arco MC. Sus lados medirán unos 47 mm (2 · 40 · sen 36°). El octógono debe tener los 8 lados de unos 24,9 mm (60 · 0,4142), tanto los rectos como los inclinados.",
   },
 
   "dib-caballera": {
@@ -236,7 +266,10 @@ export const METODO_DIBUJO: Record<string, TopicMethod> = {
     ],
     challenge: "Dibujas en caballera un cubo de 40 mm de arista con coeficiente de reducción 0,5 y eje a 45°. ¿Cuánto miden en el papel las aristas del frente y las de profundidad? ¿Qué cota pones en la profundidad?",
     challengeAnswer: "Frente: 40 × 40 mm en verdadera magnitud. Profundidad: 40 · 0,5 = 20 mm en el papel. La cota de profundidad dice 40.",
+    challengeSteps: ["La cara frontal está en verdadera magnitud: sus aristas se dibujan con su medida real, 40 × 40 mm.", "Las aristas de profundidad se reducen con el coeficiente: 40 × 0,5 = 20 mm, trazadas a 45°.", "Todas las aristas de profundidad son paralelas y miden lo mismo (20 mm en el papel).", "La cota indica siempre la medida real de la pieza: en la profundidad escribes 40, aunque en el papel midas 20."],
     move: "Pon una caja de frente a ti, a la altura de los ojos, y luego muévete un poco hacia un lado y hacia arriba. Fíjate en que la cara frontal casi no cambia, mientras que las aristas de profundidad aparecen inclinadas y se ven más cortas: es la idea de la caballera.",
+    moveWhy: "Al moverte un poco hacia un lado y hacia arriba, la cara frontal sigue viéndose casi igual, pero la profundidad aparece inclinada y más corta. La caballera fija esa impresión con una regla: frente real, profundidad a 45° y reducida (normalmente a la mitad) para que no se vea exagerada.",
     draw: "Dibuja en caballera (45°, coeficiente 0,5) un bloque de 60 × 40 mm de frente y 60 mm de profundidad, con un agujero circular de Ø20 en la cara frontal. Traza el agujero como circunferencia real y acota la profundidad con su medida real (60).",
+    drawCheck: "El frente debe ser un rectángulo real de 60 × 40 mm con el agujero dibujado como una circunferencia perfecta de Ø20 (no como una elipse). Las aristas de profundidad deben ir todas paralelas a 45° y medir 30 mm en el papel (60 × 0,5), aunque la cota diga 60.",
   },
 };

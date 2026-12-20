@@ -26,6 +26,15 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
     challengeAnswer: "Neutrones = 37 − 17 = 20. El Cl⁻ ganó un electrón: 17 + 1 = 18 electrones.",
     move: "Arma un átomo sobre la mesa: monedas grandes como protones, monedas pequeñas como neutrones (al centro) y clips como electrones alrededor. Construye un átomo neutro y luego quita o agrega clips para formar un catión y un anión.",
     draw: "Dibuja el modelo de un átomo de litio (Z = 3, A = 7): núcleo con 3 protones y 4 neutrones, y 3 electrones en órbitas. Al lado dibuja el Li⁺ y anota qué cambió.",
+    challengeSteps: [
+      "Datos: en «cloro-37» el 37 es el número másico A, y Z = 17 son los protones.",
+      "Neutrones: N = A − Z = 37 − 17 = 20.",
+      "Un átomo de cloro neutro tiene tantos electrones como protones: 17.",
+      "El signo − de Cl⁻ indica una carga negativa extra: ganó 1 electrón. 17 + 1 = 18 electrones (los protones siguen siendo 17).",
+      "Comprobación de la carga: 17 protones (+17) y 18 electrones (−18) dan −1 ✓.",
+    ],
+    moveWhy: "La actividad muestra que el núcleo (las monedas del centro) no cambia cuando formas un ion: solo agregas o quitas clips, que son los electrones de afuera. Si quitas un clip quedan más cargas + que −, por eso el catión es positivo; si agregas uno, es un anión negativo. Cambiar una moneda grande, en cambio, sería convertirlo en otro elemento.",
+    drawCheck: "Debes ver un núcleo con 3 protones y 4 neutrones (3 + 4 = 7 = A) y 3 electrones: 2 en la primera órbita y 1 en la segunda. En el Li⁺ el núcleo es idéntico y solo falta el electrón de la órbita externa, por eso queda con carga +1. Nota que el ion se ve más pequeño al perder su capa externa.",
   },
 
   "qui-tabla": {
@@ -52,6 +61,14 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
     challengeAnswer: "Radio: K > Na > Cl. El más electronegativo es el Cl (está más arriba y a la derecha).",
     move: "Usa tus brazos como flechas de tendencia: señala hacia abajo y a la izquierda mientras dices «radio crece», y hacia arriba y a la derecha diciendo «electronegatividad crece». Repítelo 5 veces cada vez más rápido.",
     draw: "Dibuja un rectángulo que represente la tabla periódica. Traza una flecha roja hacia abajo-izquierda (radio) y una azul hacia arriba-derecha (electronegatividad). Marca con una estrella la posición del flúor.",
+    challengeSteps: [
+      "Ubica cada uno: Na en el grupo 1, periodo 3; K en el grupo 1, periodo 4; Cl en el grupo 17, periodo 3.",
+      "Radio en un grupo: bajar agrega una capa de electrones, así que K (periodo 4) es más grande que Na (periodo 3).",
+      "Radio en un periodo: Cl y Na tienen las mismas capas, pero Cl tiene 17 protones contra 11 que tiran más fuerte de los electrones, así que es más pequeño. Orden: K > Na > Cl.",
+      "Electronegatividad: crece hacia arriba y a la derecha. Cl está a la derecha y es un no metal al que le falta 1 electrón para completar su capa: es el más electronegativo (3,16 contra 0,93 del Na y 0,82 del K).",
+    ],
+    moveWhy: "Las dos flechas que haces con los brazos apuntan en sentidos opuestos porque radio y electronegatividad son tendencias contrarias: en un átomo grande los electrones externos están lejos del núcleo y los atrae poco. Repetirlo con el cuerpo fija la dirección de cada tendencia sin tener que memorizar la tabla.",
+    drawCheck: "La flecha roja (radio) debe ir desde arriba a la derecha hacia abajo a la izquierda, terminando cerca del cesio; la azul (electronegatividad) va al revés y termina en la estrella del flúor, arriba a la derecha (los gases nobles del grupo 18 no cuentan). Nota que las dos flechas están sobre la misma diagonal pero apuntan al revés: donde un átomo es grande, atrae poco.",
   },
 
   "qui-enlaces": {
@@ -78,6 +95,14 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
     challengeAnswer: "KBr: iónico (metal + no metal). CH₄: covalente (no metales). Cu: metálico.",
     move: "Con un compañero o con dos objetos: para el iónico, pasa un lápiz de una mano a la otra persona (transferencia); para el covalente, sostengan el lápiz entre los dos (compartición). Para el polar, uno tira un poco más fuerte.",
     draw: "Dibuja tres cuadros: en el primero un Na⁺ y un Cl⁻ con una flecha de electrón entre ellos; en el segundo dos H unidos a un O con pares compartidos; en el tercero esferas + rodeadas de puntos (mar de electrones).",
+    challengeSteps: [
+      "Clasifica cada elemento con la tabla: K es metal (grupo 1), Br es no metal (grupo 17), C y H son no metales, Cu es metal.",
+      "KBr: metal + no metal con gran diferencia de electronegatividad (0,82 contra 2,96). El K le transfiere su electrón al Br y quedan K⁺ y Br⁻: enlace iónico.",
+      "CH₄: solo no metales con electronegatividades parecidas (C 2,55 y H 2,20). Comparten pares de electrones: enlace covalente, casi apolar.",
+      "Cu: solo átomos de un metal. Sus electrones de valencia forman un mar común: enlace metálico, y por eso el cobre sirve para cables.",
+    ],
+    moveWhy: "Pasar el lápiz a la otra persona representa la transferencia del enlace iónico: uno queda con un electrón menos (catión +) y el otro con uno más (anión −). Sostenerlo entre los dos es compartir, como en el covalente; y si uno tira más fuerte, el lápiz queda más cerca de él: eso es un enlace polar, con carga parcial δ− en el átomo más electronegativo.",
+    drawCheck: "Cuadro 1: una flecha del electrón que va del Na al Cl, con las cargas + y − escritas. Cuadro 2: el O al centro con dos H y un par de puntos entre cada H y el O, dibujados más cerca del O porque es más electronegativo. Cuadro 3: esferas + ordenadas en filas con puntos sueltos entre ellas; nota que esos puntos no pertenecen a ninguna esfera en particular.",
   },
 
   "qui-estequiometria": {
@@ -97,8 +122,17 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
     ],
     challenge: "Con H = 1 y O = 16: ¿cuántos gramos de agua se forman con 4 g de H₂ y oxígeno en exceso? (2H₂ + O₂ → 2H₂O)",
     challengeAnswer: "4 g ÷ 2 g/mol = 2 mol H₂ → 2 mol H₂O → 2 × 18 g/mol = 36 g de agua.",
-    move: "Haz «sándwiches» estequiométricos con objetos: si 1 sándwich = 2 panes + 1 queso, junta 7 panes y 3 quesos y arma todos los que puedas. Identifica qué ingrediente fue el limitante y cuánto sobró.",
+    move: "Haz «sándwiches» estequiométricos con objetos: 1) la receta es 1 sándwich = 2 panes + 1 queso (usa hojas como panes y tapas como quesos); 2) junta 8 panes y 3 quesos; 3) arma todos los sándwiches que puedas; 4) anota cuántos armaste, qué ingrediente se acabó primero (limitante) y cuánto sobró del otro.",
     draw: "Dibuja el camino de conversión como un diagrama de flechas: [gramos A] → ÷ M → [moles A] → × razón → [moles B] → × M → [gramos B]. Escribe sobre cada flecha la operación.",
+    challengeSteps: [
+      "Masas molares: H₂ = 2 × 1 = 2 g/mol; H₂O = 2 × 1 + 16 = 18 g/mol.",
+      "Gramos → moles: n(H₂) = 4 g ÷ 2 g/mol = 2 mol de H₂.",
+      "Razón de la ecuación: 2 mol de H₂ dan 2 mol de H₂O (razón 2 : 2), así que 2 mol de H₂ → 2 mol de H₂O.",
+      "Moles → gramos: m = 2 mol × 18 g/mol = 36 g de agua.",
+      "Comprobación con la conservación de la masa: 4 g de H₂ + 32 g de O₂ (1 mol) = 36 g de agua ✓.",
+    ],
+    moveWhy: "La receta «2 panes + 1 queso» funciona igual que los coeficientes de una ecuación balanceada: dice en qué proporción se combinan las cosas, no cuánto tienes. Con 8 panes alcanzaría para 4 sándwiches, pero con 3 quesos solo armas 3 y sobran 2 panes: el queso es el reactivo limitante y el pan, el reactivo en exceso.",
+    drawCheck: "Deben quedar cuatro cajas en fila unidas por tres flechas: ÷ M (masa molar de A), × razón (coeficiente de B / coeficiente de A) y × M (masa molar de B). Nota que la flecha del medio es la única que cambia de sustancia y solo trabaja con moles; las de los extremos cambian de unidad sin cambiar de sustancia.",
   },
 
   "qui-gases": {
@@ -120,6 +154,14 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
     challengeAnswer: "V = nRT/P = 1 × 0.082 × 273 / 1 ≈ 22.4 L.",
     move: "Tapa con el dedo la punta de una jeringa sin aguja (o un lápiz pasta vacío con tapa) y empuja el émbolo: siente cómo aumenta la resistencia al bajar el volumen (Boyle). Suelta y observa cómo vuelve.",
     draw: "Dibuja dos gráficos: P versus V (curva que baja, hipérbola de Boyle) y V versus T en kelvin (recta que pasa por el origen, Charles). Rotula los ejes con sus unidades.",
+    challengeSteps: [
+      "Datos: n = 1 mol, T = 273 K (son 0 °C, ya en kelvin), P = 1 atm y R = 0,082 atm·L/(mol·K).",
+      "Despeja el volumen de PV = nRT: V = nRT / P.",
+      "Sustituye: V = (1 mol × 0,082 atm·L/(mol·K) × 273 K) / 1 atm. Se cancelan mol, K y atm, y queda L.",
+      "Resultado: V ≈ 22,4 L. Es el «volumen molar» de cualquier gas ideal a 0 °C y 1 atm: más o menos una caja de 28 cm de lado.",
+    ],
+    moveWhy: "Al empujar el émbolo con la punta tapada, la cantidad de aire (n) y su temperatura no cambian, pero el volumen baja: las mismas moléculas chocan más seguido contra las paredes y sientes que la presión sube. Es la ley de Boyle (P·V constante): si el volumen baja a la mitad, la presión se duplica. Al soltar, el aire comprimido empuja el émbolo de vuelta.",
+    drawCheck: "El gráfico P–V debe ser una curva que baja rápido al principio y luego se aplana, sin tocar nunca los ejes (P = constante / V). El gráfico V–T debe ser una recta que, si la prolongas, pasa por el origen en 0 K (−273 °C). Nota que la recta pasa por el origen solo si T está en kelvin; en °C no.",
   },
 
   "qui-ph": {
@@ -144,7 +186,15 @@ export const METODO_QUIMICA: Record<string, TopicMethod> = {
     },
     challenge: "Una solución A tiene pH 3 y una solución B tiene pH 5. ¿Cuántas veces más ácida es A? ¿Cuál es la [H⁺] de A?",
     challengeAnswer: "Diferencia de 2 unidades: 10² = 100 veces más ácida. [H⁺] de A = 10⁻³ mol/L.",
-    move: "Busca en la cocina limón, vinagre, agua, bicarbonato y jabón. Ordénalos físicamente en la mesa de más ácido a más básico, dejando el agua al centro como neutro.",
+    move: "1) Busca en la cocina limón, vinagre, agua, bicarbonato disuelto en agua y jabón. 2) Ordénalos en la mesa de más ácido a más básico, dejando el agua al centro como neutro. 3) Opcional: agrega unas gotas de jugo de repollo morado a cada uno y mira el color (rojo o rosado = ácido, morado = neutro, verde o azul = básico).",
     draw: "Dibuja una regla del 0 al 14 coloreada de rojo (ácido) a verde (7) y azul (básico). Ubica en ella el limón (~2), el agua (7), el bicarbonato (~8) y la lejía (~13).",
+    challengeSteps: [
+      "Como pH = −log[H⁺], cada unidad de pH equivale a un factor 10 en la concentración de H⁺.",
+      "Diferencia: 5 − 3 = 2 unidades → 10² = 100. La solución A tiene 100 veces más H⁺: es 100 veces más ácida.",
+      "Para la [H⁺] de A despeja la fórmula: [H⁺] = 10^(−pH) = 10⁻³ mol/L = 0,001 mol/L.",
+      "Comprobación: la [H⁺] de B es 10⁻⁵ mol/L, y 10⁻³ / 10⁻⁵ = 100 ✓. Menor pH, más ácido.",
+    ],
+    moveWhy: "Al ordenar productos reales construyes la escala de pH con tus manos: el limón (~2) y el vinagre (~3) quedan a un lado, el agua (7) al centro, y el bicarbonato (~8) y el jabón (~10) al otro. Cada lugar de distancia en la escala no es «un poco» más ácido, sino 10 veces más o menos H⁺. El repollo morado es un indicador natural: su color confirma el orden.",
+    drawCheck: "La regla debe tener 15 marcas (0 a 14) con el 7 al centro: el limón cerca del 2 en la zona roja, el agua justo en el 7, el bicarbonato un poco a la derecha del 7 y la lejía casi al final, en la zona azul. Nota que entre el limón (2) y el agua (7) hay 5 unidades: el limón tiene 10⁵ = 100 000 veces más H⁺.",
   },
 };

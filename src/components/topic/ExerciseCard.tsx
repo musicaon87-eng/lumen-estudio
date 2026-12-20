@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Lightbulb, RotateCcw, X } from "lucide-react";
+import { Check, ListOrdered, Lightbulb, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import type { Exercise } from "@/lib/types";
 import { Button } from "@/components/ui";
@@ -25,6 +25,8 @@ export function ExerciseCard({
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [attempts, setAttempts] = useState(0);
+  const [showSteps, setShowSteps] = useState(false);
+  const steps = exercise.steps ?? [];
 
   const reset = () => {
     setPicked(null);
@@ -162,6 +164,11 @@ export function ExerciseCard({
             <Lightbulb size={16} /> {showHint ? "Ocultar pista" : "Ver pista"}
           </Button>
         )}
+        {steps.length > 0 && (attempts > 0 || solved) && !(feedback?.ok || solved) && (
+          <Button variant="ghost" className="!px-3 !py-2 text-sm" onClick={() => setShowSteps((v) => !v)}>
+            <ListOrdered size={16} /> {showSteps ? "Ocultar la resolución" : "Ver la resolución paso a paso"}
+          </Button>
+        )}
         {feedback && (
           <Button variant="ghost" className="!px-3 !py-2 text-sm" onClick={reset}>
             <RotateCcw size={16} /> Intentar de nuevo
@@ -170,6 +177,20 @@ export function ExerciseCard({
       </div>
       {showHint && exercise.type === "numeric" && !feedback?.ok && (
         <p className="mt-2 rounded-lg bg-accent/10 px-4 py-3 text-sm text-accent-deep">💡 {exercise.hint}</p>
+      )}
+      {/* al resolverlo (o al pedirla después de intentar) se ve cómo se resuelve, paso a paso */}
+      {steps.length > 0 && (feedback?.ok || solved || showSteps) && (
+        <div className="mt-3 rounded-xl border border-line bg-surface-2/70 p-4 text-sm leading-relaxed">
+          <p className="mb-2 font-semibold">Cómo se resuelve, paso a paso</p>
+          <ol className="space-y-2">
+            {steps.map((st, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">{i + 1}</span>
+                <span>{st}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </div>
   );

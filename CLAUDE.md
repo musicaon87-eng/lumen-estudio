@@ -83,7 +83,16 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 **Método de estudio adaptado** (`src/lib/studyMethod.ts`, `src/components/topic/StudyExtras.tsx`)
 - El estilo principal (V, A, R, K), el secundario y las fortalezas del test deciden qué bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñaselo a un compañero, reto, reflexión).
 - El contenido de cada bloque está escrito a mano para los 50 temas en `src/lib/data/metodo/{materia}.ts` (tipo `TopicMethod`: definiciones, conceptos clave, preguntas del diálogo, ¿por qué funciona?, reto con respuesta, actividad con las manos y ejercicio para dibujar). Los conceptos clave deben aparecer tal cual en el resumen o los dos primeros párrafos de la teoría.
+- La parte personalizada va justo después de la lección animada. Cada bloque dice «Qué hacer» y «Para qué te sirve», y si nombra otra sección (laboratorio, teoría, ejercicios) tiene un botón que baja hasta ella (`goToSection`).
 - Si se cambia el estilo en Ajustes, las clases cambian. Mantener presionado un estilo o una fortaleza abre «Así serían tus clases».
+
+**Ejercicios:** cada ejercicio de tema tiene `steps` (resolución paso a paso) que se ve al resolverlo o al pedirla después de intentarlo.
+
+**Lecciones animadas:** cada elemento dibujado puede llevar `tag` (nombre en su mismo color, pegado al lado y que se mueve con él; `tagAt` r/l/t/b o `tagX/tagY` en trazos). `lessons/motion.ts` solo agrega puntos viajeros en flechas con nombre. Script de revisión de choques de texto: ver historial de la sesión.
+
+**Apoyos visuales** (`src/components/visuals/Apoyos.tsx`): van debajo de la teoría. Tabla periódica interactiva (`PeriodicTable.tsx`, datos en `src/lib/data/tablaPeriodica.ts` sacados de la biblioteca «mendeleev») en átomo, tabla, enlaces y estequiometría; tablas de prefijos SI, derivadas, antiderivadas, escalas, tipos de línea, verbos irregulares, comparativos, pH, gases y carga RC.
+
+**Escena quieta completa:** `SceneStill` junta fondo + nubes + copa + pasto (las imágenes de la escena van en capas; usar solo el fondo deja el árbol sin hojas).
 
 **Exposición** (`src/app/(app)/exposicion/page.tsx`): estructura (inicio, desarrollo, cierre), tiempo a 130 palabras por minuto con qué cortar, ensayo (grabación, cronómetro por parte, aviso de ritmo e ideas saltadas) y nervios (respiración de 1 minuto y consejos). Se guarda en `localStorage` con la clave `lumen-expo`.
 

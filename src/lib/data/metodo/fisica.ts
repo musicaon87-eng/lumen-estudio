@@ -24,8 +24,11 @@ export const METODO_FISICA: Record<string, TopicMethod> = {
     },
     challenge: "Convierte 30 m/s a km/h. Luego: un vector de 10 N forma 60° con el eje x, ¿cuánto vale su componente x?",
     challengeAnswer: "30 × 3,6 = 108 km/h. Fx = 10·cos60° = 5 N.",
-    move: "Párate en el centro de la habitación: da 3 pasos hacia adelante (eje y) y 4 hacia la derecha (eje x). Mide con pasos la distancia en línea recta desde el inicio: debería ser unos 5 pasos, como dice Pitágoras.",
-    draw: "Dibuja un vector de 10 unidades a 30° sobre ejes x e y. Traza sus proyecciones punteadas sobre cada eje y escribe Ax = 10·cos30° ≈ 8,7 y Ay = 10·sen30° = 5.",
+    challengeSteps: ["Para pasar de m/s a km/h: 30 m/s × (1 km / 1000 m) × (3600 s / 1 h). Los metros y los segundos se cancelan.", "Cuenta: 30 × 3600 / 1000 = 30 × 3,6 = 108 km/h. Tiene sentido que el número crezca: en una hora caben muchos segundos.", "Para la componente x de un vector usamos Fx = F·cos θ, con θ medido desde el eje x.", "Fx = 10 N · cos 60° = 10 · 0,5 = 5 N. Es la mitad del vector: a 60° está más cerca de la vertical que de la horizontal."],
+    move: "1) Párate en un punto y márcalo (un zapato o una hoja). 2) Da 3 pasos hacia adelante (eje y). 3) Gira y da 4 pasos hacia la derecha (eje x). 4) Ahora vuelve al punto de partida en línea recta contando pasos.",
+    moveWhy: "Hiciste una suma de vectores por componentes: 3 en y y 4 en x. El camino directo de regreso mide unos 5 pasos, no 7, porque los vectores se suman con Pitágoras (√(3² + 4²) = 5), no sumando sus tamaños. Por eso a las magnitudes vectoriales les importa la dirección.",
+    draw: "1) Dibuja ejes x e y. 2) Desde el origen traza un vector de 10 unidades (por ejemplo 10 cm) formando 30° con el eje x. 3) Desde la punta baja una línea punteada hasta el eje x y otra hasta el eje y. 4) Escribe Ax = 10·cos30° ≈ 8,7 y Ay = 10·sen30° = 5. 5) Mide con la regla las proyecciones para comprobar.",
+    drawCheck: "La proyección sobre x debe ser bastante larga (≈ 8,7) y la de y más corta (5), porque el vector está inclinado solo 30°, más cerca del eje x. El vector y sus dos proyecciones forman un triángulo rectángulo: comprueba que 8,7² + 5² ≈ 100 = 10².",
   },
   "fis-cinematica": {
     terms: [
@@ -50,8 +53,11 @@ export const METODO_FISICA: Record<string, TopicMethod> = {
     },
     challenge: "Un auto parte del reposo con a = 3 m/s². ¿Qué velocidad tiene y qué distancia recorrió a los 4 s?",
     challengeAnswer: "v = 3·4 = 12 m/s y x = ½·3·4² = 24 m.",
-    move: "Camina 10 pasos a ritmo constante contando segundos (MRU). Luego empieza muy lento y acelera cada paso (MRUV). Siente la diferencia y deja caer una goma desde distintas alturas para notar que tarda más en caer el doble de alto, pero no el doble de tiempo.",
-    draw: "En una misma hoja grafica x–t para MRU (recta) y MRUV desde el reposo (parábola). Debajo grafica v–t de ambos y sombrea el área que representa la distancia recorrida.",
+    challengeSteps: ["Datos: parte del reposo (v₀ = 0), a = 3 m/s², t = 4 s. Como la aceleración es constante, es un MRUV.", "Velocidad: v = v₀ + a·t = 0 + 3 m/s² · 4 s = 12 m/s.", "Distancia: x = v₀t + ½at² = 0 + ½ · 3 · 4² = ½ · 3 · 16 = 24 m.", "Comprobación: la velocidad promedio es (0 + 12)/2 = 6 m/s, y 6 m/s · 4 s = 24 m. Coincide."],
+    move: "1) Camina 10 pasos al mismo ritmo, contando un paso por segundo (MRU: cada segundo avanzas lo mismo). 2) Ahora empieza con pasos muy cortos y alarga cada paso un poco más que el anterior (MRUV: cada segundo avanzas más). 3) Deja caer una goma desde la altura de tu cintura y luego desde el doble de altura, escuchando cuánto tarda en caer.",
+    moveWhy: "Con pasos iguales la distancia crece de forma pareja: eso da la recta en la gráfica x–t. Con pasos cada vez más largos la distancia crece más rápido cada segundo: eso da la parábola del MRUV. La goma tarda más desde el doble de altura, pero no el doble de tiempo, porque en caída libre x crece con t², no con t.",
+    draw: "1) Arriba, en unos ejes x–t, dibuja la recta del MRU (x = 2t) y la parábola del MRUV desde el reposo (x = t²) para t de 0 a 4 s. 2) Abajo, en ejes v–t, dibuja la línea horizontal v = 2 (MRU) y la recta inclinada v = 2t (MRUV). 3) Sombrea el área bajo cada gráfica v–t hasta t = 4 s: rectángulo de 8 m y triángulo de 16 m.",
+    drawCheck: "En x–t la recta sube parejo y la parábola empieza plana y luego se empina. En v–t el área sombreada coincide con la distancia: el rectángulo da 2·4 = 8 m (x del MRU en t = 4) y el triángulo da ½·4·8 = 16 m (x del MRUV en t = 4). Ese triángulo es justamente de donde sale el ½ de ½at².",
   },
   "fis-newton": {
     terms: [
@@ -70,8 +76,11 @@ export const METODO_FISICA: Record<string, TopicMethod> = {
     ],
     challenge: "Empujas un carrito de 10 kg con 50 N y la fricción es 10 N. ¿Cuál es su aceleración?",
     challengeAnswer: "ΣF = 50 − 10 = 40 N, a = 40/10 = 4 m/s².",
-    move: "Empuja con la misma fuerza un cuaderno y luego una pila de tres libros sobre la mesa: nota que el más pesado acelera menos. Después empuja la pared y siente cómo la pared te empuja a ti (3ª ley).",
-    draw: "Dibuja el diagrama de cuerpo libre de una caja empujada sobre el piso: peso hacia abajo, normal hacia arriba, empuje a la derecha y fricción a la izquierda. Escribe ΣF en x y en y.",
+    challengeSteps: ["Diagrama de cuerpo libre: en horizontal, 50 N de empuje hacia adelante y 10 N de fricción hacia atrás; en vertical, el peso y la normal se anulan.", "Fuerza neta: ΣF = 50 N − 10 N = 40 N (las fuerzas opuestas se restan).", "Segunda ley: a = ΣF / m = 40 N / 10 kg = 4 m/s².", "Comprobación: sin fricción serían 5 m/s²; con fricción debe salir menos, y 4 es menos. Usar 50 N sin restar es el error más común."],
+    move: "1) Pon un cuaderno sobre la mesa y empújalo con un dedo, con un toque suave y siempre igual. 2) Ahora apila tres libros y empuja con el mismo toque. 3) Compara cuánto se mueve cada uno. 4) Por último, apoya las manos en una pared y empuja fuerte: siente cómo la pared te empuja hacia atrás.",
+    moveWhy: "Con la misma fuerza, el objeto de más masa acelera menos: eso es a = F/m, la segunda ley, y la masa actúa como inercia (resistencia a cambiar de velocidad). Al empujar la pared sientes la reacción: la pared te devuelve la misma fuerza en sentido contrario (3ª ley), aplicada sobre ti y no sobre ella.",
+    draw: "1) Dibuja una caja sobre el piso. 2) Dibuja cuatro flechas que salgan del centro de la caja: peso hacia abajo (mg), normal hacia arriba (N), empuje hacia la derecha (F) y fricción hacia la izquierda (f). 3) Debajo escribe: en x, ΣFx = F − f = m·a; en y, ΣFy = N − mg = 0.",
+    drawCheck: "Las flechas de peso y normal deben tener el mismo largo (se anulan, la caja no se hunde ni vuela) y la de empuje debe ser más larga que la de fricción si la caja acelera. Lo que hay que notar es que solo la diferencia F − f produce aceleración: la ley de Newton siempre usa la fuerza neta.",
   },
   "fis-energia": {
     terms: [
@@ -90,8 +99,11 @@ export const METODO_FISICA: Record<string, TopicMethod> = {
     ],
     challenge: "Dejas caer una pelota desde 20 m sin fricción (g = 10 m/s²). ¿Con qué velocidad llega al suelo?",
     challengeAnswer: "mgh = ½mv², v = √(2gh) = √400 = 20 m/s.",
-    move: "Sostén un objeto blando (un peluche o una pelota) a la altura de la cintura y luego sobre la cabeza y déjalo caer sobre un cojín. Escucha y mira el impacto: más altura, más energía potencial convertida en cinética.",
-    draw: "Dibuja una montaña rusa con tres puntos: cima, mitad y fondo. En cada uno dibuja dos barras, Ep y Ec, de modo que su suma siempre tenga la misma altura.",
+    challengeSteps: ["Sin fricción la energía mecánica se conserva: toda la energía potencial de arriba se convierte en cinética abajo.", "Igualamos: mgh = ½mv². La masa aparece en los dos lados y se cancela: v = √(2gh).", "Sustituimos: v = √(2 · 10 m/s² · 20 m) = √(400 m²/s²) = 20 m/s.", "Comprobación: cuadruplicar la altura (de 5 m a 20 m) duplica la velocidad (de 10 a 20 m/s), porque v depende de la raíz de h."],
+    move: "1) Pon un cojín en el suelo. 2) Sostén un objeto blando (peluche o pelota) a la altura de la cintura y suéltalo sobre el cojín. 3) Ahora suéltalo desde encima de tu cabeza. 4) Compara el ruido y cuánto se hunde el cojín.",
+    moveWhy: "Al levantar el objeto le das energía potencial (mgh); al soltarlo, esa energía se convierte en cinética (½mv²) mientras cae. Desde más alto tiene más energía guardada, así que llega más rápido y golpea más fuerte. Nota que no tuviste que medir el tiempo de caída: con energía solo importa la altura.",
+    draw: "1) Dibuja una montaña rusa con tres puntos: A en la cima, B a media altura y C en el fondo. 2) Junto a cada punto dibuja dos barras: Ep (por la altura) y Ec (por la velocidad). 3) En A: Ep llena y Ec vacía. En B: mitad y mitad. En C: Ep vacía y Ec llena. 4) Traza una línea horizontal que marque la altura total Ep + Ec, igual en los tres puntos.",
+    drawCheck: "Las barras deben «pasarse» energía: lo que baja la de Ep lo sube la de Ec, y la suma llega siempre a la misma línea horizontal. Eso es la conservación de la energía mecánica sin fricción. Si hubiera fricción, esa línea iría bajando un poco en cada punto (energía convertida en calor).",
   },
   "fis-termo": {
     terms: [
@@ -110,7 +122,10 @@ export const METODO_FISICA: Record<string, TopicMethod> = {
     ],
     challenge: "¿Cuánto calor necesitas para calentar 1 kg de agua de 10 °C a 30 °C? (c = 4186 J/kg·°C)",
     challengeAnswer: "Q = 1 · 4186 · 20 = 83 720 J ≈ 83,7 kJ.",
-    move: "Frota las palmas con fuerza durante 15 segundos y siente cómo se calientan: el trabajo se convierte en energía térmica. Luego toca una cuchara metálica y una de madera a la misma temperatura y compara la sensación.",
-    draw: "Grafica la temperatura del agua contra el calor agregado desde hielo a −10 °C hasta vapor: tramos inclinados al calentar y tramos horizontales en 0 °C y 100 °C (cambios de fase).",
+    challengeSteps: ["Datos: m = 1 kg de agua, c = 4186 J/kg·°C, de 10 °C a 30 °C. No hay cambio de fase, así que usamos Q = m·c·ΔT.", "Cambio de temperatura: ΔT = 30 − 10 = 20 °C.", "Sustituimos: Q = 1 kg · 4186 J/kg·°C · 20 °C = 83 720 J (kg y °C se cancelan).", "Pasamos a kJ: 83 720 J ≈ 83,7 kJ. Comprobación: unos 4,2 kJ por grado y por kilo, por 20 grados ≈ 84 kJ."],
+    move: "1) Frota las palmas de las manos con fuerza durante 15 segundos y nota cómo se calientan. 2) Luego toca al mismo tiempo una cuchara de metal y una de madera (o una mesa de vidrio y un trapo) que lleven rato en la misma habitación. 3) Fíjate cuál se siente más fría.",
+    moveWhy: "Al frotar, el trabajo de tus músculos aumenta la agitación de las partículas de la piel: se convierte en energía interna, como dice la primera ley (ΔU = Q − W). Las dos cucharas están a la misma temperatura, pero el metal se siente más frío porque te saca calor más rápido: calor (energía que pasa) y temperatura (agitación) no son lo mismo.",
+    draw: "1) Dibuja ejes: calor agregado en x, temperatura en y. 2) Empieza en −10 °C (hielo) y sube en diagonal hasta 0 °C. 3) Dibuja un tramo horizontal en 0 °C (el hielo se derrite). 4) Sube en diagonal hasta 100 °C (agua líquida calentándose). 5) Dibuja un tramo horizontal largo en 100 °C (el agua hierve). 6) Termina con una diagonal hacia arriba (vapor).",
+    drawCheck: "Deben verse escalones: tramos inclinados donde la temperatura sube (Q = m·c·ΔT) y tramos planos en 0 °C y 100 °C donde no sube (Q = m·L). El tramo plano de 100 °C debe ser el más largo, porque hervir el agua requiere mucha más energía (2,26 MJ/kg) que calentarla de 0 a 100 °C (unos 0,42 MJ/kg).",
   },
 };

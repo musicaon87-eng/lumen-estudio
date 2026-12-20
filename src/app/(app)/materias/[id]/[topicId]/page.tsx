@@ -24,6 +24,7 @@ import { VideoCard } from "@/components/topic/VideoCard";
 import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
 import { TopicVisual } from "@/components/visuals";
 import { MethodBlocks } from "@/components/topic/StudyExtras";
+import { TopicSupport } from "@/components/visuals/Apoyos";
 import { methodFor } from "@/lib/studyMethod";
 import { videosFor } from "@/lib/data/videos";
 import { getSubject } from "@/lib/data/subjects";
@@ -147,6 +148,7 @@ export default function TopicPage() {
             <Check size={18} /> {state?.theoryRead ? "Teoría leída" : "Marcar teoría como leída"}
           </Button>
         </div>
+        <TopicSupport topicId={topic.id} />
       </Section>
     ),
     visual: (
@@ -245,12 +247,20 @@ export default function TopicPage() {
       </div>
 
       <div className="space-y-12">
-        <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} />
         {facil && simple && <SimpleExplain key={topic.id} data={simple} />}
+        {/* la parte personalizada va justo después de la lección (o al inicio si el tema no tiene lección) */}
+        {!order.includes("leccion") && <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} sections={order} />}
         {order.map((k) => (
-          <div key={k}>{sections[k]}</div>
+          <div key={k}>
+            {sections[k]}
+            {k === "leccion" && (
+              <div className="mt-12">
+                <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} sections={order} />
+              </div>
+            )}
+          </div>
         ))}
-        <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} />
+        <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} sections={order} />
       </div>
 
       <div className="mt-12 space-y-4 border-t border-line pt-8">
