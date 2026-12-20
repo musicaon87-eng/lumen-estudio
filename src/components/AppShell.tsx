@@ -109,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="relative z-[1] mx-auto w-full max-w-5xl px-5 pt-6 md:px-6 md:pt-10">{children}</main>
       <ReminderToaster />
       {/* la primera vez en Inicio, Remi presenta la app */}
-      {pathname.startsWith("/inicio") && !focusMode && <RemiTour />}
+      {!focusMode && <RemiTour />}
 
       <nav className={clsx("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden", focusMode && "!hidden")}>
         <ul className="mx-auto grid max-w-md grid-cols-5">

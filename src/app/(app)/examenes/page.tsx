@@ -93,7 +93,8 @@ function ExamCard({ exam }: { exam: Exam }) {
   const removeExam = useApp((s) => s.removeExam);
   const subject = getSubject(exam.subjectId)!;
   const daysLeft = Math.max(0, daysBetween(new Date(), fromKey(exam.date)));
-  const topics = exam.topicIds.length ? subject.topics.filter((t) => exam.topicIds.includes(t.id)) : subject.topics;
+  const ids = exam.topicIds ?? [];
+  const topics = ids.length ? subject.topics.filter((t) => ids.includes(t.id)) : subject.topics;
 
   return (
     <motion.article initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card overflow-hidden">

@@ -526,3 +526,10 @@ html.no-anim .remi-char * { animation-duration: 0s !important; }
 .tour-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(12, 16, 32, 0.55); transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; z-index: 60; }
 .tour-spot::after { content: ""; position: absolute; inset: -4px; border-radius: 20px; border: 2px solid rgb(var(--accent)); animation: tour-ring 1.6s ease-in-out infinite; }
 @keyframes tour-ring { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.03); } }
+/* Remi señala hacia arriba o hacia abajo mientras habla (la pata se mueve marcando) */
+.remi-char .rm-point-up #cl-arm-r { animation: rm-point-up 0.9s ease-in-out infinite alternate !important; }
+@keyframes rm-point-up { from { transform: rotate(-132deg); } to { transform: rotate(-112deg); } }
+.remi-char .rm-point-down #cl-arm-r { animation: rm-point-down 0.9s ease-in-out infinite alternate !important; }
+@keyframes rm-point-down { from { transform: rotate(-58deg); } to { transform: rotate(-38deg); } }
+.remi-char .rm-point-up #cl-mouth-open, .remi-char .rm-point-down #cl-mouth-open { animation: rm-talk-open 0.36s steps(1) infinite !important; }
+.remi-char .rm-point-up #cl-mouth-smile, .remi-char .rm-point-down #cl-mouth-smile { animation: rm-talk-smile 0.36s steps(1) infinite !important; }

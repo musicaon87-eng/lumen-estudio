@@ -42,7 +42,7 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 **Remi con expresiones** (`src/components/remi/RemiCharacter.tsx`): pega en línea el dibujo original (`public/remi/remi-personaje.svg`, se descarga en tiempo de ejecución) y cambia su cara con clases: estados del paquete (`idle`, `wink`, `focus`, `party`) y propios en globals.css (`happy`, `wave`, `talk`, `point`, `surprised`); poses con Framer Motion (`bounce`, `sway`, `lean`, `hop`, `spin`, `tilt`). `RemiBubble` es su burbuja de texto.
 
-**Recorrido de bienvenida** (`src/components/remi/RemiTour.tsx`, montado en `AppShell` solo en Inicio): la primera vez (`tourDone` en el store) Remi se presenta y explica cada parte señalándola (atributos `data-tour`: `hero`, `tree`, `nav/…`, `perfil`); los pasos sin elemento visible se saltan. Al final recomienda el «Manual de Lumen» (`src/lib/data/guias/manual.ts`, primera guía de la Biblioteca). Se repite desde Ajustes («Recorrido con Remi»).
+**Recorrido de bienvenida** (`src/components/remi/RemiTour.tsx`, montado en `AppShell`; empieza solo en Inicio y la primera vez, `tourDone` en el store): 18 pasos. Remi se presenta, explica Inicio (mirador, árbol), entra al sendero de Materias y al primer tema de la primera materia, y señala cada parte (`#leccion`, `#formulario`, `#teoria`, `#lab`, `#ejemplo`, `#personal`, `#ejercicios`), luego vuelve a Inicio (Cuaderno, Estudiar, Exámenes, Biblioteca, perfil). Mientras habla el texto aparece letra por letra, mueve la boca y señala con la pata (`point-up` / `point-down`, y se da vuelta si lo señalado queda a la izquierda); al terminar pone la cara del paso. Si una sección es muy alta, Remi va abajo. Al final recomienda el «Manual de Lumen» (`src/lib/data/guias/manual.ts`). Se repite desde Ajustes («Recorrido con Remi»). `RemiCharacter` pega el SVG con un objeto memorizado y reaplica la clase en cada render (si no, React lo reescribe y se pierde la pose).
 
 **Registro y cuestionario:** usan `SceneSky` de fondo; Remi saluda al lado del título del registro y, en el cuestionario, explica arriba a la derecha para qué son las preguntas.
 
@@ -109,6 +109,8 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 **Diálogo con voces** (`src/lib/data/dialogos/{materia}.ts`): conversación alumno–profe escrita a mano por tema, de 22 a 30 líneas, para entenderse solo escuchando (sin símbolos, todo dicho en palabras); la parte técnica va al final, anunciada por el profe.
 
 **Formulario** (`src/lib/data/formulario/{materia}.ts`, componente `Formulario.tsx`): sección entre la lección animada y la teoría con fórmulas, constantes, unidades y consejos (en inglés: estructuras y palabras clave; en programación: sintaxis).
+
+**Revisión automática:** scripts de Playwright (historial de la sesión) que visitan las 123 rutas y tocan los botones de cada pantalla y de los 50 temas buscando errores; la última pasada quedó limpia.
 
 **Ejercicios:** cada ejercicio de tema tiene `steps` (resolución paso a paso) que se ve al resolverlo o al pedirla después de intentarlo.
 

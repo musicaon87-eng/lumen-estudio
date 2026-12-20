@@ -546,7 +546,7 @@ export const NUEVOS_LABS: Record<string, TopicLab> = {
       const vc = f(T);
       const s = RC_SC;
       const [cx, cy] = px(s, T, vc);
-      const frac = vc / 9;
+      const frac = Math.max(0, Math.min(1, vc / 9)); // nunca negativa (evita alturas negativas al descargar)
       const I = (v.mode ? -1 : 1) * (9 - (v.mode ? 9 - vc : vc)) / v.R; // mA
       return (
         <g>

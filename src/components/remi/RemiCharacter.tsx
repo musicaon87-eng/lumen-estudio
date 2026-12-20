@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, type TargetAndTransition } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -11,7 +11,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
  * estados propios (feliz, saluda, habla, señala, sorprendido) definidos en globals.css (.remi-char …).
  * El dibujo se descarga una sola vez y no forma parte del código.
  */
-export type RemiMood = "idle" | "happy" | "wave" | "talk" | "point" | "wink" | "focus" | "party" | "surprised";
+export type RemiMood = "idle" | "happy" | "wave" | "talk" | "point" | "point-up" | "point-down" | "wink" | "focus" | "party" | "surprised";
 /** Poses: movimiento de todo el cuerpo alrededor de los pies. */
 export type RemiPose = "still" | "bounce" | "sway" | "lean" | "hop" | "spin" | "tilt";
 
@@ -31,7 +31,7 @@ const POSES: Record<RemiPose, TargetAndTransition> = {
   tilt: { rotate: [0, 8, 0], transition: { duration: 1.6, repeat: Infinity, ease: "easeInOut" } },
 };
 
-export function RemiCharacter({ mood = "idle", pose = "still", className, size = 120 }: { mood?: RemiMood; pose?: RemiPose; className?: string; size?: number }) {
+export function RemiCharacter({ mood = "idle", pose = "still", className, size = 120, flip = false }: { mood?: RemiMood; pose?: RemiPose; className?: string; size?: number; flip?: boolean }) {
   const [svg, setSvg] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -41,18 +41,20 @@ export function RemiCharacter({ mood = "idle", pose = "still", className, size =
       alive = false;
     };
   }, []);
-  // el estado del dibujo se cambia con clases en el <svg>
-  useEffect(() => {
+  // el dibujo se pega una sola vez (objeto estable: así React no lo vuelve a escribir en cada render)
+  const html = useMemo(() => (svg ? { __html: svg } : undefined), [svg]);
+  // el estado del dibujo se cambia con clases en el <svg> (se reaplica en cada render, por si acaso)
+  useLayoutEffect(() => {
     const el = ref.current?.querySelector("svg");
     if (!el) return;
     const own = ["wink", "focus", "party"].includes(mood) ? mood : "idle";
     el.setAttribute("class", `castor ${own} rm-${mood}`);
     el.removeAttribute("width");
     el.removeAttribute("height");
-  }, [mood, svg]);
+  });
   return (
     <motion.div className={className} style={{ width: size, height: size * 1.2, transformOrigin: "50% 95%" }} animate={POSES[pose]} aria-hidden>
-      <div ref={ref} className="remi-char h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={svg ? { __html: svg } : undefined} />
+      <div ref={ref} className="remi-char h-full w-full transition-transform duration-300 [&>svg]:h-full [&>svg]:w-full" style={{ transform: flip ? "scaleX(-1)" : undefined }} dangerouslySetInnerHTML={html} />
     </motion.div>
   );
 }

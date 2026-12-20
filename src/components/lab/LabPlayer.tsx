@@ -222,7 +222,10 @@ export function LabPlayer({ lab }: { lab: TopicLab }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
 
-  const set = (k: string, val: number) => {
+  const set = (k: string, raw: number) => {
+    // las variables de opciones (elegir una función, un material…) solo aceptan enteros dentro del rango
+    const x = lab.vars.find((y) => y.key === k);
+    const val = x?.options ? Math.max(x.min, Math.min(x.max, Math.round(raw))) : raw;
     setTarget((o) => (o[k] === val ? o : { ...o, [k]: val }));
     if (lab.animate && !playing) setT(0);
   };

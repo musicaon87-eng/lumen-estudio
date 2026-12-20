@@ -456,8 +456,10 @@ function Formula({ el, fresh, active, onPick }: { el: FormulaEl; fresh: boolean;
 /** Tarjeta centrada: qué hace la parte activa de la fórmula y qué dibuja en la gráfica. */
 function PartExplainer({ formula, colored, active, graphFor, onPick }: { formula: FormulaEl; colored: number[]; active: number | null; graphFor: (i: number) => string | null; onPick: (i: number) => void }) {
   if (!colored.length) return null;
-  const cur = active ?? colored[0];
+  // si la parte elegida era de la escena anterior (y esta fórmula no la tiene), se vuelve a la primera
+  const cur = active !== null && colored.includes(active) && formula.parts[active] ? active : colored[0];
   const p = formula.parts[cur];
+  if (!p) return null;
   const c = p.c ?? "accent";
   const graph = graphFor(cur);
   return (

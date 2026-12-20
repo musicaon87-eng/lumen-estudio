@@ -274,10 +274,10 @@ export default function TopicPage() {
             {sections[k]}
             {/* la clase personalizada va después del ejemplo práctico (o del lab / la teoría si el tema no lo tiene) */}
             {k === personalAfter && (
-              <>
+              <div id="personal" className="scroll-mt-24 space-y-12">
                 <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} sections={order} />
                 <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} sections={order} />
-              </>
+              </div>
             )}
           </Fragment>
         ))}
