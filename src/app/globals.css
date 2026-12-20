@@ -356,4 +356,9 @@ html.dark .notebook-paper {
 .remi-swing-shadow { animation: remi-swing-shadow 2.8s ease-in-out infinite alternate; }
 @keyframes remi-swing { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
 @keyframes remi-swing-shadow { from { transform: translateX(26px) scaleX(0.85); } 50% { transform: translateX(0) scaleX(1.05); } to { transform: translateX(-26px) scaleX(0.85); } }
-html.no-anim .remi-swing, html.no-anim .remi-swing-shadow { animation: none; }
+/* Remi sin árbol: se mece sentado; regando: se inclina hacia el arbolito */
+.remi-idle { animation: remi-idle 3.2s ease-in-out infinite alternate; }
+.remi-pour { animation: remi-pour 2.6s ease-in-out infinite alternate; }
+@keyframes remi-idle { from { transform: rotate(-3.5deg) translateY(0); } 50% { transform: rotate(0deg) translateY(-1.5px); } to { transform: rotate(3.5deg) translateY(0); } }
+@keyframes remi-pour { from { transform: rotate(-1deg); } to { transform: rotate(5deg) translateY(-0.8px); } }
+html.no-anim .remi-swing, html.no-anim .remi-swing-shadow, html.no-anim .remi-idle, html.no-anim .remi-pour { animation: none; }

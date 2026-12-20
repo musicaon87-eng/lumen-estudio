@@ -244,8 +244,8 @@ export function SceneBackdrop({ scene, stage, rain, className, gust }: { scene: 
           <g className="sc-clouds">{img("nubes", L.nubes)}</g>
         </g>
       )}
-      {/* Remi, el castor, junto al árbol (detrás de la copa y del pasto del frente) */}
-      <Remi scene={scene} stage={stage} />
+      {/* Remi en el columpio: detrás de la copa, para que las cuerdas salgan de entre las hojas */}
+      {stage === 2 && <Remi scene={scene} stage={stage} />}
       {/* copa del árbol meciéndose */}
       {L.copa && pivot && (
         <g className={gust ? "sc-gust-crown" : undefined} style={{ transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
@@ -254,6 +254,8 @@ export function SceneBackdrop({ scene, stage, rain, className, gust }: { scene: 
           </g>
         </g>
       )}
+      {/* Remi sin árbol o regando: delante del arbolito (la copa no le tapa la cabeza), detrás del pasto del frente */}
+      {stage !== 2 && <Remi scene={scene} stage={stage} />}
       {/* pasto del frente ondulando desde su base */}
       {L.pasto && (
         <g className={gust ? "sc-gust-grass" : undefined} style={{ transformOrigin: `430px ${L.pasto[3]}px` }}>

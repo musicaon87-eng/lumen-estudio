@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, BookOpen, Sigma, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard, FlaskConical, PenTool, Cpu } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { useState, type ReactNode, useEffect } from "react";
+import { Fragment, useState, type ReactNode, useEffect } from "react";
 import { StepDrawing } from "@/components/drawing/StepDrawing";
 import { hasTopicDrawing } from "@/components/drawing/catalog";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
@@ -32,17 +32,15 @@ import { videosFor } from "@/lib/data/videos";
 import { getSubject } from "@/lib/data/subjects";
 import { canConfirmTopic, isTopicComplete, topicProgress, topicRequirements } from "@/lib/progress";
 import { useApp } from "@/lib/store";
-import type { VarkStyle } from "@/lib/types";
 
 type SectionKey = "leccion" | "lab" | "teoria" | "ejemplo" | "visual" | "videos" | "ejercicios";
 
-/** Orden de secciones según el estilo dominante del estudiante. */
-const ORDER_BY_STYLE: Record<VarkStyle, SectionKey[]> = {
-  V: ["lab", "visual", "leccion", "ejemplo", "teoria", "videos", "ejercicios"],
-  A: ["leccion", "lab", "videos", "teoria", "ejemplo", "visual", "ejercicios"],
-  R: ["teoria", "ejemplo", "leccion", "lab", "visual", "ejercicios", "videos"],
-  K: ["lab", "ejemplo", "ejercicios", "leccion", "visual", "teoria", "videos"],
-};
+/**
+ * Orden fijo de las secciones (igual para todos los estilos):
+ * explicación animada → fórmulas del tema → teoría → laboratorio → ejemplo práctico →
+ * (clase personalizada) → visual → videos → ejercicios (+ ejercicios propuestos).
+ */
+const ORDER: SectionKey[] = ["leccion", "teoria", "lab", "ejemplo", "visual", "videos", "ejercicios"];
 
 function Section({ icon, title, children, id }: { icon: ReactNode; title: string; children: ReactNode; id: string }) {
   return (
@@ -85,7 +83,14 @@ export default function TopicPage() {
   const hasDraw = hasTopicDrawing(topic.drawing, topic.id);
   const hasVisual = hasDraw || (!!topic.visual && !TOPIC_LABS[topic.id]);
   const extras = TOPIC_EXTRAS[topic.id];
-  const order = ORDER_BY_STYLE[profile.dominant].filter((k) => (k !== "visual" || hasVisual) && ((k !== "leccion" && k !== "ejemplo") || !!extras) && (k !== "lab" || !!TOPIC_LABS[topic.id]));
+  const order = ORDER.filter((k) => (k !== "visual" || hasVisual) && ((k !== "leccion" && k !== "ejemplo") || !!extras) && (k !== "lab" || !!TOPIC_LABS[topic.id]));
+
+  const personalAfter = [...order].reverse().find((k) => k === "ejemplo" || k === "lab" || k === "teoria");
+  const formulario = getFormulario(topic.id) ? (
+    <Section id="formulario" icon={<Sigma size={20} />} title={topic.id.startsWith("ing-") ? "Estructuras y palabras clave" : topic.id.startsWith("pro-") ? "Sintaxis a mano" : "Fórmulas, constantes y unidades"}>
+      <Formulario topicId={topic.id} />
+    </Section>
+  ) : null;
 
   const sections: Record<SectionKey, ReactNode> = {
     leccion: extras ? (
@@ -229,15 +234,17 @@ export default function TopicPage() {
       <div className="sticky top-0 z-20 -mx-5 mb-8 border-b border-line bg-ink/80 px-5 py-2 backdrop-blur-md md:top-[57px] md:mx-0 md:rounded-xl md:border">
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           {order.map((k) => (
-            <a key={k} href={`#${k}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-sm capitalize text-parchment-dim hover:text-parchment">
-              {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: hasDraw ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
-            </a>
+            <Fragment key={k}>
+              {k === "teoria" && getFormulario(topic.id) && (
+                <a href="#formulario" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1 text-sm text-parchment-dim hover:text-parchment">
+                  <Sigma size={13} /> Fórmulas
+                </a>
+              )}
+              <a href={`#${k}`} className="shrink-0 rounded-full border border-line px-3 py-1 text-sm capitalize text-parchment-dim hover:text-parchment">
+                {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: hasDraw ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
+              </a>
+            </Fragment>
           ))}
-          {getFormulario(topic.id) && (
-            <a href="#formulario" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1 text-sm text-parchment-dim hover:text-parchment">
-              <Sigma size={13} /> Formulario
-            </a>
-          )}
           <Link href={`/materias/${subject.id}/flash`} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-lavender/25 px-3 py-1 text-sm text-lavender-deep">
             <Zap size={13} /> Flash
           </Link>
@@ -255,24 +262,21 @@ export default function TopicPage() {
 
       <div className="space-y-12">
         {facil && simple && <SimpleExplain key={topic.id} data={simple} />}
-        {/* la parte personalizada va justo después de la lección (o al inicio si el tema no tiene lección) */}
-        {!order.includes("leccion") && <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} sections={order} />}
         {order.map((k) => (
-          <div key={k}>
+          <Fragment key={k}>
+            {/* fórmulas, constantes y unidades: entre la explicación animada y la teoría */}
+            {k === "teoria" && formulario}
             {sections[k]}
-            {k === "leccion" && (
-              <div className="mt-12">
+            {/* la clase personalizada va después del ejemplo práctico (o del lab / la teoría si el tema no lo tiene) */}
+            {k === personalAfter && (
+              <>
                 <MethodBlocks where="top" extras={method.extras} topic={topic} subject={subject} sections={order} />
-              </div>
+                <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} sections={order} />
+              </>
             )}
-          </div>
+          </Fragment>
         ))}
-        {getFormulario(topic.id) && (
-          <Section id="formulario" icon={<Sigma size={20} />} title={topic.id.startsWith("ing-") ? "Estructuras y palabras clave" : topic.id.startsWith("pro-") ? "Sintaxis a mano" : "Formulario del tema"}>
-            <Formulario topicId={topic.id} />
-          </Section>
-        )}
-        <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} sections={order} />
+        <EjerciciosPropuestos subjectId={subject.id} subjectName={subject.name} topicId={topic.id} topicTitle={topic.title} />
       </div>
 
       <div className="mt-12 space-y-4 border-t border-line pt-8">
@@ -318,7 +322,6 @@ export default function TopicPage() {
             </div>
           );
         })()}
-        <EjerciciosPropuestos subjectId={subject.id} subjectName={subject.name} topicId={topic.id} topicTitle={topic.title} />
         <div className="grid grid-cols-2 gap-3">
           {prev ? (
             <Link href={`/materias/${subject.id}/${prev.id}`} className="card flex items-center gap-2 p-3 text-sm hover:border-accent/40">

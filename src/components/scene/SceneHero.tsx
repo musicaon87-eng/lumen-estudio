@@ -130,9 +130,9 @@ export function SceneHero() {
   }, []);
 
   return (
-    <section className="relative -mx-5 -mt-6 h-[33rem] overflow-hidden md:mx-0 md:-mt-4 md:h-[31rem] md:rounded-t-[2rem]">
+    <section className="relative -mx-5 -mt-6 overflow-hidden md:mx-0 md:-mt-4 md:h-[31rem] md:rounded-t-[2rem]">
       {/* escena, difuminada hacia abajo */}
-      <div className="absolute inset-x-0 top-0 h-[25rem] md:h-full" style={{ maskImage: "linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,0.55) 76%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 52%, rgba(0,0,0,0.55) 76%, transparent 100%)" }}>
+      <div className="absolute inset-x-0 top-0 h-[25rem] md:h-full" style={{ maskImage: "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.75) 89%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.75) 89%, transparent 100%)" }}>
         <SceneCrossfade scene={scene} stage={stage} rain={rain} gust={gust} className="h-full w-full" />
       </div>
 
@@ -161,7 +161,8 @@ export function SceneHero() {
       <ScenePicker className="absolute right-3 top-3 z-10 md:right-5 md:top-5" />
 
       {/* cita del día */}
-      <div className="relative flex h-full items-end px-4 pb-6 md:items-center md:px-8 md:pb-16 md:pl-[22%]">
+      {/* en el celular la cita va debajo del paisaje (así se ven el árbol y Remi); en pantallas grandes, encima */}
+      <div className="relative flex items-end px-4 pb-6 pt-[22.5rem] md:h-full md:items-center md:pt-0 md:px-8 md:pb-16 md:pl-[22%]">
         {q ? (
           <Link href={`/citas/${q.portrait}`} aria-label={`Conoce la vida de ${q.author}`} className="group block w-full max-w-xl rounded-[1.5rem] focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 md:max-w-[30rem]">
             <motion.figure

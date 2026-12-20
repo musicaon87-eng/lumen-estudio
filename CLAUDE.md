@@ -87,12 +87,16 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 **Método de estudio adaptado** (`src/lib/studyMethod.ts`, `src/components/topic/StudyExtras.tsx`)
 - Solo aparece lo que corresponde a cómo aprende la persona (`methodFor`, estricto): su estilo principal; el secundario solo si empató en el test o si lo eligió en Ajustes; y las inteligencias que salieron al menos 2 veces en el test o que eligió en Ajustes (máximo 2). Estos bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñaselo a un compañero, reto, reflexión).
 - El contenido de cada bloque está escrito a mano para los 50 temas en `src/lib/data/metodo/{materia}.ts` (tipo `TopicMethod`: definiciones, conceptos clave, preguntas del diálogo, ¿por qué funciona?, reto con respuesta, actividad con las manos y ejercicio para dibujar). Los conceptos clave deben aparecer tal cual en el resumen o los dos primeros párrafos de la teoría.
-- La parte personalizada va justo después de la lección animada. Cada bloque dice «Qué hacer» y «Para qué te sirve», y si nombra otra sección (laboratorio, teoría, ejercicios) tiene un botón que baja hasta ella (`goToSection`).
+- La parte personalizada va después del ejemplo práctico. Cada bloque dice «Qué hacer» y «Para qué te sirve», y si nombra otra sección (laboratorio, teoría, ejercicios) tiene un botón que baja hasta ella (`goToSection`).
 - Si se cambia el estilo en Ajustes, las clases cambian. Mantener presionado un estilo o una fortaleza abre «Así serían tus clases».
 
 **Mapa de ideas** (`MindMap.tsx`): mapa mixto (tronco con conceptos y sus explicaciones + arcos que unen conceptos relacionados) que se descubre tocando.
 
-**Formulario** (`src/lib/data/formulario/{materia}.ts`, componente `Formulario.tsx`): sección al final de cada tema con fórmulas, constantes, unidades y consejos (en inglés: estructuras y palabras clave; en programación: sintaxis).
+**Orden fijo de cada tema** (igual para todos): lección animada → fórmulas, constantes y unidades → teoría → laboratorio (siempre, sea cual sea la inteligencia) → ejemplo práctico → clase personalizada → visual → videos → ejercicios → ejercicios propuestos.
+
+**Diálogo con voces** (`src/lib/data/dialogos/{materia}.ts`): conversación alumno–profe escrita a mano por tema, de 22 a 30 líneas, para entenderse solo escuchando (sin símbolos, todo dicho en palabras); la parte técnica va al final, anunciada por el profe.
+
+**Formulario** (`src/lib/data/formulario/{materia}.ts`, componente `Formulario.tsx`): sección entre la lección animada y la teoría con fórmulas, constantes, unidades y consejos (en inglés: estructuras y palabras clave; en programación: sintaxis).
 
 **Ejercicios:** cada ejercicio de tema tiene `steps` (resolución paso a paso) que se ve al resolverlo o al pedirla después de intentarlo.
 
@@ -110,6 +114,8 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 - Mascota: **Remi**, castor con casco amarillo (dibujos del usuario en `public/remi/*.svg`, recortados de su paquete de animación). Vive en la escena junto al árbol (`src/components/scene/Remi.tsx`, montado en `SceneBackdrop` entre las nubes y la copa):
   - etapa 0: sentado jugando con una mariposa (espejado hacia el lago; falta un dibujo de tres cuartos de espaldas);
   - etapa 1: riega el arbolito (falta la versión con abono);
+  - se mece (`.remi-idle`) o se inclina al regar (`.remi-pour`); a los dibujos se les quitó la regla de «reducir movimiento» del sistema para que siempre se muevan (la app usa su propio interruptor);
+  - en el celular la cita del día va debajo del paisaje para que se vean el árbol y Remi;
   - etapa 2: se columpia de la rama (`.remi-swing` en globals.css). El columpio pintado se borró de los fondos `*-2.webp` y `*-2-copa.webp`.
 
 - Animación de entrada del **Taller de circuitos**: se propusieron ideas y falta elegir una:

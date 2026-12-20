@@ -1,5 +1,6 @@
 "use client";
 
+import { getDialogue } from "@/lib/data/dialogos";
 import clsx from "clsx";
 import { ArrowDown, Check, Copy, Eye, EyeOff, GraduationCap, Lightbulb, Sparkles, Mic, Pause, Play, Share2, Square, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -186,6 +187,9 @@ function Rhythm({ topic }: { topic: Topic }) {
 type Line = { who: "alumno" | "profe"; text: string };
 
 function dialogueFor(topic: Topic): Line[] {
+  // conversación escrita a mano para escucharse (larga, con ejemplos y la parte técnica al final)
+  const written = getDialogue(topic.id);
+  if (written) return written;
   const kw = keywords(topic, 4);
   const lines: Line[] = [{ who: "alumno", text: `¡Profe! Hoy toca ${topic.title}. ¿De qué se trata?` }, { who: "profe", text: topic.summary }];
   const qs = getTopicMethod(topic.id)?.questions;
@@ -215,7 +219,14 @@ function Dialogue({ topic }: { topic: Topic }) {
   const [at, setAt] = useState(-1);
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
   const genRef = useRef(0); // al pausar o volver a empezar, las líneas viejas de la cola se ignoran
+  const boxRef = useRef<HTMLDivElement>(null);
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  // la conversación es larga: el chat se desplaza solo hasta la línea que está sonando (sin mover la página)
+  useEffect(() => {
+    const box = boxRef.current;
+    const el = box?.children[at] as HTMLElement | undefined;
+    if (box && el) box.scrollTo({ top: el.offsetTop - box.offsetTop - box.clientHeight / 3, behavior: "smooth" });
+  }, [at]);
   /** Pone en cola todas las líneas desde `from`: no hay espera entre una voz y la otra. */
   const playFrom = (from: number) => {
     const synth = window.speechSynthesis;
@@ -255,10 +266,10 @@ function Dialogue({ topic }: { topic: Topic }) {
     <Block
       title={<>La lección en <em>diálogo</em></>}
       note="Auditivo · cada personaje con su voz"
-      how="Toca «Escuchar el diálogo». Un alumno hace las preguntas que tú podrías hacer y el profe responde. La línea que suena se marca en el chat."
+      how="Toca «Escuchar el diálogo» y escúchalo como un podcast, aunque no mires la pantalla: primero se explica con ejemplos de la vida diaria y al final se dice en lenguaje técnico. La línea que suena se marca en el chat."
       why="Escuchar el tema como conversación hace más fácil seguirlo y recordarlo que leerlo de corrido."
     >
-      <div className="space-y-2">
+      <div ref={boxRef} className="relative max-h-[26rem] space-y-2 overflow-y-auto pr-1">
         {lines.map((l, i) => (
           <div key={i} className={clsx("flex items-end gap-2", l.who === "profe" && "flex-row-reverse")}>
             {l.who === "alumno" ? <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-deep"><GraduationCap size={17} /></span> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky/25 font-serif text-sm text-sky-deep">Profe</span>}
