@@ -25,7 +25,7 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 ## Identidad visual: «Cumbre · Mirador»
 
-- Escena ilustrada: montañas, lago, río, un árbol con columpio y faroles.
+- Escena ilustrada: montañas, lago, río, un árbol con faroles y Remi.
 - Cuatro versiones que elige la persona (`scene` en el store): `amanecer`, `mediodia`, `atardecer`, `noche`. Además hay lluvia opcional (`rain`).
 - La paleta de toda la app sigue la escena: `html[data-scene=…]` en `src/app/globals.css`. La noche activa la clase `dark`.
 - El árbol crece con los pomodoros: etapa 0 (<1), etapa 1 (<40), etapa 2 (40 o más).
@@ -107,7 +107,10 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 ## Pendiente o ideas acordadas
 
 - Tipografía elegida: Fraunces suave + Nunito (ya aplicada).
-- Mascota: por ahora NO va en la app (lo pidió el usuario). Hay una mascota oficial (castor con casco amarillo, estilo chibi suave) con bocetos de animación aparte; se agrega a la app solo cuando el usuario lo diga.
+- Mascota: **Remi**, castor con casco amarillo (dibujos del usuario en `public/remi/*.svg`, recortados de su paquete de animación). Vive en la escena junto al árbol (`src/components/scene/Remi.tsx`, montado en `SceneBackdrop` entre las nubes y la copa):
+  - etapa 0: sentado jugando con una mariposa (espejado hacia el lago; falta un dibujo de tres cuartos de espaldas);
+  - etapa 1: riega el arbolito (falta la versión con abono);
+  - etapa 2: se columpia de la rama (`.remi-swing` en globals.css). El columpio pintado se borró de los fondos `*-2.webp` y `*-2-copa.webp`.
 
 - Animación de entrada del **Taller de circuitos**: se propusieron ideas y falta elegir una:
   - interruptor que enciende el taller;

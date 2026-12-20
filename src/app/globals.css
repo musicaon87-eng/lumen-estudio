@@ -350,3 +350,10 @@ html.dark .notebook-paper {
   20% { box-shadow: 0 0 0 6px rgb(var(--accent) / 0.35); }
   100% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0); }
 }
+
+/* Remi en el columpio: vaivén desde la rama, al mismo ritmo que sus piernas (2,8 s) */
+.remi-swing { animation: remi-swing 2.8s ease-in-out infinite alternate; }
+.remi-swing-shadow { animation: remi-swing-shadow 2.8s ease-in-out infinite alternate; }
+@keyframes remi-swing { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes remi-swing-shadow { from { transform: translateX(26px) scaleX(0.85); } 50% { transform: translateX(0) scaleX(1.05); } to { transform: translateX(-26px) scaleX(0.85); } }
+html.no-anim .remi-swing, html.no-anim .remi-swing-shadow { animation: none; }

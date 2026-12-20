@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { Remi } from "./Remi";
 import { CROWN_PIVOT, LANTERNS, SCENE_H, SCENE_W, SCENES, inRiver, riverPoints, sceneLayer, sceneSrc, seeded, type TreeStage } from "@/lib/scene";
 import type { SceneName } from "@/lib/types";
 
@@ -243,6 +244,8 @@ export function SceneBackdrop({ scene, stage, rain, className, gust }: { scene: 
           <g className="sc-clouds">{img("nubes", L.nubes)}</g>
         </g>
       )}
+      {/* Remi, el castor, junto al árbol (detrás de la copa y del pasto del frente) */}
+      <Remi scene={scene} stage={stage} />
       {/* copa del árbol meciéndose */}
       {L.copa && pivot && (
         <g className={gust ? "sc-gust-crown" : undefined} style={{ transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
