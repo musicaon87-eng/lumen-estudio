@@ -456,4 +456,14 @@ html.dark .tone-badge { color: rgb(var(--ink)); }
 @keyframes rw-leaf { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; } 8% { opacity: 0.9; } 50% { transform: translate(-26px, 110px) rotate(140deg); } 92% { opacity: 0.85; } 100% { transform: translate(14px, 210px) rotate(300deg); opacity: 0; } }
 .rw-twinkle { animation: rw-twinkle 2.6s ease-in-out infinite alternate; }
 @keyframes rw-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
-html.no-anim .rw-breathe, html.no-anim .rw-flower, html.no-anim .rw-bfly-path, html.no-anim .rw-bfly-flap, html.no-anim .rw-leaf, html.no-anim .rw-twinkle { animation: none; }
+/* la mariposa da vueltas alrededor de Remi dormido */
+.rw-bfly-orbit { animation: rw-bfly-orbit 9s ease-in-out infinite; }
+@keyframes rw-bfly-orbit {
+  0% { transform: translate(-70px, -10px); } 12% { transform: translate(-30px, -60px); } 25% { transform: translate(30px, -80px); }
+  37% { transform: translate(90px, -40px); } 50% { transform: translate(70px, 20px); } 62% { transform: translate(10px, -10px); }
+  75% { transform: translate(-50px, -50px); } 87% { transform: translate(-100px, -20px); } 100% { transform: translate(-70px, -10px); }
+}
+/* zetas de sueño que suben y se desvanecen */
+.rw-zz { animation: rw-zz 3.9s ease-out infinite; opacity: 0; }
+@keyframes rw-zz { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translate(22px, -46px); opacity: 0; } }
+html.no-anim .rw-bfly-orbit, html.no-anim .rw-zz, html.no-anim .rw-breathe, html.no-anim .rw-flower, html.no-anim .rw-bfly-path, html.no-anim .rw-bfly-flap, html.no-anim .rw-leaf, html.no-anim .rw-twinkle { animation: none; }

@@ -23,9 +23,12 @@ export default function Welcome() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-6 pb-10 pt-8 md:max-w-2xl md:pt-16">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-        <RemiWelcome className="-mx-2 mb-6 w-[calc(100%+1rem)] drop-shadow-sm" />
+        {/* portada de lado a lado: el título «Lumen» va dentro de la imagen */}
+        <h1 className="sr-only">Lumen</h1>
+        <div className="relative left-1/2 -mt-8 mb-6 w-screen -translate-x-1/2 md:-mt-16" style={{ maskImage: "linear-gradient(to bottom, #000 90%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, #000 90%, transparent)" }}>
+          <RemiWelcome className="block h-auto w-full" />
+        </div>
         <p className="text-sm text-accent-deep">Para estudiantes de ingeniería</p>
-        <h1 className="mt-2 font-serif text-6xl leading-[1.05] md:text-7xl">Lumen</h1>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-parchment-dim">
           Un rincón tranquilo para estudiar, con Remi a la sombra del árbol. Cálculo, física, circuitos y dibujo técnico explicados con calma, a tu ritmo.
         </p>

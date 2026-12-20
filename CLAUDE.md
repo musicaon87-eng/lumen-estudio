@@ -38,7 +38,7 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 
 ## Dónde está cada cosa
 
-**Portada** (`src/app/(onboarding)/page.tsx`, componente `src/components/scene/RemiWelcome.tsx`): el árbol del mirador (las mismas imágenes `arbol-{escena}` de Exámenes) con su sombra y Remi acostado (`public/remi/remi-acostado.svg`, armado girando el castor del paquete) mientras una mariposa revolotea y se le posa en la nariz. Sigue la escena elegida.
+**Portada** (`src/app/(onboarding)/page.tsx`, componente `src/components/scene/RemiWelcome.tsx`): franja de lado a lado (viewBox 1000×400) con el paisaje de la app (etapa 0) de fondo, «Lumen» grande a la derecha detrás del árbol, el árbol de Exámenes visto de cerca (tronco a la derecha y las hojas de abajo de la copa) y Remi dormido al pie (`public/remi/remi-acostado.svg`, ojos cerrados) con zetas y una mariposa que da vueltas. Sigue la escena elegida. El columpio pintado se borró también de `arbol-*-tronco/copa.webp`.
 
 **Inicio** (`src/app/(app)/inicio/page.tsx`)
 - `SceneHero`: la escena con la cita del día.
