@@ -23,3 +23,5 @@ Imágenes de dominio público de Wikimedia Commons, convertidas a blanco y negro
 - `rousseau.jpg` — https://commons.wikimedia.org/wiki/File:Jean-Jacques_Rousseau_(painted_portrait).jpg (dominio público)
 - `tesla.jpg` — https://commons.wikimedia.org/wiki/File:Tesla_circa_1890.jpeg (dominio público)
 - `vangogh.jpg` — https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg (dominio público)
+- `bello.jpg` — https://commons.wikimedia.org/wiki/File:Andres_Bello.jpg (Raymond Monvoisin, entre 1843 y 1858; dominio público)
+- `bolivar.jpg` — https://commons.wikimedia.org/wiki/File:Sim%C3%B3n_Bol%C3%ADvar,_1825.jpg (José Gil de Castro, 1825; dominio público)

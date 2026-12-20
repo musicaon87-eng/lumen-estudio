@@ -31,12 +31,18 @@ const P: Record<string, Base> = {
   nietzsche: { author: "Friedrich Nietzsche", role: "Filósofo · 1844–1900", portrait: "nietzsche" },
   rousseau: { author: "Jean-Jacques Rousseau", role: "Filósofo · 1712–1778", portrait: "rousseau" },
   monet: { author: "Claude Monet", role: "Pintor · 1840–1926", portrait: "monet" },
+  // Venezuela
+  rodriguez: { author: "Simón Rodríguez", role: "Maestro y pensador venezolano · 1769–1854", portrait: "rodriguez" },
+  bello: { author: "Andrés Bello", role: "Humanista y educador venezolano · 1781–1865", portrait: "bello" },
+  bolivar: { author: "Simón Bolívar", role: "Libertador venezolano · 1783–1830", portrait: "bolivar" },
+  gallegos: { author: "Rómulo Gallegos", role: "Novelista y maestro venezolano · 1884–1969", portrait: "gallegos" },
+  uslar: { author: "Arturo Uslar Pietri", role: "Escritor venezolano · 1906–2001", portrait: "uslar" },
 };
 
 const q = (key: keyof typeof P, text: string, source: string): Quote => ({ ...P[key], text, source });
 
 /**
- * 43 citas de 20 personas. Solo citas documentadas (obra, carta o testimonio conocido),
+ * 49 citas de 25 personas (5 de ellas venezolanas). Solo citas documentadas (obra, carta o testimonio conocido),
  * traducidas al español; se evitan las frases populares de origen dudoso.
  */
 export const QUOTES: Quote[] = [
@@ -84,6 +90,12 @@ export const QUOTES: Quote[] = [
   q("tesla", "Cuando tengo una idea, empiezo enseguida a construirla en mi imaginación.", "Mis inventos, 1919"),
   q("epicteto", "Ninguna gran cosa se produce de repente, como tampoco un racimo de uvas o un higo.", "Disertaciones, I.15 (recogidas por Arriano)"),
   q("nietzsche", "Lo que no me mata me hace más fuerte.", "El ocaso de los ídolos, 1888"),
+  q("rodriguez", "O inventamos o erramos.", "Sociedades americanas en 1828 (edición de 1842)"),
+  q("rodriguez", "Enseñen, y tendrán quien sepa.", "Sociedades americanas en 1828 (edición de 1842)"),
+  q("bello", "Todas las verdades se tocan.", "Discurso de instalación de la Universidad de Chile, 1843"),
+  q("bolivar", "Moral y luces son los polos de una república; moral y luces son nuestras primeras necesidades.", "Discurso de Angostura, 1819"),
+  q("gallegos", "¡Llanura venezolana! Propicia para el esfuerzo, como lo fue para la hazaña.", "Doña Bárbara, 1929"),
+  q("uslar", "Urge crear sólidamente en Venezuela una economía reproductiva y progresiva.", "Editorial «Sembrar el petróleo», diario Ahora, 1936"),
 ];
 
 export function quoteOfTheDay(date = new Date()): Quote {
