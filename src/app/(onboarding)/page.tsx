@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Brain, Eye, NotebookPen, PenTool, Zap } from "lucide-react";
-import { DeskIllustration } from "@/components/DeskIllustration";
+import { RemiWelcome } from "@/components/scene/RemiWelcome";
 import { LinkButton } from "@/components/ui";
 import { useHydrated } from "@/components/useHydrated";
 import { useApp } from "@/lib/store";
@@ -23,11 +23,11 @@ export default function Welcome() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-6 pb-10 pt-8 md:max-w-2xl md:pt-16">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-        <DeskIllustration className="-mx-2 mb-6 w-[calc(100%+1rem)]" />
+        <RemiWelcome className="-mx-2 mb-6 w-[calc(100%+1rem)] drop-shadow-sm" />
         <p className="text-sm text-accent-deep">Para estudiantes de ingeniería</p>
         <h1 className="mt-2 font-serif text-6xl leading-[1.05] md:text-7xl">Lumen</h1>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-parchment-dim">
-          Tu escritorio de estudio, con luz cálida. Cálculo, física, circuitos y dibujo técnico explicados con calma, a tu ritmo.
+          Un rincón tranquilo para estudiar, con Remi a la sombra del árbol. Cálculo, física, circuitos y dibujo técnico explicados con calma, a tu ritmo.
         </p>
       </motion.div>
 
