@@ -139,6 +139,19 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
   - onda de osciloscopio;
   - rayo controlado.
 
+## Continuar el proyecto en otra cuenta
+
+1. Entrar a claude.ai/code con la otra cuenta y conectar GitHub (la cuenta de GitHub debe tener acceso a `musicaon87-eng/lumen-estudio`; si es otra persona, agregarla como colaboradora en GitHub → Settings → Collaborators).
+2. Crear una sesión nueva eligiendo este repositorio. Esta guía (CLAUDE.md) se carga sola y explica todo el proyecto.
+3. Escribir qué se quiere cambiar, en español.
+4. Los dibujos de Remi (`public/remi/*.svg`) son del usuario. Si no están en el repositorio, hay que subirlos desde los zips originales («castor-lumen-animacion»): sin ellos Remi no aparece.
+
+## Publicación pública (GitHub Pages)
+
+- `.github/workflows/pages.yml` construye la exportación estática con la ruta base `/lumen-estudio` y la publica en GitHub Pages en cada push a `main`.
+- Activarlo una sola vez: GitHub → Settings → Pages → Source: «GitHub Actions». Dirección: https://musicaon87-eng.github.io/lumen-estudio/
+- Ficha de la postulación al MINCYT (editable): `docs/Postulacion-Lumen-MINCYT.docx`.
+
 ## Versión web (vista previa)
 
 - Exportación estática:

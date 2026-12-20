@@ -1,0 +1,49 @@
+# Publica Lumen en GitHub Pages cada vez que se sube un cambio a main.
+# Para activarlo una sola vez: GitHub → Settings → Pages → Source: «GitHub Actions».
+# La app queda en https://<usuario>.github.io/lumen-estudio/
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Exportar sitio estático
+        run: npx next build
+        env:
+          NEXT_EXPORT: "1"
+          LUMEN_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_DIST_DIR: site
+      - name: Limpiar archivos que no se publican
+        run: rm -rf site/cache site/server site/types site/diagnostics && touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
