@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard, FlaskConical, PenTool, Cpu } from "lucide-react";
+import { ArrowLeft, BookOpen, Sigma, Check, ChevronLeft, ChevronRight, Dumbbell, Flame, Microscope, PlayCircle, Sparkles, Zap, Briefcase, Clapperboard, FlaskConical, PenTool, Cpu } from "lucide-react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState, type ReactNode, useEffect } from "react";
@@ -25,6 +25,8 @@ import { Button, Chip, Difficulty, ProgressBar } from "@/components/ui";
 import { TopicVisual } from "@/components/visuals";
 import { MethodBlocks } from "@/components/topic/StudyExtras";
 import { TopicSupport } from "@/components/visuals/Apoyos";
+import { Formulario } from "@/components/topic/Formulario";
+import { getFormulario } from "@/lib/data/formulario";
 import { methodFor } from "@/lib/studyMethod";
 import { videosFor } from "@/lib/data/videos";
 import { getSubject } from "@/lib/data/subjects";
@@ -231,6 +233,11 @@ export default function TopicPage() {
               {({ leccion: "Lección", lab: "Laboratorio", teoria: "Teoría", ejemplo: "Ejemplo", visual: hasDraw ? "Dibujo" : "Visual", videos: "Videos", ejercicios: "Ejercicios" } as Record<SectionKey, string>)[k]}
             </a>
           ))}
+          {getFormulario(topic.id) && (
+            <a href="#formulario" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1 text-sm text-parchment-dim hover:text-parchment">
+              <Sigma size={13} /> Formulario
+            </a>
+          )}
           <Link href={`/materias/${subject.id}/flash`} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-lavender/25 px-3 py-1 text-sm text-lavender-deep">
             <Zap size={13} /> Flash
           </Link>
@@ -260,6 +267,11 @@ export default function TopicPage() {
             )}
           </div>
         ))}
+        {getFormulario(topic.id) && (
+          <Section id="formulario" icon={<Sigma size={20} />} title={topic.id.startsWith("ing-") ? "Estructuras y palabras clave" : topic.id.startsWith("pro-") ? "Sintaxis a mano" : "Formulario del tema"}>
+            <Formulario topicId={topic.id} />
+          </Section>
+        )}
         <MethodBlocks where="bottom" extras={method.extras} topic={topic} subject={subject} sections={order} />
       </div>
 

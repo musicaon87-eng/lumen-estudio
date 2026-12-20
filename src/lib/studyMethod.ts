@@ -91,15 +91,34 @@ export const STRENGTH_METHOD: Record<Intelligence, MethodInfo> = {
   },
 };
 
-/** Lo que se activa para esta persona: su estilo principal, el secundario (sus herramientas) y sus fortalezas. */
+/**
+ * Lo que se activa para esta persona. Es estricto: solo aparece lo que corresponde a cómo aprende.
+ * - Su estilo principal (V, A, R o K).
+ * - El segundo estilo solo si empató con el principal en el test.
+ * - Las inteligencias que salieron al menos dos veces en sus respuestas (o que eligió en Ajustes), máximo dos.
+ *   Así una sola respuesta suelta no le agrega, por ejemplo, actividades kinestésicas a quien no lo es.
+ */
+export function strongIntelligences(profile: LearningProfile): Intelligence[] {
+  const g = profile.gardner ?? ({} as Record<Intelligence, number>);
+  return profile.strengths.filter((s) => (g[s] ?? 0) >= 2).slice(0, 2);
+}
+
+export function secondaryStyle(profile: LearningProfile): VarkStyle | undefined {
+  const s = profile.secondary;
+  if (!s || s === profile.dominant) return undefined;
+  const v = profile.vark ?? ({} as Record<VarkStyle, number>);
+  return (v[s] ?? 0) >= (v[profile.dominant] ?? 0) ? s : undefined;
+}
+
 export function methodFor(profile: LearningProfile): { extras: Set<Extra>; reasons: string[] } {
   const extras = new Set<Extra>(STYLE_METHOD[profile.dominant].extras);
   const reasons = [`estilo ${STYLE_METHOD[profile.dominant].title.toLowerCase()}`];
-  if (profile.secondary) {
-    STYLE_METHOD[profile.secondary].extras.forEach((e) => extras.add(e));
-    reasons.push(`apoyo ${STYLE_METHOD[profile.secondary].title.toLowerCase()}`);
+  const second = secondaryStyle(profile);
+  if (second) {
+    STYLE_METHOD[second].extras.forEach((e) => extras.add(e));
+    reasons.push(`también ${STYLE_METHOD[second].title.toLowerCase()}`);
   }
-  for (const s of profile.strengths) {
+  for (const s of strongIntelligences(profile)) {
     STRENGTH_METHOD[s].extras.forEach((e) => extras.add(e));
     reasons.push(STRENGTH_METHOD[s].title.toLowerCase());
   }

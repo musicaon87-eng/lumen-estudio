@@ -1,5 +1,7 @@
 "use client";
 
+import { secondaryStyle, strongIntelligences } from "@/lib/studyMethod";
+
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { Camera, Check, Pencil, Settings, Sprout, Trash2 } from "lucide-react";
@@ -177,7 +179,7 @@ export default function Perfil() {
       <section className="card p-5">
         <SectionTitle
           eyebrow="Estilo de aprendizaje"
-          title={`${info.name}${profile.secondary ? ` + ${VARK_INFO[profile.secondary].name}` : ""}`}
+          title={`${info.name}${secondaryStyle(profile) ? ` + ${VARK_INFO[secondaryStyle(profile)!].name}` : ""}`}
           action={
             <Link href="/ajustes#estilo" className="text-sm text-accent-deep">
               Ajustar
@@ -187,7 +189,7 @@ export default function Perfil() {
         <div className="grid items-center gap-4 md:grid-cols-2">
           <VarkChart vark={profile.vark} size={220} />
           <div className="space-y-3">
-            {profile.strengths.map((g) => (
+            {strongIntelligences(profile).map((g) => (
               <div key={g}>
                 <p className="text-sm font-semibold">{GARDNER_INFO[g].name}</p>
                 <ProgressBar value={Math.max(0.2, profile.gardner[g] / Math.max(1, ...Object.values(profile.gardner)))} className="mt-1" />

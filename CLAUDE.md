@@ -81,10 +81,14 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 **Lecciones con voz** (`src/lib/speech.ts`, `src/components/lesson/LessonPlayer.tsx`): «Pausar» pausa la voz en el punto donde va (`speechSynthesis.pause`) y «Reproducir» la retoma.
 
 **Método de estudio adaptado** (`src/lib/studyMethod.ts`, `src/components/topic/StudyExtras.tsx`)
-- El estilo principal (V, A, R, K), el secundario y las fortalezas del test deciden qué bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñaselo a un compañero, reto, reflexión).
+- Solo aparece lo que corresponde a cómo aprende la persona (`methodFor`, estricto): su estilo principal; el secundario solo si empató en el test o si lo eligió en Ajustes; y las inteligencias que salieron al menos 2 veces en el test o que eligió en Ajustes (máximo 2). Estos bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñaselo a un compañero, reto, reflexión).
 - El contenido de cada bloque está escrito a mano para los 50 temas en `src/lib/data/metodo/{materia}.ts` (tipo `TopicMethod`: definiciones, conceptos clave, preguntas del diálogo, ¿por qué funciona?, reto con respuesta, actividad con las manos y ejercicio para dibujar). Los conceptos clave deben aparecer tal cual en el resumen o los dos primeros párrafos de la teoría.
 - La parte personalizada va justo después de la lección animada. Cada bloque dice «Qué hacer» y «Para qué te sirve», y si nombra otra sección (laboratorio, teoría, ejercicios) tiene un botón que baja hasta ella (`goToSection`).
 - Si se cambia el estilo en Ajustes, las clases cambian. Mantener presionado un estilo o una fortaleza abre «Así serían tus clases».
+
+**Mapa de ideas** (`MindMap.tsx`): mapa mixto (tronco con conceptos y sus explicaciones + arcos que unen conceptos relacionados) que se descubre tocando.
+
+**Formulario** (`src/lib/data/formulario/{materia}.ts`, componente `Formulario.tsx`): sección al final de cada tema con fórmulas, constantes, unidades y consejos (en inglés: estructuras y palabras clave; en programación: sintaxis).
 
 **Ejercicios:** cada ejercicio de tema tiene `steps` (resolución paso a paso) que se ve al resolverlo o al pedirla después de intentarlo.
 

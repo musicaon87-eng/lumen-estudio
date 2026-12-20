@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { ArrowDown, Check, Copy, Eye, EyeOff, GraduationCap, Lightbulb, Sparkles, Mic, Pause, Play, Share2, Square, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
+import { MindMap } from "./MindMap";
 import { todayKey } from "@/lib/dates";
 import { hasSpeech, spanishVoices } from "@/lib/speech";
 import { useApp } from "@/lib/store";
@@ -80,30 +81,18 @@ function Block({ title, children, note, how, why, go }: { title: ReactNode; chil
   );
 }
 
-const COLORS = ["#3E7D6B", "#3F6B93", "#A97C24", "#8A5A9E", "#C0532F", "#4E8A8E"];
 
-/** Visual: mapa de ideas, un color por idea. */
+/** Visual: mapa mixto (árbol + red) que se descubre tocando. */
 function ConceptMap({ topic, go }: { topic: Topic; go?: string }) {
-  const ideas = topic.theory.slice(0, 6).map((p) => {
-    const s = sentences(p)[0];
-    return s.length > 110 ? s.slice(0, 107) + "…" : s;
-  });
   return (
     <Block
       title={<>Mapa de <em>ideas</em></>}
-      note="Visual · un color por idea"
-      how="Lee primero el centro (el tema) y después cada idea de color. Para cada una, piensa cómo se une con el centro y con la idea de al lado."
-      why="Ver todas las ideas juntas, cada una con su color, te ayuda a recordar el tema como un dibujo y no como una lista."
+      note="Visual · mapa mixto que se descubre tocando"
+      how="Toca el tema del centro: salen sus conceptos, cada uno con su color. Toca cada concepto para ver su explicación. Antes de tocarlo, intenta adivinar qué va a decir."
+      why="Descubrir el mapa de a poco te obliga a recordar antes de ver. Y ver cómo se unen los conceptos (líneas punteadas) te ayuda a recordar el tema como un dibujo y no como una lista."
       go={go}
     >
-      <div className="relative grid gap-3 sm:grid-cols-2">
-        <div className="col-span-full mx-auto rounded-full bg-accent px-5 py-2 text-center font-serif text-lg text-on-accent">{topic.title}</div>
-        {ideas.map((t, i) => (
-          <div key={i} className="rounded-2xl border-l-0 p-3 text-sm leading-snug" style={{ background: `${COLORS[i % COLORS.length]}1f`, boxShadow: `inset 0 0 0 2px ${COLORS[i % COLORS.length]}55` }}>
-            <span className="mb-1 inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} /> {t}
-          </div>
-        ))}
-      </div>
+      <MindMap topic={topic} />
     </Block>
   );
 }

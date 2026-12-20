@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, Hand, ListChecks, Pause, Play, RotateCcw, Settings2, Sparkles, Volume2, VolumeX } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { sceneIntro, speakNatural, useSpanishVoice, voiceLabel } from "@/lib/speech";
 import type { LessonScene, SceneColor, SceneEl } from "@/lib/types";
 
@@ -137,6 +137,7 @@ function leftEdge(el: SceneEl): number {
 
 /** Aplica el movimiento (fx) de un elemento después de que aparece. */
 function Fx({ el, enter, children }: { el: SceneEl; enter: number; children: React.ReactNode }) {
+  const clipId = `gx${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const fx = el.fx;
   if (!fx) return <>{children}</>;
   const [cx, cy] = center(el);
@@ -146,10 +147,28 @@ function Fx({ el, enter, children }: { el: SceneEl; enter: number; children: Rea
   const delay = enter + 0.5 + (fx.delay ?? 0);
   let g = <>{children}</>;
   if (fx.growX) {
-    const lx = leftEdge(el);
+    // Se descubre de izquierda a derecha (como una cortina) en vez de estirarse: así el texto no se deforma.
+    const lx = leftEdge(el) - 2;
+    const w = 340 - lx;
     g = (
-      <motion.g initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay, duration: dur, ease, ...rep }} style={{ transformOrigin: `${lx}px ${cy}px` }}>
-        {g}
+      <motion.g
+        initial={fx.loop ? { opacity: 1 } : false}
+        animate={fx.loop ? { opacity: [1, 1, 0] } : undefined}
+        transition={fx.loop ? { delay, duration: dur + 0.6, times: [0, 0.82, 1], repeat: Infinity, repeatDelay: 0.25 } : undefined}
+      >
+        <defs>
+          <clipPath id={clipId}>
+            <motion.rect
+              x={lx}
+              y={-400}
+              height={1200}
+              initial={{ width: 0 }}
+              animate={{ width: fx.loop ? [0, w, w] : w }}
+              transition={fx.loop ? { delay, duration: dur + 0.6, times: [0, 0.75, 1], ease: "easeOut", repeat: Infinity, repeatDelay: 0.25 } : { delay, duration: dur, ease }}
+            />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>{g}</g>
       </motion.g>
     );
   }
@@ -168,8 +187,19 @@ function Fx({ el, enter, children }: { el: SceneEl; enter: number; children: Rea
     );
   }
   if (fx.dx || fx.dy) {
-    g = (
-      <motion.g initial={{ x: 0, y: 0 }} animate={{ x: fx.dx ?? 0, y: fx.dy ?? 0 }} transition={{ delay, duration: dur, ease, ...rep }}>
+    const dx = fx.dx ?? 0;
+    const dy = fx.dy ?? 0;
+    g = fx.loop ? (
+      // En bucle: llega, se desvanece, vuelve escondido al inicio y reaparece (sin saltos bruscos).
+      <motion.g
+        initial={{ x: 0, y: 0, opacity: 1 }}
+        animate={{ x: [0, dx, dx, 0, 0], y: [0, dy, dy, 0, 0], opacity: [1, 1, 0, 0, 1] }}
+        transition={{ delay, duration: dur + 0.9, times: [0, dur / (dur + 0.9), (dur + 0.35) / (dur + 0.9), (dur + 0.45) / (dur + 0.9), 1], ease: fx.ease === "linear" ? "linear" : "easeInOut", repeat: Infinity, repeatDelay: 0.15 }}
+      >
+        {g}
+      </motion.g>
+    ) : (
+      <motion.g initial={{ x: 0, y: 0 }} animate={{ x: dx, y: dy }} transition={{ delay, duration: dur, ease }}>
         {g}
       </motion.g>
     );
@@ -225,6 +255,18 @@ function Tag({ el, color, delay, anim }: { el: SceneEl; color: string; delay: nu
 
 function El(props: { el: SceneEl; fresh: boolean; i: number; still?: boolean; hl: SceneColor | null }) {
   const anim = props.fresh && !props.still;
+  // Lo que gira lleva su nombre afuera del giro: así las letras no quedan de cabeza.
+  if (props.el.fx?.spin && props.el.tag) {
+    const delay = anim ? 0.2 + props.i * 0.13 : 0;
+    return (
+      <>
+        <Fx el={props.el} enter={delay}>
+          <ElShape {...props} el={{ ...props.el, tag: undefined }} />
+        </Fx>
+        <Tag el={props.el} color={COLOR[elColor(props.el)]} delay={delay} anim={anim} />
+      </>
+    );
+  }
   return (
     <Fx el={props.el} enter={anim ? 0.2 + props.i * 0.13 : 0}>
       <ElShape {...props} />

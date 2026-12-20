@@ -11,13 +11,15 @@ export const ingles: Subject = {
     {
       id: "ing-vocab",
       title: "Technical vocabulary",
-      summary: "Las 100 palabras que más aparecen en manuales de ingeniería.",
+      summary: "Las palabras que más aparecen en manuales técnicos: cómo aprenderlas por familias y cómo no caer en los falsos amigos.",
       difficulty: 1,
       minutes: 15,
+      keyFormula: "raíz + sufijo: measure (verbo) → measurement (sustantivo) → measurable (adjetivo)",
       theory: [
-        "Aprende familias de palabras: measure (medir), measurement (medición), measurable (medible).",
-        "Falsos amigos: «actually» = en realidad (no «actualmente»), «carpet» = alfombra, «assist» = ayudar.",
-        "Unidades en inglés: «inch» (pulgada), «foot» (pie), «pound» (libra), «gauge» (calibre).",
+        "Aprende familias de palabras, no palabras sueltas. Una misma raíz te da el verbo, el sustantivo y el adjetivo: measure (medir), measurement (medición) y measurable (medible). Así, con una palabra aprendes tres, y cuando aparece otra de la familia en un manual la reconoces sin diccionario.",
+        "Cuidado con los falsos amigos: se parecen al español, pero significan otra cosa. «Actually» = en realidad (actualmente se dice currently); «assist» = ayudar (asistir a clase es attend); «carpet» = alfombra (carpeta es folder); «sensible» = sensato (sensible se dice sensitive). Ejemplo: «Actually, this sensor is very sensitive» (En realidad, este sensor es muy sensible).",
+        "El final de la palabra te dice qué tipo de palabra es. -ment y -tion forman sustantivos (adjustment = ajuste, connection = conexión); -able e -ible, adjetivos (adjustable = ajustable); -er y -or, la máquina o la persona que hace algo (tester = probador, operator = operador); y -en convierte un adjetivo en verbo (tight = apretado → tighten = apretar). Ejemplo: «The adjustment is easy because the screw is adjustable» (El ajuste es fácil porque el tornillo es ajustable).",
+        "Los manuales de Estados Unidos usan unidades imperiales. Verás inch (pulgada, 2,54 cm), foot (pie, 30,48 cm), pound (libra, unos 0,45 kg) y gauge (calibre, el grosor de un cable o una lámina). Ejemplo: «Use a 12-gauge wire» (Usa un cable calibre 12). Error típico: traducir palabra por palabra; mejor ubica las palabras clave (verbo y objeto) y deduce el resto por el contexto.",
       ],
       videos: [{ title: "Vocabulario técnico para ingenieros", channel: "Inglés para Ingenieros", duration: "10:30", query: "vocabulario ingles tecnico ingenieria" }],
       exercises: [
@@ -42,12 +44,15 @@ export const ingles: Subject = {
     {
       id: "ing-present",
       title: "Present simple for processes",
-      summary: "Describir cómo funciona un sistema.",
+      summary: "Present simple: el tiempo para describir procesos y cómo funciona un sistema, paso a paso.",
       difficulty: 1,
       minutes: 15,
+      keyFormula: "it + verbo-s · it does not + verbo · Does it + verbo?",
       theory: [
-        "Los procesos y verdades generales usan present simple: «The pump moves water».",
-        "Tercera persona singular agrega -s: «The motor converts energy».",
+        "Se usa para procesos, rutinas y verdades generales. Cuando explicas cómo funciona un sistema describes algo que pasa cada vez que se enciende, no una sola vez. Palabras pista: always, usually, every day, first, then, finally. Ejemplo: «The pump moves water to the tank» (La bomba mueve agua al tanque).",
+        "Con he, she o it (tercera persona singular) el verbo lleva -s. Una máquina, un sensor o un circuito son «it»: «The motor converts electrical energy into motion» (El motor convierte energía eléctrica en movimiento). Con I, you, we y they va sin -s: «The motors convert energy». Si el verbo termina en -s, -sh, -ch, -x u -o se agrega -es (push → pushes, reach → reaches), y consonante + y cambia a -ies (carry → carries).",
+        "La negativa y la pregunta se arman con do o does, y el verbo vuelve a su forma base. Negativa: «The fan does not stop» (El ventilador no se detiene): la -s se pasa a does. Pregunta: «Does the valve close automatically?» (¿La válvula se cierra sola?). En plural: «The sensors do not need calibration» (Los sensores no necesitan calibración).",
+        "Para describir un proceso, ordena los pasos con first, then, next y finally. Ejemplo: «First, the sensor reads the temperature; then, the controller compares it with the set point; finally, the heater turns on» (Primero el sensor lee la temperatura, luego el controlador la compara con el valor deseado y al final se enciende el calefactor). Error típico: olvidar la -s («The sensor measure» ✗ → «The sensor measures» ✓) o ponerla dos veces («does not measures» ✗ → «does not measure» ✓).",
       ],
       videos: [{ title: "Present simple técnico", channel: "Inglés para Ingenieros", duration: "7:45", query: "present simple ingles tecnico procesos" }],
       exercises: [
@@ -72,13 +77,16 @@ export const ingles: Subject = {
     {
       id: "ing-pasiva",
       title: "Passive voice",
-      summary: "La voz pasiva domina los textos técnicos.",
+      summary: "La voz pasiva pone primero lo que recibe la acción: es la forma más usada en informes, normas y papers.",
       difficulty: 2,
       hard: true,
       minutes: 25,
+      keyFormula: "Sujeto + be (is/are · was/were · will be) + participio (+ by …)",
       theory: [
-        "Estructura: sujeto + be + participio. «The samples were heated to 200 °C».",
-        "Se usa cuando importa el proceso, no quién lo hace — por eso es tan común en informes y papers.",
+        "Se usa cuando importa el proceso o el resultado, no quién lo hizo. En informes de laboratorio, normas y papers casi nunca se escribe «we heated the samples», sino «the samples were heated». Pista: si quien hace la acción es obvio, desconocido o no importa, usa la pasiva.",
+        "Estructura: sujeto + be + participio (+ by + quién, solo si importa). Paso a paso: toma el objeto de la frase activa y ponlo como sujeto; conjuga be en el mismo tiempo del verbo original (is o are en presente, was o were en pasado, will be en futuro); y agrega el participio (tested, built, made). Negativa: be + not («The data was not saved»). Pregunta: be va primero («Was the sample heated?»).",
+        "Ejemplos de ingeniería en tres tiempos. «The samples were heated to 200 °C» (Las muestras se calentaron a 200 °C). «The data is stored in the cloud» (Los datos se guardan en la nube). «The bridge will be inspected next week» (El puente será inspeccionado la próxima semana). Fíjate en que el «se» impersonal del español («se calentaron», «se guardan») casi siempre se traduce con pasiva.",
+        "Error típico: olvidar be o usar el verbo base en vez del participio. «The circuit tested» ✗ (diría que el circuito probó algo) → «The circuit was tested» ✓; «The bridge is test» ✗ → «The bridge is tested» ✓. Con verbos irregulares usa la tercera columna: build → built, make → made, write → written.",
       ],
       deep: {
         origin: "Se forma moviendo el objeto de la oración activa al lugar del sujeto y usando «be» para conservar el tiempo verbal.",
@@ -109,12 +117,15 @@ export const ingles: Subject = {
     {
       id: "ing-manuales",
       title: "Reading technical manuals",
-      summary: "Estrategias para leer datasheets y manuales rápidamente.",
+      summary: "Cómo leer manuales y datasheets en inglés sin leerlo todo: ubicar la sección correcta y entender sus palabras clave.",
       difficulty: 2,
       minutes: 20,
+      keyFormula: "Skimming (títulos, tablas) → sección correcta → scanning (el dato)",
       theory: [
-        "Skimming: lee títulos, tablas y negritas primero para ubicar la sección.",
-        "En datasheets busca: «Absolute Maximum Ratings», «Electrical Characteristics», «Pin Configuration».",
+        "Skimming: mira primero títulos, tablas y negritas. No leas palabra por palabra: en medio minuto recorre el índice (Contents), los títulos de cada sección y las tablas para saber dónde está lo que buscas. Después haz scanning: busca solo el dato concreto, como un número o la palabra «voltage».",
+        "Los datasheets casi siempre tienen las mismas secciones. «Absolute Maximum Ratings» (límites absolutos: si los superas, el componente se daña), «Recommended Operating Conditions» (el rango de uso normal), «Electrical Characteristics» (valores mínimos, típicos y máximos: Min, Typ, Max) y «Pin Configuration» o «Pinout» (qué hace cada pin).",
+        "Los manuales dan instrucciones en imperativo: verbo base, sin sujeto. «Connect the ground wire first» (Conecta primero el cable de tierra); «Do not exceed 5 V» (No superes 5 V). Palabras de aviso: «Warning» (peligro para las personas), «Caution» (riesgo de dañar el equipo) y «Note» (información útil).",
+        "Error típico: tomar el máximo absoluto como valor de trabajo. Si «Absolute Maximum Ratings» dice 6 V y «Recommended Operating Conditions» dice de 2,7 V a 5,5 V, el componente se usa entre 2,7 y 5,5 V; a 6 V ya está al borde del daño. Otras abreviaturas: typ = típico, max = máximo, Ta = 25 °C = temperatura ambiente de la prueba.",
       ],
       videos: [{ title: "Cómo leer un datasheet", channel: "Inglés para Ingenieros", duration: "13:20", query: "como leer un datasheet" }],
       exercises: [
@@ -138,13 +149,15 @@ export const ingles: Subject = {
     {
       id: "ing-comparatives",
       title: "Comparatives in specifications",
-      summary: "Comparar equipos en inglés: bigger than, the most efficient, as … as.",
+      summary: "Comparar equipos en inglés: bigger than, more efficient than, the most reliable y as … as.",
       difficulty: 2,
       minutes: 20,
+      keyFormula: "corto + -er + than · more + largo + than · the + -est / the most + largo · as + adj + as",
       theory: [
-        "Adjetivos cortos: + er … than (faster than, lighter than). Superlativo: the + est (the fastest).",
-        "Adjetivos largos: more … than (more efficient than) y the most … (the most efficient).",
-        "Igualdad: as … as (as powerful as). Irregulares: good → better → the best; bad → worse → the worst.",
+        "El comparativo compara dos cosas y siempre va con than (que). Adjetivos cortos, de una sílaba: adjetivo + -er + than: «Motor A is lighter than Motor B» (El motor A es más liviano que el motor B). Adjetivos largos, de dos sílabas o más: more + adjetivo + than: «LED lamps are more efficient than halogen lamps» (Las lámparas LED son más eficientes que las halógenas). Los de dos sílabas terminados en -y usan -ier: easy → easier, heavy → heavier.",
+        "El superlativo elige el extremo de un grupo de tres o más y siempre lleva the. Cortos: the + adjetivo + -est: «the fastest processor» (el procesador más rápido). Largos: the most + adjetivo: «the most efficient design» (el diseño más eficiente). Suele ir con «of the three», «in the catalog» u «on the market».",
+        "Igualdad, ortografía e irregulares. as + adjetivo + as = tan … como: «This pump is as powerful as the old one» (Esta bomba es tan potente como la antigua); en negativa, «not as heavy as» (no tan pesado como). Ortografía: big → bigger (se dobla la consonante), safe → safer (solo -r). Irregulares: good → better → the best; bad → worse → the worst; far → farther → the farthest.",
+        "Error típico: usar las dos formas juntas o calcar el español. «more faster» ✗ → «faster» ✓; «more good» ✗ → «better» ✓; «bigger that» ✗ → «bigger than» ✓; «the most fast» ✗ → «the fastest» ✓. Truco: cuenta las sílabas antes de elegir entre -er y more.",
       ],
       videos: [{ title: "Comparativos y superlativos", channel: "Inglés para Ingenieros", duration: "9:50", query: "comparativos superlativos ingles explicacion" }],
       exercises: [

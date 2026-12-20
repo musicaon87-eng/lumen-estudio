@@ -11,7 +11,7 @@ import { playChime } from "@/components/Celebrate";
 import { AmbientPlayer } from "@/components/study/AmbientPlayer";
 import { Button, ProgressBar, Switch } from "@/components/ui";
 import { Sheet } from "@/components/Sheet";
-import { STRENGTH_METHOD, STYLE_METHOD } from "@/lib/studyMethod";
+import { secondaryStyle, strongIntelligences, STRENGTH_METHOD, STYLE_METHOD } from "@/lib/studyMethod";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
 import { useApp } from "@/lib/store";
 import { SCENES, SCENE_ORDER } from "@/lib/scene";
@@ -75,13 +75,15 @@ export default function Ajustes() {
   const setStyle = (dominant: VarkStyle, secondary?: VarkStyle) => {
     const vark: Record<VarkStyle, number> = { V: 1, A: 1, R: 1, K: 1 };
     vark[dominant] = 5;
-    if (secondary && secondary !== dominant) vark[secondary] = 3.5;
+    // elegido a mano en Ajustes: cuenta igual que el principal
+    if (secondary && secondary !== dominant) vark[secondary] = 5;
     s.setProfile({ ...profile, vark, dominant, secondary: secondary !== dominant ? secondary : undefined });
   };
   const toggleStrength = (g: Intelligence) => {
-    const has = profile.strengths.includes(g);
-    let strengths = has ? profile.strengths.filter((x) => x !== g) : [...profile.strengths, g];
-    if (strengths.length > 3) strengths = strengths.slice(-3);
+    const has = strongIntelligences(profile).includes(g);
+    const current = strongIntelligences(profile);
+    let strengths = has ? current.filter((x) => x !== g) : [...current, g];
+    if (strengths.length > 2) strengths = strengths.slice(-2);
     if (!strengths.length) return;
     const gardner = { ...profile.gardner };
     (Object.keys(gardner) as Intelligence[]).forEach((k) => (gardner[k] = strengths.includes(k) ? 6 - strengths.indexOf(k) : Math.min(gardner[k], 2)));
@@ -203,7 +205,7 @@ export default function Ajustes() {
           <p className="mb-2 font-medium">Estilo secundario</p>
           <div className="flex flex-wrap gap-2">
             {[undefined, ...(Object.keys(VARK_INFO) as VarkStyle[]).filter((k) => k !== profile.dominant)].map((k) => {
-              const on = profile.secondary === k;
+              const on = (secondaryStyle(profile) ?? undefined) === k;
               return (
                 <button
                   key={k ?? "none"}
@@ -217,11 +219,11 @@ export default function Ajustes() {
           </div>
         </div>
         <div>
-          <p className="mb-1 font-medium">Fortalezas (hasta 3)</p>
+          <p className="mb-1 font-medium">Fortalezas (hasta 2)</p>
           <p className="mb-2 text-sm text-parchment-dim">Basadas en las inteligencias múltiples de Gardner.</p>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(GARDNER_INFO) as Intelligence[]).map((g) => {
-              const on = profile.strengths.includes(g);
+              const on = strongIntelligences(profile).includes(g);
               return (
                 <button
                   key={g}
