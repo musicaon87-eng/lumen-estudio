@@ -2,10 +2,11 @@
 
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Brain, Check, Compass, Headphones, Lightbulb, PencilRuler, Puzzle, Rotate3d, Sigma, Wrench } from "lucide-react";
+import { ArrowLeft, BookOpen, Brain, Check, Compass, Headphones, Lightbulb, Music, PencilRuler, Puzzle, Rotate3d, Sigma, Wrench } from "lucide-react";
 
-const Q_ICONS = [Compass, Wrench, PencilRuler, Brain, BookOpen, Puzzle, Rotate3d, Sigma, Headphones, Lightbulb];
-const Q_TINTS = ["rgb(var(--accent))", "rgb(var(--sky))", "rgb(var(--terra))", "rgb(var(--lavender))", "rgb(var(--accent))", "rgb(var(--sky))", "rgb(var(--terra))", "rgb(var(--lavender))", "rgb(var(--accent))", "#D9B46B"];
+// un ícono por pregunta (si se agregan preguntas, se repiten en orden: nunca queda una sin ícono)
+const Q_ICONS = [Compass, Wrench, PencilRuler, Brain, BookOpen, Puzzle, Rotate3d, Sigma, Headphones, Lightbulb, Music];
+const Q_TINTS = ["rgb(var(--accent))", "rgb(var(--sky))", "rgb(var(--terra))", "rgb(var(--lavender))", "rgb(var(--accent))", "rgb(var(--sky))", "rgb(var(--terra))", "rgb(var(--lavender))", "rgb(var(--accent))", "#D9B46B", "rgb(var(--sky))"];
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VarkChart } from "@/components/profile/VarkChart";
@@ -136,10 +137,11 @@ export default function Cuestionario() {
       <AnimatePresence mode="wait">
         <motion.div key={idx} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.25 }}>
           {(() => {
-            const Icon = Q_ICONS[idx];
+            const Icon = Q_ICONS[idx % Q_ICONS.length];
+            const tint = Q_TINTS[idx % Q_TINTS.length];
             return (
-              <span className="mt-6 grid h-14 w-14 place-items-center rounded-2xl" style={{ background: `color-mix(in srgb, ${Q_TINTS[idx]} 18%, transparent)`, color: Q_TINTS[idx] === "#D9B46B" ? "#9A7426" : undefined }}>
-                <Icon size={26} strokeWidth={1.7} className={Q_TINTS[idx] === "#D9B46B" ? "" : "text-parchment/75"} />
+              <span className="mt-6 grid h-14 w-14 place-items-center rounded-2xl" style={{ background: `color-mix(in srgb, ${tint} 18%, transparent)`, color: tint === "#D9B46B" ? "#9A7426" : undefined }}>
+                <Icon size={26} strokeWidth={1.7} className={tint === "#D9B46B" ? "" : "text-parchment/75"} />
               </span>
             );
           })()}

@@ -9,9 +9,10 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export function BarkTexture({ id, tree, scene }: { id: string; tree: { s: number; x: number; y: number }; scene: string }) {
   const night = scene === "noche";
   // vetas orgánicas: trazos cortos que serpentean y se cortan, como corteza real (nada de líneas rectas largas)
+  // pseudoaleatorio con 2 decimales: igual en el servidor y en el navegador (evita avisos de hidratación)
   const rnd = (n: number) => {
     const x = Math.sin(n * 12.9898) * 43758.5453;
-    return x - Math.floor(x);
+    return Math.round((x - Math.floor(x)) * 100) / 100;
   };
   const veins: { d: string; w: number; dark: boolean }[] = [];
   for (let i = 0; i < 46; i++) {

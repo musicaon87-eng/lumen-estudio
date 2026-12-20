@@ -54,7 +54,7 @@ export default function Registro() {
         <LumenMark />
         <p className="eyebrow mt-8">Paso 1 de 3</p>
         <h1 className="mt-2 font-serif text-4xl">Crea tu cuenta</h1>
-        <p className="mt-2 text-parchment-dim">Después, un test de 10 preguntas para conocer cómo aprendes.</p>
+        <p className="mt-2 text-parchment-dim">Después, un test de 11 preguntas para conocer cómo aprendes.</p>
 
         <Button variant="secondary" full className="mt-8 !bg-surface !text-parchment border !border-line hover:!bg-surface-2" onClick={google} type="button">
           <GoogleIcon /> Continuar con Google
