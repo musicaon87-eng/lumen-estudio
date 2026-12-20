@@ -84,6 +84,8 @@ const JOURNAL: (Omit<JournalEntry, "id" | "date" | "createdAt" | "subjectIds" | 
 ];
 
 export function buildDemoData(subjects: SubjectId[]) {
+  // Cuenta nueva: solo UN ejemplo de cada cosa (un post-it, un examen con su nota y una entrada del diario),
+  // para que se vea cómo funciona sin llenar la app de datos que la persona no escribió. Sin racha inventada.
   const today = new Date();
   const now = today.toISOString();
   const topics: Record<string, TopicState> = {};
@@ -91,51 +93,22 @@ export function buildDemoData(subjects: SubjectId[]) {
   const notes: Note[] = [];
   const studyLog: Record<string, number> = {};
 
-  // Racha de 5 días + algunos días sueltos en las últimas 3 semanas.
-  [1, 2, 3, 4, 5].forEach((d, i) => (studyLog[toKey(addDays(today, -d))] = [45, 60, 30, 90, 50][i]));
-  [8, 9, 11, 14, 17, 18].forEach((d, i) => (studyLog[toKey(addDays(today, -d))] = [40, 25, 70, 55, 35, 60][i]));
-
-  subjects.forEach((sid, si) => {
-    const subject = getSubject(sid);
-    if (!subject) return;
-    // La demo NO marca temas como vistos ni en progreso: eso solo lo hace el alumno al estudiar.
-
+  const sid = subjects[0];
+  const subject = sid ? getSubject(sid) : undefined;
+  if (subject && sid) {
     const text = SUBJECT_NOTES[sid];
-    text.postits.forEach((body, i) =>
-      notes.push({
-        id: uid(`p-${sid}`, i),
-        kind: "postit",
-        subjectId: sid,
-        body,
-        color: COLORS[(si * 2 + i) % COLORS.length],
-        pinned: i === 0 && si === 0,
-        date: toKey(addDays(today, -(si + i * 3))),
-        createdAt: now,
-      }),
-    );
+    notes.push({ id: uid(`p-${sid}`, 0), kind: "postit", subjectId: sid, body: `Ejemplo: ${text.postits[0]}`, color: COLORS[0], pinned: true, date: toKey(today), createdAt: now });
+    const date = toKey(addDays(today, 14));
+    exams.push({ id: uid(`e-${sid}`, 0), subjectId: sid, topicIds: subject.topics.slice(0, 2).map((t) => t.id), date, title: `${text.examTitle} (ejemplo)` });
+    const examNote: ExamNote = { id: uid(`n-${sid}`, 0), kind: "exam", subjectId: sid, title: `${text.examTitle} (ejemplo)`, body: text.examBody, important: true, date, createdAt: now };
+    notes.push(examNote);
+  }
 
-    // Exámenes para las dos primeras materias.
-    if (si < 2) {
-      const date = toKey(addDays(today, si === 0 ? 7 : 16));
-      exams.push({ id: uid(`e-${sid}`, 0), subjectId: sid, topicIds: subject.topics.slice(0, 3).map((t) => t.id), date, title: text.examTitle });
-      const examNote: ExamNote = { id: uid(`n-${sid}`, 0), kind: "exam", subjectId: sid, title: text.examTitle, body: text.examBody, important: true, date, createdAt: now };
-      notes.push(examNote);
-      if (text.examNote2) notes.push({ id: uid(`n-${sid}`, 1), kind: "exam", subjectId: sid, title: text.examNote2[0], body: text.examNote2[1], date, createdAt: now });
-    }
-  });
-
-  notes.push({ id: uid("p-general", 0), kind: "postit", subjectId: null, body: "Agua, snack y celular en otra habitación durante los pomodoros", color: "green", date: toKey(today), createdAt: now });
-
-  JOURNAL.filter((j) => j.prefer === null || subjects.includes(j.prefer)).forEach(({ prefer, daysAgo, ...j }, i) =>
-    notes.push({
-      ...j,
-      id: uid("j", i),
-      kind: "journal",
-      subjectIds: prefer ? [prefer] : subjects.slice(0, 2),
-      date: toKey(addDays(today, -daysAgo)),
-      createdAt: now,
-    }),
-  );
+  const j = JOURNAL.find((x) => x.prefer === null || subjects.includes(x.prefer));
+  if (j) {
+    const { prefer, daysAgo: _d, ...rest } = j;
+    notes.push({ ...rest, title: `Ejemplo: ${rest.title}`, id: uid("j", 0), kind: "journal", subjectIds: prefer ? [prefer] : subjects.slice(0, 1), date: toKey(today), createdAt: now });
+  }
 
   return { topics, exams, notes, studyLog };
 }
