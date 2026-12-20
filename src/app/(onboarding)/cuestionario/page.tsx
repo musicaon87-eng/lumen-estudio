@@ -10,6 +10,8 @@ const Q_TINTS = ["rgb(var(--accent))", "rgb(var(--sky))", "rgb(var(--terra))", "
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VarkChart } from "@/components/profile/VarkChart";
+import { RemiBubble, RemiCharacter } from "@/components/remi/RemiCharacter";
+import { SceneSky } from "@/components/scene/SceneHero";
 import { Button, ProgressBar } from "@/components/ui";
 import { useHydrated } from "@/components/useHydrated";
 import { GARDNER_INFO, QUIZ, VARK_INFO } from "@/lib/data/quiz";
@@ -71,8 +73,12 @@ export default function Cuestionario() {
   if (result) {
     const info = VARK_INFO[result.dominant];
     return (
-      <main className="mx-auto max-w-lg px-6 pb-12 pt-10">
+      <main className="scene-page mx-auto max-w-lg px-6 pb-12 pt-10">
+        <SceneSky />
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="float-right -mt-2 ml-2">
+            <RemiCharacter mood="party" pose="hop" size={92} />
+          </div>
           <p className="eyebrow">Tu perfil de aprendizaje</p>
           <h1 className="mt-2 font-serif text-4xl leading-tight">
             Eres <em style={{ color: info.color === "rgb(var(--accent))" ? "rgb(var(--accent-deep))" : info.color }}>{info.name}</em>
@@ -116,8 +122,9 @@ export default function Cuestionario() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-6 pb-10 pt-8">
-      <div className="mb-8 flex items-center gap-4">
+    <main className="scene-page relative mx-auto flex min-h-dvh max-w-lg flex-col px-6 pb-10 pt-8">
+      <SceneSky />
+      <div className="mb-6 flex items-center gap-4">
         <button
           onClick={() => setIdx((i) => Math.max(0, i - 1))}
           disabled={idx === 0}
@@ -130,6 +137,20 @@ export default function Cuestionario() {
         <span className="font-mono text-xs text-parchment-dim">
           {idx + 1}/{QUIZ.length}
         </span>
+      </div>
+
+      {/* Remi arriba a la derecha, explicando para qué son las preguntas */}
+      <div className="mb-2 flex items-start justify-end gap-2">
+        <RemiBubble side="right" className="max-w-[15rem] text-sm">
+          {idx === 0
+            ? "Estas preguntas son para conocerte: con tus respuestas armo tus clases según tu tipo de inteligencia y cómo aprendes mejor."
+            : idx === QUIZ.length - 1
+              ? "¡Última! Ya casi tengo tu perfil listo."
+              : idx < 5
+                ? "Responde con lo primero que pienses, sin miedo: no hay respuestas malas."
+                : "¡Vas muy bien! Con esto adapto la teoría, los ejemplos y las actividades a ti."}
+        </RemiBubble>
+        <RemiCharacter mood={idx === 0 ? "wave" : idx === QUIZ.length - 1 ? "happy" : idx % 3 === 0 ? "wink" : "talk"} pose={idx % 2 ? "tilt" : "sway"} size={76} className="shrink-0" />
       </div>
 
       <p className="eyebrow">Paso 2 de 3 · Estilo de aprendizaje</p>

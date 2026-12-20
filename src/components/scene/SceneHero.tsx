@@ -51,7 +51,7 @@ export function TreeCard() {
   const pct = stage === 2 ? 1 : Math.min(1, pomodoros / goal);
   const t = STAGE_TEXT[stage];
   return (
-    <Link href="/estudio" className="card flex items-center gap-4 p-4 transition hover:border-accent/40">
+    <Link href="/estudio" data-tour="tree" className="card flex items-center gap-4 p-4 transition hover:border-accent/40">
       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-deep">
         {stage === 0 ? <Sprout size={26} /> : stage === 1 ? <Sprout size={30} /> : <TreeDeciduous size={30} />}
       </span>
@@ -130,7 +130,7 @@ export function SceneHero() {
   }, []);
 
   return (
-    <section className="relative -mx-5 -mt-6 overflow-hidden md:mx-0 md:-mt-4 md:h-[31rem] md:rounded-t-[2rem]">
+    <section data-tour="hero" className="relative -mx-5 -mt-6 overflow-hidden md:mx-0 md:-mt-4 md:h-[31rem] md:rounded-t-[2rem]">
       {/* escena, difuminada hacia abajo */}
       <div className="absolute inset-x-0 top-0 h-[25rem] md:h-full" style={{ maskImage: "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.75) 89%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,0.75) 89%, transparent 100%)" }}>
         <SceneCrossfade scene={scene} stage={stage} rain={rain} gust={gust} className="h-full w-full" />

@@ -51,6 +51,8 @@ interface AppState {
   rain: boolean;
   /** Animaciones de entrada y de la escena (no depende de «reducir movimiento» del sistema). */
   animations: boolean;
+  /** Ya vio el recorrido de bienvenida con Remi. */
+  tourDone?: boolean;
   avatar: Avatar;
   soundsOn: boolean;
   ambient: { kind: AmbientKind; volume: number };
@@ -83,6 +85,7 @@ interface AppState {
   setScene: (s: SceneName) => void;
   setRain: (r: boolean) => void;
   setAnimations: (a: boolean) => void;
+  setTourDone: (d: boolean) => void;
   setAvatar: (a: Avatar) => void;
   setUserName: (name: string) => void;
   setSoundsOn: (v: boolean) => void;
@@ -190,6 +193,7 @@ export const useApp = create<AppState>()(
       setScene: (scene) => set({ scene }),
       setRain: (rain) => set({ rain }),
       setAnimations: (animations) => set({ animations }),
+      setTourDone: (tourDone) => set({ tourDone }),
       setAvatar: (avatar) => set({ avatar }),
       setUserName: (name) => set((s) => (s.user ? { user: { ...s.user, name } } : {})),
       setSoundsOn: (soundsOn) => set({ soundsOn }),

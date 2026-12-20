@@ -161,6 +161,19 @@ export default function Ajustes() {
           <Switch checked={s.animations !== false} onChange={s.setAnimations} label="Animaciones" />
         </Row>
 
+        <Row title="Recorrido con Remi" desc="Remi te vuelve a mostrar cada parte de la app, paso a paso.">
+          <Button
+            variant="secondary"
+            className="!py-2"
+            onClick={() => {
+              s.setTourDone(false);
+              router.push("/inicio");
+            }}
+          >
+            Verlo de nuevo
+          </Button>
+        </Row>
+
         {/* vista previa */}
         <div className="rounded-2xl border border-line bg-ink p-4">
           <p className="text-xs text-parchment-faint">Vista previa</p>

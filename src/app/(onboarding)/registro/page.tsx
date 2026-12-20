@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui";
 import { LumenMark } from "@/components/AppShell";
+import { RemiBubble, RemiCharacter } from "@/components/remi/RemiCharacter";
+import { SceneSky } from "@/components/scene/SceneHero";
 import { useApp } from "@/lib/store";
 
 function GoogleIcon() {
@@ -45,16 +47,27 @@ export default function Registro() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-10 pt-8">
+    <main className="scene-page mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-10 pt-8">
+      {/* el mismo cielo de fondo que el resto de la app */}
+      <SceneSky />
       <Link href="/" className="mb-8 inline-flex w-fit items-center gap-2 text-sm text-parchment-dim hover:text-parchment">
         <ArrowLeft size={16} /> Volver
       </Link>
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
         <LumenMark />
-        <p className="eyebrow mt-8">Paso 1 de 3</p>
-        <h1 className="mt-2 font-serif text-4xl">Crea tu cuenta</h1>
-        <p className="mt-2 text-parchment-dim">Después, un test de 11 preguntas para conocer cómo aprendes.</p>
+        <div className="mt-6 flex items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">Paso 1 de 3</p>
+            <h1 className="mt-2 font-serif text-4xl">Crea tu cuenta</h1>
+            <p className="mt-2 text-parchment-dim">Después, un test de 11 preguntas para conocer cómo aprendes.</p>
+          </div>
+          {/* Remi al lado del título, saludando */}
+          <div className="relative -mb-2 shrink-0">
+            <RemiBubble side="bottom" className="absolute -top-14 right-0 w-max !px-3 !py-1.5 text-sm">¡Hola! Soy Remi</RemiBubble>
+            <RemiCharacter mood="wave" pose="bounce" size={92} />
+          </div>
+        </div>
 
         <Button variant="secondary" full className="mt-8 !bg-surface !text-parchment border !border-line hover:!bg-surface-2" onClick={google} type="button">
           <GoogleIcon /> Continuar con Google

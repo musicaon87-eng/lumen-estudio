@@ -495,3 +495,34 @@ html.dark .tone-badge { color: rgb(var(--ink)); }
 @keyframes rw-pine { from { transform: skewX(-1deg); } to { transform: skewX(1.2deg); } }
 html.no-anim .rw-pine, html.no-anim .rw-crown, html.no-anim .rw-flutter, html.no-anim .rw-lantern-glow, html.no-anim .rw-fly-a, html.no-anim .rw-fly-b, html.no-anim .rw-fly-c, html.no-anim .rw-bee, html.no-anim .rw-bee-wings,
 html.no-anim .rw-bird, html.no-anim .rw-firefly, html.no-anim .rw-seed, html.no-anim .rw-bfly-orbit, html.no-anim .rw-zz, html.no-anim .rw-breathe, html.no-anim .rw-flower, html.no-anim .rw-bfly-path, html.no-anim .rw-bfly-flap, html.no-anim .rw-leaf, html.no-anim .rw-twinkle { animation: none; }
+
+/* ——— Remi con expresiones (RemiCharacter): estados propios sobre el dibujo original ——— */
+.remi-char .castor { overflow: visible; }
+/* feliz: ojitos felices, boca abierta y cachetes */
+.remi-char .rm-happy #cl-eyes-open, .remi-char .rm-wave #cl-eyes-open { opacity: 0 !important; animation: none !important; }
+.remi-char .rm-happy #cl-eyes-happy, .remi-char .rm-wave #cl-eyes-happy { opacity: 1 !important; }
+.remi-char .rm-happy #cl-mouth-smile, .remi-char .rm-surprised #cl-mouth-smile { opacity: 0 !important; }
+.remi-char .rm-happy #cl-mouth-open, .remi-char .rm-surprised #cl-mouth-open { opacity: 1 !important; }
+.remi-char .rm-happy #cl-cheeks { transform: scale(1.14); }
+/* saluda: levanta el brazo y lo mueve */
+.remi-char .rm-wave #cl-arm-r { animation: rm-wave 0.7s ease-in-out infinite alternate !important; }
+@keyframes rm-wave { from { transform: rotate(-128deg); } to { transform: rotate(-96deg); } }
+/* habla: la boca se abre y se cierra */
+.remi-char .rm-talk #cl-mouth-open, .remi-char .rm-point #cl-mouth-open { animation: rm-talk-open 0.36s steps(1) infinite !important; }
+.remi-char .rm-talk #cl-mouth-smile, .remi-char .rm-point #cl-mouth-smile { animation: rm-talk-smile 0.36s steps(1) infinite !important; }
+@keyframes rm-talk-open { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes rm-talk-smile { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* señala: brazo estirado hacia un lado */
+.remi-char .rm-point #cl-arm-r { animation: rm-point 1.4s ease-in-out infinite alternate !important; }
+@keyframes rm-point { from { transform: rotate(-98deg); } to { transform: rotate(-86deg); } }
+/* sorprendido: ojos más grandes y cejas arriba */
+.remi-char .rm-surprised .cl-eye { transform: scale(1.18); }
+.remi-char .rm-surprised #cl-brows path { transform: translateY(-5px); }
+.remi-char .rm-surprised #cl-arm-l { animation: none !important; transform: rotate(40deg); }
+.remi-char .rm-surprised #cl-arm-r { animation: none !important; transform: rotate(-40deg); }
+html.no-anim .remi-char * { animation-duration: 0s !important; }
+
+/* recorrido de bienvenida: foco sobre la parte que explica Remi */
+.tour-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(12, 16, 32, 0.55); transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; z-index: 60; }
+.tour-spot::after { content: ""; position: absolute; inset: -4px; border-radius: 20px; border: 2px solid rgb(var(--accent)); animation: tour-ring 1.6s ease-in-out infinite; }
+@keyframes tour-ring { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.03); } }

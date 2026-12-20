@@ -5,6 +5,7 @@ import { BookOpen, CalendarDays, Home, Library, NotebookPen, Presentation, Setti
 import { ReminderToaster } from "./ExamReminders";
 import { SceneSky } from "@/components/scene/SceneHero";
 import { PageSky } from "./scene/PageSky";
+import { RemiTour } from "./remi/RemiTour";
 import { UserAvatar } from "./profile/Avatar";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -88,6 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={n.href}
                   href={n.href}
+                  data-tour={`nav${n.href}`}
                   className={clsx(
                     "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition",
                     active ? "bg-parchment/10 text-parchment" : "text-parchment-dim hover:text-parchment",
@@ -97,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
-            <Link href="/perfil" aria-label="Perfil" className="ml-2 rounded-full">
+            <Link href="/perfil" aria-label="Perfil" data-tour="perfil" className="ml-2 rounded-full">
               <UserAvatar avatar={avatar} size={34} ring={pathname.startsWith("/perfil")} />
             </Link>
           </nav>
@@ -106,6 +108,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="relative z-[1] mx-auto w-full max-w-5xl px-5 pt-6 md:px-6 md:pt-10">{children}</main>
       <ReminderToaster />
+      {/* la primera vez en Inicio, Remi presenta la app */}
+      {pathname.startsWith("/inicio") && !focusMode && <RemiTour />}
 
       <nav className={clsx("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden", focusMode && "!hidden")}>
         <ul className="mx-auto grid max-w-md grid-cols-5">
@@ -115,6 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <li key={n.href}>
                 <Link
                   href={n.href}
+                  data-tour={`nav${n.href}`}
                   className={clsx("flex flex-col items-center gap-1 py-2.5 text-[0.65rem] transition", active ? "text-accent-deep" : "text-parchment-faint")}
                 >
                   <n.icon size={21} strokeWidth={active ? 2.2 : 1.6} />

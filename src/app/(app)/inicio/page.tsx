@@ -131,7 +131,7 @@ export default function Dashboard() {
           <Link href="/ajustes" aria-label="Ajustes" className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-parchment-dim transition hover:text-accent-deep">
             <Settings size={18} />
           </Link>
-          <Link href="/perfil" aria-label="Perfil">
+          <Link href="/perfil" aria-label="Perfil" data-tour="perfil">
             <UserAvatar avatar={avatar} size={42} />
           </Link>
         </div>
