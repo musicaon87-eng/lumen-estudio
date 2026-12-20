@@ -26,7 +26,7 @@ export function rankVoice(v: SpeechSynthesisVoice): number {
   const lang = v.lang.toLowerCase().replace("_", "-");
   let s = 0;
   if (/natural|neural|online|premium|enhanced|mejorada/.test(name)) s += 60;
-  if (/google/.test(name)) s += 40;
+  if (/google/.test(name)) s += 12;
   if (/microsoft/.test(name)) s += 15;
   if (/dalia|elvira|paulina|m[oó]nica|sabina|helena|laura|lucia|luc[ií]a|paloma|marisol|jorge|alvaro|álvaro|diego|camila|valentina|francisca|elena/.test(name)) s += 20;
   if (/eloquence|compact|espeak|robot|zarvox|bad news|bells|bubbles|cellos|trinoids|whisper|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/.test(name)) s -= 50;
@@ -34,7 +34,8 @@ export function rankVoice(v: SpeechSynthesisVoice): number {
   else if (/es-us|es-419/.test(lang)) s += 10;
   else if (/es-es/.test(lang)) s += 8;
   else if (/^es/.test(lang)) s += 5;
-  if (!v.localService) s += 5; // las voces en la nube suelen ser neuronales
+  // las voces del dispositivo responden al instante y se pausan bien; las de internet tardan en cada frase
+  if (v.localService) s += 25;
   return s;
 }
 
@@ -183,29 +184,55 @@ function prosodyParts(text: string, keywords: string[]): Part[] {
   return out;
 }
 
-/** Lee el texto frase por frase con entonación viva de profe entusiasta (ritmo ágil, subidas en preguntas y palabras clave). Devuelve una función para detenerlo. */
-export function speakNatural(text: string, { voice, slow, keywords = [], intro, onWord, onEnd }: SpeakOptions): () => void {
+/** Control de una lectura: se llama para detenerla, y además tiene pausa y reanudación propias. */
+export type SpeechControl = (() => void) & { pause: () => void; resume: () => void; paused: () => boolean };
+
+/** Junta frases cortas en trozos de hasta ~200 letras: menos cortes (con voces en línea, cada corte se nota). */
+function chunks(text: string, intro?: string): { s: string; start: number; kind: Part["kind"] }[] {
+  const out: { s: string; start: number; kind: Part["kind"] }[] = [];
+  if (intro) out.push({ s: intro, start: -1, kind: "intro" });
+  let cur: { s: string; start: number; kind: Part["kind"] } | null = null;
+  for (const { s, start } of sentences(text)) {
+    const end = s.trimEnd();
+    const kind: Part["kind"] = /\?\s*$/.test(end) || /^\s*¿/.test(s) ? "question" : /!\s*$/.test(end) || /^\s*¡/.test(s) ? "exclaim" : "normal";
+    if (cur && cur.kind === "normal" && kind === "normal" && cur.s.length + s.length <= 200) cur.s += s;
+    else {
+      if (cur) out.push(cur);
+      cur = { s, start, kind };
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/**
+ * Lee el texto con entonación viva. Todos los trozos van a la cola del motor de voz de una vez (sin esperas),
+ * y la pausa es propia: se detiene y recuerda en qué trozo iba; al reanudar sigue desde ahí.
+ * (La pausa del navegador falla con las voces en línea: sigue hablando o se corta.)
+ */
+export function speakNatural(text: string, { voice, slow, intro, onWord, onEnd }: SpeakOptions): SpeechControl {
+  const noop = Object.assign(() => {}, { pause: () => {}, resume: () => {}, paused: () => false });
   if (!hasSpeech()) {
     onEnd?.();
-    return () => {};
+    return noop;
   }
   const synth = window.speechSynthesis;
-  const parts: Part[] = [...(intro ? [{ s: intro, start: -1, kind: "intro" as const, tail: true }] : []), ...prosodyParts(text, keywords)];
-  let i = 0;
+  const parts = chunks(text, intro);
+  let current = 0; // trozo que se está diciendo
   let stopped = false;
+  let isPaused = false;
+  let finished = false; // ya dijo todo: pausar no tiene nada que retomar
+  let gen = 0; // cada vez que se vuelve a encolar, las respuestas viejas se ignoran
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // Las voces neuronales ya suenan naturales; las locales necesitan un poco menos de prisa.
   const neural = voice ? rankVoice(voice) >= 40 : false;
-  const baseRate = slow ? 0.92 : neural ? 1.12 : 1.08;
-  const basePitch = neural ? 1.1 : 1.14;
-  // Pequeña variación de una frase a otra para que no suene plano
-  const wave = [0, 0.08, -0.04, 0.1, 0.02, -0.06, 0.05];
+  const baseRate = slow ? 0.92 : neural ? 1.1 : 1.06;
+  const basePitch = neural ? 1.08 : 1.12;
+  const wave = [0, 0.06, -0.03, 0.08, 0.02, -0.05, 0.04];
 
-  // Todas las frases se ponen en la cola del motor de voz de una vez: así no hay espera entre una y otra
-  // (con voces en línea, esperar a que termine cada frase para pedir la siguiente se nota mucho).
-  const speakAll = () => {
-    if (stopped) return;
-    parts.forEach((part, k) => {
+  const queueFrom = (from: number) => {
+    const my = ++gen;
+    for (let k = from; k < parts.length; k++) {
+      const part = parts[k];
       const { s, start } = part;
       const { spoken, map } = toSpoken(s);
       const u = new SpeechSynthesisUtterance(spoken.trim() ? spoken : s);
@@ -214,23 +241,22 @@ export function speakNatural(text: string, { voice, slow, keywords = [], intro, 
       if (voice) u.voice = voice;
       let pitch = basePitch + wave[k % wave.length];
       let rate = baseRate + wave[(k + 2) % wave.length] / 2;
-      if (part.kind === "question") pitch += 0.15;
+      if (part.kind === "question") pitch += 0.14;
       if (part.kind === "exclaim") {
-        pitch += 0.18;
-        rate += 0.06;
-      } else if (part.kind === "keyword") {
-        pitch += 0.12;
-        rate -= 0.02;
+        pitch += 0.16;
+        rate += 0.05;
       } else if (part.kind === "intro") {
-        pitch += 0.15;
+        pitch += 0.14;
         rate += 0.02;
       }
-      u.pitch = Math.min(1.55, Math.max(0.85, pitch));
-      u.rate = Math.min(1.32, Math.max(0.8, rate));
-      u.volume = 1;
+      u.pitch = Math.min(1.5, Math.max(0.85, pitch));
+      u.rate = Math.min(1.3, Math.max(0.8, rate));
+      u.onstart = () => {
+        if (my === gen) current = k;
+      };
       if (start >= 0) {
         u.onboundary = (e) => {
-          if (stopped || (e.name && e.name !== "word")) return;
+          if (my !== gen || stopped || isPaused || (e.name && e.name !== "word")) return;
           const a = map[Math.min(map.length - 1, e.charIndex + lead)] ?? 0;
           const len = e.charLength || spoken.slice(e.charIndex).search(/[\s,.;:]|$/);
           const b = map[Math.min(map.length - 1, e.charIndex + lead + Math.max(1, len))] ?? a + 1;
@@ -239,27 +265,45 @@ export function speakNatural(text: string, { voice, slow, keywords = [], intro, 
       }
       if (k === parts.length - 1) {
         u.onend = () => {
-          if (stopped) return;
+          if (my !== gen || stopped || isPaused) return;
+          finished = true;
           onWord?.(null);
           onEnd?.();
         };
-        u.onerror = (e) => {
-          if (!stopped && e.error !== "interrupted" && e.error !== "canceled") onEnd?.();
-        };
       }
       synth.speak(u);
-    });
-    i = parts.length;
+    }
   };
 
   synth.cancel();
   // Chrome a veces ignora un speak() pegado a cancel(): basta un instante.
-  timer = setTimeout(speakAll, 30);
-  return () => {
-    stopped = true;
-    if (timer) clearTimeout(timer);
-    synth.cancel();
-  };
+  timer = setTimeout(() => !stopped && queueFrom(0), 30);
+
+  const control = Object.assign(
+    () => {
+      stopped = true;
+      gen++;
+      if (timer) clearTimeout(timer);
+      synth.cancel();
+    },
+    {
+      pause: () => {
+        if (stopped || isPaused || finished) return;
+        isPaused = true;
+        gen++;
+        if (timer) clearTimeout(timer);
+        synth.cancel();
+      },
+      resume: () => {
+        if (stopped || !isPaused) return;
+        isPaused = false;
+        synth.cancel();
+        timer = setTimeout(() => !stopped && !isPaused && queueFrom(current), 30);
+      },
+      paused: () => isPaused,
+    },
+  );
+  return control;
 }
 
 /** Muletilla para empezar algunas diapositivas (no todas, para no cansar). */

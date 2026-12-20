@@ -17,7 +17,7 @@ import type { Intelligence, LearningProfile, VarkStyle } from "@/lib/types";
 
 function computeProfile(answers: number[]): LearningProfile {
   const vark: Record<VarkStyle, number> = { V: 0, A: 0, R: 0, K: 0 };
-  const gardner: Record<Intelligence, number> = { espacial: 0, logica: 0, linguistica: 0, corporal: 0, interpersonal: 0, intrapersonal: 0 };
+  const gardner: Record<Intelligence, number> = { espacial: 0, logica: 0, linguistica: 0, musical: 0, corporal: 0, interpersonal: 0, intrapersonal: 0 };
   answers.forEach((a, qi) => {
     const opt = QUIZ[qi].options[a];
     if (!opt) return;

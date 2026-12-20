@@ -100,7 +100,7 @@ export type FlashQuestion =
     };
 
 export type VarkStyle = "V" | "A" | "R" | "K";
-export type Intelligence = "espacial" | "logica" | "linguistica" | "corporal" | "interpersonal" | "intrapersonal";
+export type Intelligence = "espacial" | "logica" | "linguistica" | "musical" | "corporal" | "interpersonal" | "intrapersonal";
 
 export interface LearningProfile {
   vark: Record<VarkStyle, number>;

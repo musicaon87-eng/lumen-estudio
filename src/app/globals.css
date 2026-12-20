@@ -93,6 +93,7 @@ html.dark[data-tone="calida"] {
 /* ---------- Escenas «Cumbre»: la escena elegida define la paleta de toda la app ----------
    (va después de tono y acento para mandar sobre ellos) */
 html[data-scene="amanecer"][data-scene] {
+  --title-em: 194 74 116;
   color-scheme: light;
   --ink: 239 232 236; --ink-2: 231 223 230;
   --surface: 247 242 245; --surface-2: 241 235 240; --surface-3: 231 223 231;
@@ -104,6 +105,7 @@ html[data-scene="amanecer"][data-scene] {
   --quote-a: 250 222 208; --quote-b: 232 224 242; --quote-c: 246 226 214;
 }
 html[data-scene="mediodia"][data-scene] {
+  --title-em: 30 120 186;
   color-scheme: light;
   --ink: 228 234 242; --ink-2: 219 226 236;
   --surface: 243 246 250; --surface-2: 236 241 247; --surface-3: 225 232 241;
@@ -115,6 +117,7 @@ html[data-scene="mediodia"][data-scene] {
   --quote-a: 214 228 244; --quote-b: 234 226 240; --quote-c: 244 232 216;
 }
 html[data-scene="atardecer"][data-scene] {
+  --title-em: 212 86 52;
   color-scheme: light;
   --ink: 243 230 222; --ink-2: 236 221 212;
   --surface: 250 242 237; --surface-2: 245 235 228; --surface-3: 236 222 213;
@@ -126,6 +129,7 @@ html[data-scene="atardecer"][data-scene] {
   --quote-a: 252 222 196; --quote-b: 244 220 226; --quote-c: 236 222 240;
 }
 html[data-scene="noche"][data-scene] {
+  --title-em: 255 208 120;
   color-scheme: dark;
   --ink: 10 14 34; --ink-2: 14 19 42;
   --surface: 20 26 54; --surface-2: 26 33 64; --surface-3: 36 44 80;
@@ -333,8 +337,8 @@ html.dark .notebook-paper {
 
 /* Tipografía estilo Recoleta: Fraunces suave en títulos, con una palabra en cursiva terracota que resalta */
 .font-serif { font-variation-settings: "SOFT" 100; font-weight: 580; letter-spacing: -0.01em; }
-.font-serif em, h1 em, h2 em { font-style: italic; font-weight: 500; color: rgb(var(--terra)); }
-html.dark .font-serif em, html.dark h1 em, html.dark h2 em { color: rgb(var(--terra-deep)); }
+/* La palabra destacada de los títulos toma el color llamativo de la escena elegida. */
+.font-serif em, h1 em, h2 em { font-style: italic; font-weight: 500; color: rgb(var(--title-em, var(--terra))); }
 
 /* Al saltar a una sección desde un bloque personalizado, la sección se ilumina un momento. */
 .section-flash {

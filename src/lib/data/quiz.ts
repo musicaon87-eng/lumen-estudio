@@ -13,7 +13,7 @@ export interface QuizQuestion {
   options: QuizOption[];
 }
 
-/** 10 preguntas: VARK (estilo sensorial) + Gardner (énfasis visual-espacial y lógico-matemática). */
+/** 11 preguntas: VARK (estilo sensorial) + 7 inteligencias de Gardner (sin la naturalista). */
 export const QUIZ: QuizQuestion[] = [
   {
     id: "q1",
@@ -78,6 +78,7 @@ export const QUIZ: QuizQuestion[] = [
       { text: "Rompecabezas visuales o de piezas en 3D", gardner: ["espacial"] },
       { text: "Acertijos de lógica o patrones numéricos", gardner: ["logica"] },
       { text: "Debates o juegos de palabras", gardner: ["linguistica", "interpersonal"] },
+      { text: "Sacar una canción de oído o seguir un ritmo", gardner: ["musical"] },
       { text: "Construir o reparar algo físico", gardner: ["corporal"] },
     ],
   },
@@ -109,7 +110,7 @@ export const QUIZ: QuizQuestion[] = [
     prompt: "Estudiando solo, ¿qué ambiente prefieres?",
     options: [
       { text: "Escritorio ordenado, con colores y post-its", vark: "V" },
-      { text: "Leyendo en voz alta o con música suave", vark: "A" },
+      { text: "Leyendo en voz alta o con música suave", vark: "A", gardner: ["musical"] },
       { text: "Silencio total con mis libros y apuntes", vark: "R", gardner: ["intrapersonal"] },
       { text: "Moviéndome, caminando, haciendo pausas activas", vark: "K", gardner: ["corporal"] },
     ],
@@ -123,6 +124,17 @@ export const QUIZ: QuizQuestion[] = [
       { text: "Cuando puedo explicarlo con mis palabras", vark: "A", gardner: ["linguistica"] },
       { text: "Cuando entiendo de dónde sale cada paso", vark: "R", gardner: ["logica"] },
       { text: "Cuando lo aplico y funciona", vark: "K", gardner: ["logica", "corporal"] },
+    ],
+  },
+  {
+    id: "q11",
+    emoji: "🎵",
+    prompt: "Tienes que memorizar una lista de pasos o una fórmula. ¿Qué te funciona mejor?",
+    options: [
+      { text: "Inventarle un ritmo, una rima o una canción", gardner: ["musical", "musical"] },
+      { text: "Hacer un esquema con flechas y colores", gardner: ["espacial"] },
+      { text: "Entender por qué va cada paso en ese orden", gardner: ["logica"] },
+      { text: "Repasarla con alguien que me pregunte", gardner: ["interpersonal"] },
     ],
   },
 ];
@@ -162,6 +174,7 @@ export const GARDNER_INFO: Record<Intelligence, { name: string; description: str
   espacial: { name: "Visual-espacial", description: "Visualizas formas, rotaciones y relaciones en el espacio. Ideal para Dibujo Técnico y geometría." },
   logica: { name: "Lógico-matemática", description: "Detectas patrones y razonas paso a paso. Gran base para Cálculo, Circuitos y Programación." },
   linguistica: { name: "Lingüística", description: "Te expresas bien con palabras. Útil para informes, inglés técnico y explicar a otros." },
+  musical: { name: "Musical", description: "Recuerdas con ritmo, sonidos y melodías. Las rimas, las canciones y el ritmo te ayudan a memorizar fórmulas y pasos." },
   corporal: { name: "Corporal-kinestésica", description: "Aprendes manipulando. Brillas en laboratorios y prototipos." },
   interpersonal: { name: "Interpersonal", description: "Aprendes con otros. Los grupos de estudio son tu superpoder." },
   intrapersonal: { name: "Intrapersonal", description: "Te conoces bien y te autorregulas. Planificar tu estudio te resulta natural." },

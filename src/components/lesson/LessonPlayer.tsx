@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, Hand, ListChecks, Pause, Play, RotateCcw, Settings2, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { sceneIntro, speakNatural, useSpanishVoice, voiceLabel } from "@/lib/speech";
+import { sceneIntro, speakNatural, useSpanishVoice, voiceLabel, type SpeechControl } from "@/lib/speech";
 import type { LessonScene, SceneColor, SceneEl } from "@/lib/types";
 
 const COLOR: Record<SceneColor, string> = {
@@ -657,6 +657,7 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
   const [manual, setManual] = useState(false);
   const { supported, voices, voice, chosen, choose } = useSpanishVoice();
   const autoRef = useRef(auto);
+  const speechRef = useRef<SpeechControl | null>(null);
   autoRef.current = auto;
   const slowRef = useRef(slow);
   slowRef.current = slow;
@@ -784,8 +785,6 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
       }
       return;
     }
-    // si estaba en pausa y la persona cambió de diapositiva a mano, esta sí se narra
-    window.speechSynthesis.resume();
     const stop = speakNatural(scene.say, {
       voice,
       slow,
@@ -793,11 +792,13 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
       intro: sceneIntro(idx, scene.title),
       onWord: setWord,
       onEnd: () => {
-        if (autoRef.current) after = setTimeout(() => nextRef.current(), Math.max(slowRef.current ? 1600 : 800, minDur - (Date.now() - started)));
+        if (autoRef.current) after = setTimeout(() => autoRef.current && nextRef.current(), Math.max(slowRef.current ? 1600 : 800, minDur - (Date.now() - started)));
       },
     });
+    speechRef.current = stop;
     return () => {
       stop();
+      if (speechRef.current === stop) speechRef.current = null;
       if (after) clearTimeout(after);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -988,11 +989,11 @@ function Player({ scenes, title }: { scenes: LessonScene[]; title: string }) {
             const playing = !auto;
             setAuto(playing);
             if (!supported || !audioOn) return;
-            const syn = window.speechSynthesis;
-            // Pausar detiene la voz justo donde va; Reproducir la retoma desde ahí
-            if (!playing) syn.pause();
-            else if (syn.paused) syn.resume();
-            else if (!syn.speaking) nextRef.current();
+            // Pausar detiene la voz donde va; Reproducir la retoma desde esa frase (pausa propia, funciona con cualquier voz)
+            const sp = speechRef.current;
+            if (!playing) sp?.pause();
+            else if (sp?.paused()) sp.resume();
+            else if (!window.speechSynthesis.speaking) nextRef.current();
           }}
           className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent"
         >

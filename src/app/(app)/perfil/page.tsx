@@ -8,10 +8,11 @@ import { Camera, Check, Pencil, Settings, Sprout, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ANIMALS, AnimalArtStyled, AnimalBadge, UserAvatar, animalBg, resizeImage } from "@/components/profile/Avatar";
-import { AVATAR_STYLES, setAvatarStyle, useAvatarStyle } from "@/components/profile/avatarStyles";
+import { useAvatarStyle } from "@/components/profile/avatarStyles";
 import { VarkChart } from "@/components/profile/VarkChart";
 import { Button, ProgressBar, SectionTitle } from "@/components/ui";
 import { GARDNER_INFO, VARK_INFO } from "@/lib/data/quiz";
+import type { Intelligence } from "@/lib/types";
 import { getSubject } from "@/lib/data/subjects";
 import { computeStreak } from "@/lib/dates";
 import { pct, subjectProgress } from "@/lib/progress";
@@ -29,7 +30,6 @@ export default function Perfil() {
   const [name, setName] = useState(user.name);
   const [error, setError] = useState<string | null>(null);
   const avatarStyle = useAvatarStyle();
-  const previewId = s.avatar.kind === "animal" ? s.avatar.id : "zorro";
 
   const onFile = async (f?: File) => {
     if (!f) return;
@@ -131,30 +131,6 @@ export default function Perfil() {
         </div>
         {error && <p className="mt-2 rounded-lg bg-terra-soft px-3 py-2 text-sm text-terra-deep">{error}</p>}
 
-        <div className="mt-6" id="estilo-personaje">
-          <p className="mb-2 font-medium">Estilo del personaje</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {AVATAR_STYLES.map((st) => {
-              const on = avatarStyle === st.id;
-              return (
-                <button
-                  key={st.id}
-                  onClick={() => setAvatarStyle(st.id)}
-                  aria-pressed={on}
-                  className={clsx("flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition", on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent/50")}
-                >
-                  <span className="flex -space-x-2">
-                    <AnimalBadge id={previewId} style={st.id} size={46} className="ring-2 ring-surface" />
-                    <AnimalBadge id={previewId === "gato" ? "perro" : "gato"} style={st.id} size={46} className="ring-2 ring-surface" />
-                  </span>
-                  <span className={clsx("text-sm", on ? "font-semibold text-accent-deep" : "font-medium")}>{st.name}</span>
-                  <span className="text-xs leading-snug text-parchment-dim">{st.hint}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-parchment-faint">Se guarda en este navegador y cambia todos tus personajes.</p>
-        </div>
       </section>
 
       {/* Estadísticas */}
@@ -189,12 +165,20 @@ export default function Perfil() {
         <div className="grid items-center gap-4 md:grid-cols-2">
           <VarkChart vark={profile.vark} size={220} />
           <div className="space-y-3">
-            {strongIntelligences(profile).map((g) => (
-              <div key={g}>
-                <p className="text-sm font-semibold">{GARDNER_INFO[g].name}</p>
-                <ProgressBar value={Math.max(0.2, profile.gardner[g] / Math.max(1, ...Object.values(profile.gardner)))} className="mt-1" />
-              </div>
-            ))}
+            <p className="text-xs font-semibold uppercase tracking-wide text-parchment-faint">Tus 7 inteligencias</p>
+            {(Object.keys(GARDNER_INFO) as Intelligence[]).map((g) => {
+              const strong = strongIntelligences(profile).includes(g);
+              const v = profile.gardner?.[g] ?? 0;
+              return (
+                <div key={g} title={GARDNER_INFO[g].description}>
+                  <p className={strong ? "text-sm font-semibold" : "text-sm text-parchment-dim"}>
+                    {GARDNER_INFO[g].name}
+                    {strong && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase text-accent-deep">tu fortaleza</span>}
+                  </p>
+                  <ProgressBar value={Math.max(0.04, v / Math.max(1, ...Object.values(profile.gardner ?? {})))} className="mt-1" color={strong ? undefined : "rgb(var(--text-faint))"} />
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

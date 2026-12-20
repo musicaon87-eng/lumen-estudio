@@ -22,12 +22,9 @@ export const AVATAR_STYLES: { id: AvatarStyle; name: string; hint: string }[] = 
 const KEY = "lumen-avatar-estilo";
 const EVT = "lumen-avatar-estilo";
 
+/** Solo se usa el estilo «redondito» en toda la app. */
 function readStyle(): AvatarStyle {
-  try {
-    const v = localStorage.getItem(KEY);
-    if (v && AVATAR_STYLES.some((s) => s.id === v)) return v as AvatarStyle;
-  } catch {}
-  return "clasico";
+  return "redondo";
 }
 
 export function setAvatarStyle(s: AvatarStyle) {
@@ -39,7 +36,7 @@ export function setAvatarStyle(s: AvatarStyle) {
 
 /** Estilo elegido (se guarda en este navegador y se sincroniza entre componentes). */
 export function useAvatarStyle(): AvatarStyle {
-  const [s, setS] = useState<AvatarStyle>("clasico");
+  const [s, setS] = useState<AvatarStyle>("redondo");
   useEffect(() => {
     const sync = () => setS(readStyle());
     sync();

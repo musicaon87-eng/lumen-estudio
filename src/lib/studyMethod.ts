@@ -21,7 +21,8 @@ export type Extra =
   | "problemaPrimero" // lógica: el problema antes de la teoría
   | "ensena" // interpersonal: enséñaselo a un compañero
   | "reto" // interpersonal: reto para compartir
-  | "reflexion"; // intrapersonal: qué entendiste y qué tan seguro te sientes
+  | "reflexion" // intrapersonal: qué entendiste y qué tan seguro te sientes
+  | "ritmo"; // musical: los conceptos con ritmo, rima y metrónomo
 
 export interface MethodInfo {
   title: string;
@@ -78,6 +79,11 @@ export const STRENGTH_METHOD: Record<Intelligence, MethodInfo> = {
     extras: ["porque", "problemaPrimero"],
   },
   linguistica: { title: "Lingüística", clases: ["Glosario de definiciones y la caja «Escríbelo con tus palabras» en cada tema."], extras: ["glosario", "tusPalabras"] },
+  musical: {
+    title: "Musical",
+    clases: ["«Ponle ritmo»: los conceptos clave en versos cortos para repetir al compás de un metrónomo.", "Una regla nemotécnica con las iniciales de los conceptos, y el resumen hablado para repasar escuchando."],
+    extras: ["ritmo", "resumenHablado"],
+  },
   corporal: { title: "Corporal-kinestésica", clases: ["Una actividad con las manos en cada tema y pausas para moverte entre bloques."], extras: ["cuerpo", "pausas"] },
   interpersonal: {
     title: "Interpersonal",

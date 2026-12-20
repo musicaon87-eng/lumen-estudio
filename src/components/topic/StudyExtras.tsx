@@ -97,6 +97,90 @@ function ConceptMap({ topic, go }: { topic: Topic; go?: string }) {
   );
 }
 
+// ------------------------------------------------------------------ musical
+
+/** Verso corto de una definición: las primeras palabras, hasta la primera pausa. */
+function verse(def: string) {
+  const first = def.split(/[.;:(]/)[0].trim();
+  const words = first.split(/\s+/);
+  return words.length > 9 ? words.slice(0, 9).join(" ") + "…" : first;
+}
+
+/** Musical: los conceptos clave en versos, con metrónomo, y una regla nemotécnica con las iniciales. */
+function Rhythm({ topic }: { topic: Topic }) {
+  const items = glossary(topic).slice(0, 6);
+  const [bpm, setBpm] = useState(84);
+  const [on, setOn] = useState(false);
+  const [beat, setBeat] = useState(-1);
+  const ctx = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!ctx.current && AC) ctx.current = new AC();
+    let b = 0;
+    const tick = () => {
+      const a = ctx.current;
+      if (a) {
+        // clic de metrónomo: más agudo en el primer tiempo de cada compás
+        const o = a.createOscillator();
+        const g = a.createGain();
+        o.frequency.value = b % 4 === 0 ? 1320 : 880;
+        g.gain.setValueAtTime(0.22, a.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.07);
+        o.connect(g).connect(a.destination);
+        o.start();
+        o.stop(a.currentTime + 0.08);
+      }
+      setBeat(b);
+      b++;
+    };
+    tick();
+    const id = window.setInterval(tick, 60000 / bpm);
+    return () => window.clearInterval(id);
+  }, [on, bpm]);
+  if (!items.length) return null;
+  // cada verso dura un compás de 4 tiempos
+  const line = beat < 0 ? -1 : Math.floor(beat / 4) % items.length;
+  const initials = items.map((g) => g.term.trim()[0]?.toUpperCase() ?? "").join(" · ");
+  return (
+    <Block
+      title={<>Ponle <em>ritmo</em></>}
+      note="Musical · al compás del metrónomo"
+      how="Toca «Empezar»: suena un metrónomo y se ilumina un verso por compás (4 tiempos). Dilo en voz alta siguiendo el ritmo. Cuando te salga, súbele la velocidad."
+      why="El ritmo y la repetición hacen que la memoria guarde las ideas como una canción: después las recuerdas «tarareando»."
+    >
+      <ol className="space-y-1.5">
+        {items.map((g, i) => (
+          <li key={g.term} className={clsx("rounded-xl px-3 py-2 text-sm transition", i === line ? "bg-accent text-on-accent shadow-soft" : "bg-surface-2")}>
+            <b>{g.term}</b>
+            <span className={i === line ? "" : "text-parchment-dim"}> — {verse(g.def)}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button onClick={() => (setOn(!on), setBeat(-1))}>
+          {on ? <Pause size={16} /> : <Play size={16} />} {on ? "Parar" : "Empezar"}
+        </Button>
+        <label className="flex items-center gap-2 text-sm text-parchment-dim">
+          Velocidad
+          <input type="range" min={60} max={132} step={4} value={bpm} onChange={(e) => setBpm(+e.target.value)} />
+          <span className="w-16 tabular-nums">{bpm} ppm</span>
+        </label>
+        {on && (
+          <span className="flex gap-1" aria-hidden>
+            {[0, 1, 2, 3].map((k) => (
+              <span key={k} className={clsx("h-2.5 w-2.5 rounded-full transition", beat >= 0 && beat % 4 === k ? "bg-accent" : "bg-line")} />
+            ))}
+          </span>
+        )}
+      </div>
+      <p className="mt-3 rounded-xl border border-accent/30 bg-accent-soft/60 p-3 text-sm">
+        <b className="text-accent-deep">Regla nemotécnica:</b> las iniciales son <b>{initials}</b>. Inventa una frase graciosa donde cada palabra empiece con esas letras, en ese orden: así recuerdas los conceptos y su orden.
+      </p>
+    </Block>
+  );
+}
+
 // ------------------------------------------------------------------ auditivo
 
 type Line = { who: "alumno" | "profe"; text: string };
@@ -130,18 +214,22 @@ function Dialogue({ topic }: { topic: Topic }) {
   const lines = useMemo(() => dialogueFor(topic), [topic]);
   const [at, setAt] = useState(-1);
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
+  const genRef = useRef(0); // al pausar o volver a empezar, las líneas viejas de la cola se ignoran
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
   /** Pone en cola todas las líneas desde `from`: no hay espera entre una voz y la otra. */
   const playFrom = (from: number) => {
     const synth = window.speechSynthesis;
+    const my = ++genRef.current;
     synth.cancel();
     window.setTimeout(() => {
+      if (my !== genRef.current) return;
       lines.slice(from).forEach((l, k) => {
         const i = from + k;
         const u = lineUtterance(l);
-        u.onstart = () => setAt(i);
+        u.onstart = () => my === genRef.current && setAt(i);
         if (i === lines.length - 1) {
           u.onend = () => {
+            if (my !== genRef.current) return;
             setState("idle");
             setAt(-1);
           };
@@ -154,13 +242,13 @@ function Dialogue({ topic }: { topic: Topic }) {
   const toggle = () => {
     if (!hasSpeech()) return;
     const synth = window.speechSynthesis;
+    // pausa propia: se detiene y, al seguir, retoma desde la línea donde iba (la pausa del navegador falla con voces en línea)
     if (state === "playing") {
-      synth.pause();
+      genRef.current++;
+      synth.cancel();
       setState("paused");
-    } else if (state === "paused") {
-      synth.resume();
-      setState("playing");
-    } else playFrom(0);
+    } else if (state === "paused") playFrom(Math.max(0, at));
+    else playFrom(0);
   };
   const playing = state === "playing";
   return (
@@ -674,6 +762,7 @@ export function MethodBlocks({ where, extras, topic, subject, sections = [] }: {
     ["cuerpo", <HandsOn key="h" topic={topic} go={hands} />],
     ["mapa", <ConceptMap key="c" topic={topic} go={theory} />],
     ["glosario", <Glossary key="g" topic={topic} go={theory} />],
+    ["ritmo", <Rhythm key="ri" topic={topic} />],
   ];
   const bottom: [Extra, ReactNode][] = [
     ["dibuja", <DrawIt key="di" topic={topic} go={pick(sections, ["visual", "lab"])} />],

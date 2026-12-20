@@ -78,7 +78,11 @@ App de estudio para estudiantes de ingeniería, pensada primero para móvil. Tod
 - Aparecen al final de cada lección y se descargan como documento HTML para imprimir o guardar como PDF.
 - Las respuestas numéricas se verificaron con Python. Las respuestas de criterio de Dibujo técnico conviene revisarlas.
 
-**Lecciones con voz** (`src/lib/speech.ts`, `src/components/lesson/LessonPlayer.tsx`): «Pausar» pausa la voz en el punto donde va (`speechSynthesis.pause`) y «Reproducir» la retoma.
+**Lecciones con voz** (`src/lib/speech.ts`, `src/components/lesson/LessonPlayer.tsx`): `speakNatural` pone en cola trozos de hasta ~200 letras y devuelve un control con pausa propia (cancela y recuerda el trozo; al reanudar sigue desde ahí). No usar `speechSynthesis.pause`: falla con voces en línea. Se prefieren voces del dispositivo (responden al instante).
+
+**Inteligencias:** 7 (sin naturalista): espacial, lógica, lingüística, musical, corporal, interpersonal, intrapersonal. La musical agrega «Ponle ritmo» (versos con metrónomo y regla nemotécnica). El test tiene 11 preguntas.
+
+**Colores:** la palabra destacada de los títulos (`em`) usa `--title-em`, distinto en cada escena. Los personajes de perfil solo usan el estilo «redondo».
 
 **Método de estudio adaptado** (`src/lib/studyMethod.ts`, `src/components/topic/StudyExtras.tsx`)
 - Solo aparece lo que corresponde a cómo aprende la persona (`methodFor`, estricto): su estilo principal; el secundario solo si empató en el test o si lo eligió en Ajustes; y las inteligencias que salieron al menos 2 veces en el test o que eligió en Ajustes (máximo 2). Estos bloques aparecen en cada tema (diálogo con voces, mapa de ideas, glosario, completa el resumen, escríbelo con tus palabras, pausas para moverse, ¿por qué funciona?, problema primero, enséñaselo a un compañero, reto, reflexión).

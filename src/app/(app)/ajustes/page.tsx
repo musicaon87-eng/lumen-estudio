@@ -86,7 +86,8 @@ export default function Ajustes() {
     if (strengths.length > 2) strengths = strengths.slice(-2);
     if (!strengths.length) return;
     const gardner = { ...profile.gardner };
-    (Object.keys(gardner) as Intelligence[]).forEach((k) => (gardner[k] = strengths.includes(k) ? 6 - strengths.indexOf(k) : Math.min(gardner[k], 2)));
+    // todas las inteligencias (los perfiles viejos no traen «musical»)
+    (Object.keys(GARDNER_INFO) as Intelligence[]).forEach((k) => (gardner[k] = strengths.includes(k) ? 6 - strengths.indexOf(k) : Math.min(gardner[k] ?? 0, 1)));
     s.setProfile({ ...profile, strengths, gardner });
   };
 
